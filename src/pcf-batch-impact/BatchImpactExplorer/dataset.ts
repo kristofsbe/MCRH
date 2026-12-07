@@ -96,9 +96,18 @@ function readChoice(
   record: ComponentFramework.PropertyHelper.DataSetApi.EntityRecord,
   column: string,
 ): ChoiceValue {
-  const raw = record.getValue(column);
   return {
-    value: typeof raw === "number" ? raw : null,
+    value: parseChoiceValue(record.getValue(column)),
     label: record.getFormattedValue(column)?.trim() ?? "",
   };
+}
+
+// The typings say a choice column's value is a number, but model-driven apps
+// pass it as a numeric string ("100000003"). Accept both.
+export function parseChoiceValue(raw: unknown): number | null {
+  if (typeof raw === "number") return Number.isInteger(raw) ? raw : null;
+  if (typeof raw === "string" && /^-?\d+$/.test(raw.trim())) {
+    return Number.parseInt(raw.trim(), 10);
+  }
+  return null;
 }

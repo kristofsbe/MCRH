@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="Mcrh" constructor="BatchImpactExplorer" version="1.0.0" display-name-key="Control_DisplayName" description-key="Control_Description" control-type="standard">
+  <control namespace="Mcrh" constructor="BatchImpactExplorer" version="1.0.1" display-name-key="Control_DisplayName" description-key="Control_Description" control-type="standard">
     <external-service-usage enabled="false" />
     <data-set name="complaints" display-name-key="Dataset_DisplayName">
       <property-set name="mcrh_name" display-name-key="Column_ComplaintReference" description-key="Column_ComplaintReference_Description" of-type="SingleLine.Text" usage="input" required="true" />

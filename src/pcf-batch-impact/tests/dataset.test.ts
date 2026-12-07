@@ -3,6 +3,7 @@ import {
   DATASET_COLUMNS,
   isPermissionError,
   mapRecord,
+  parseChoiceValue,
   readDataset,
 } from "../BatchImpactExplorer/dataset";
 
@@ -66,6 +67,24 @@ describe("canonical dataset adapter", () => {
     });
   });
 
+  it("reads choice values that the model-driven runtime passes as numeric strings", () => {
+    const record = entityRecord(
+      {
+        [DATASET_COLUMNS.reference]: "QC-SYNTH-0003",
+        [DATASET_COLUMNS.calculatedRisk]: "100000003",
+        [DATASET_COLUMNS.lifecycle]: " 100000007 ",
+      },
+      {
+        [DATASET_COLUMNS.calculatedRisk]: "Critical",
+        [DATASET_COLUMNS.lifecycle]: "Closed",
+      },
+    );
+    expect(mapRecord("record-3", record)).toMatchObject({
+      risk: { value: 100000003, label: "Critical" },
+      lifecycle: { value: 100000007, label: "Closed" },
+    });
+  });
+
   it("leaves choice labels empty when the platform gives no formatted value", () => {
     const record = entityRecord({
       [DATASET_COLUMNS.reference]: "QC-SYNTH-0002",
@@ -117,5 +136,20 @@ describe("canonical dataset adapter", () => {
     expect(isPermissionError(undefined, -2147220960)).toBe(true);
     expect(isPermissionError("Forbidden by role")).toBe(true);
     expect(isPermissionError("Network unavailable", 500)).toBe(false);
+  });
+});
+
+describe("parseChoiceValue", () => {
+  it.each([
+    [100000002, 100000002],
+    ["100000002", 100000002],
+    ["-1", -1],
+    [1.5, null],
+    ["", null],
+    ["12abc", null],
+    [null, null],
+    [{ value: 1 }, null],
+  ])("parses %j as %j", (raw, expected) => {
+    expect(parseChoiceValue(raw)).toBe(expected);
   });
 });

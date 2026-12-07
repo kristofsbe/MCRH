@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="mcrh.Pcf" constructor="ClosureReadiness" version="1.0.0" display-name-key="Control_DisplayName" description-key="Control_Description" control-type="standard">
+  <control namespace="mcrh.Pcf" constructor="ClosureReadiness" version="1.0.1" display-name-key="Control_DisplayName" description-key="Control_Description" control-type="standard">
     <external-service-usage enabled="false" />
     <property name="closureReadiness" display-name-key="Property_ClosureReadiness_DisplayName" description-key="Property_ClosureReadiness_Description" of-type="OptionSet" usage="bound" required="true" />
     <property name="blockerCount" display-name-key="Property_BlockerCount_DisplayName" description-key="Property_BlockerCount_Description" of-type="Whole.None" usage="input" required="true" />

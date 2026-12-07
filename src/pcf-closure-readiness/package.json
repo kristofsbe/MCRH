@@ -1,6 +1,6 @@
 {
   "name": "@mcrh/pcf-closure-readiness",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Accessible field PCF for cached and explicitly refreshed MCRH closure readiness.",
   "scripts": {
