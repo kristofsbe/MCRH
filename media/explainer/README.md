@@ -1,10 +1,13 @@
 # MCRH architecture animation
 
-A short **architecture animation** (about 72 seconds, 1920×1080, 30 fps) that follows one synthetic
+A short **architecture animation** (about 76 seconds, 1920×1080, 30 fps) that follows one synthetic
 complaint through MCRH. It is drawn with boxes, arrows and labels — it is **not a screen recording**
 and does not imitate Dynamics 365 or Power Apps screens. Every value in it (complaint references,
 batch numbers, idempotency key) is synthetic example data; product and batch values mirror
 [`integration/simulator-fixtures/`](../../integration/simulator-fixtures/).
+In scene 03 the 429 is shown on the example item for continuity; in the simulator fixtures the
+throttle-once case (`throttledOnce`) is item `SENSOR-S200` in `BE01`. The 30 s backoff is the
+default `MCRH_RETRY_BASE_SECONDS`; docker compose sets it to 2 s.
 
 Rendered outputs live in [`docs/media/`](../../docs/media/):
 
@@ -21,7 +24,7 @@ Rendered outputs live in [`docs/media/`](../../docs/media/):
 | — | Title card | — |
 | 01 | Public intake → `submitComplaint` (`POST /api/intake/complaints`) → Quality Complaint row | `src/Mcrh.Functions/Functions/HttpApiFunctions.cs`, `Services/IntakeService.cs` |
 | 02 | Plug-in pipeline by message and stage | `RequirePipeline(...)` in each class under `src/Mcrh.Plugins/` |
-| 03 | Integration request → `processIntegrationRequest` → F&O simulator, 429 then retry | `Functions/BackgroundFunctions.cs`, `Services/IntegrationProcessor.cs`, `simulation-mode-matrix.json` |
+| 03 | Outbox row → `dispatchIntegrationRequests` (timer, claims due rows) → queue `mcrh-integration-requests` → `processIntegrationRequest` → HTTP `GET /api/fno/...` on the F&O simulator: 429 with `Retry-After`, row back to Pending with a backoff, re-claimed, 200 | `Functions/BackgroundFunctions.cs`, `Services/IntegrationDispatcher.cs`, `Services/IntegrationProcessor.cs`, `Services/FnoClient.cs` |
 | 04 | Product and batch snapshots written back and linked | `Dataverse/DataverseWebApiClient.cs` |
 | 05 | Batch Impact PCF: same batch in BE01 counted, NL01 not | `BatchImpactExplorer` control (legal entity + item + batch key) |
 | 06 | `mcrh_EvaluateComplaintClosure` returns blockers; close is rejected | `src/Mcrh.Domain/ClosureEvaluator.cs`, `ValidateComplaintTransition` |

@@ -18,7 +18,7 @@ export const SCENES: { id: string; component: React.FC; frames: number }[] = [
   { id: "title", component: S1Title, frames: 150 },
   { id: "intake", component: S2Intake, frames: 235 },
   { id: "plugins", component: S3Plugins, frames: 290 },
-  { id: "integration", component: S4Integration, frames: 300 },
+  { id: "integration", component: S4Integration, frames: 420 },
   { id: "snapshot", component: S5Snapshot, frames: 200 },
   { id: "batch-impact", component: S6BatchImpact, frames: 230 },
   { id: "closure-blocked", component: S7ClosureBlocked, frames: 230 },
