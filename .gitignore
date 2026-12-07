@@ -1,0 +1,59 @@
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+local.settings.json
+**/local.settings.json
+*.secrets.json
+*.publishsettings
+*.pfx
+*.p12
+*.pem
+*.key
+
+# .NET / Azure Functions
+**/bin/
+**/obj/
+**/TestResults/
+**/.azurefunctions/
+artifacts/
+coverage/
+*.user
+*.suo
+.vs/
+*.nupkg
+*.snupkg
+
+# Node
+node_modules/
+.pnpm-store/
+dist/
+.astro/
+.vite/
+*.tsbuildinfo
+**/out/
+**/generated/
+
+# Power Platform
+**/.pac/
+**/AuthProfile.json
+solution/out/
+
+# Azurite
+.azurite/
+__azurite_db*__
+__blobstorage__/
+__queuestorage__/
+
+# Editors, logs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+*.tmp
+*.swp
+playwright-report/
+test-results/

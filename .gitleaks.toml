@@ -1,0 +1,12 @@
+title = "MCRH secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders and the Azurite well-known development key"
+regexes = [
+  '''<[^>]+>''',
+  '''UseDevelopmentStorage=true''',
+  '''Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==''',
+]
