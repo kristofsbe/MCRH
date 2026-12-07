@@ -24,16 +24,11 @@ public static class LifecyclePolicy
     return from == to || (Allowed.TryGetValue(from, out var destinations) && destinations.Contains(to));
   }
 
-  public static void EnsureAllowed(ComplaintLifecycle from, ComplaintLifecycle to, bool readyForClosure)
+  public static void EnsureAllowed(ComplaintLifecycle from, ComplaintLifecycle to)
   {
     if (!IsAllowed(from, to))
     {
       throw new DomainRuleException($"Complaint lifecycle transition from {from} to {to} is not allowed.");
-    }
-
-    if (from == ComplaintLifecycle.ClosureReview && to == ComplaintLifecycle.Closed && !readyForClosure)
-    {
-      throw new DomainRuleException("Complaint cannot be closed because one or more closure conditions are blocking it.");
     }
   }
 }

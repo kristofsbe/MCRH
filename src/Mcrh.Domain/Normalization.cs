@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -48,13 +47,5 @@ public static class Normalization
   {
     var normalized = OptionalText(value);
     return normalized?.Replace("\n", string.Empty);
-  }
-}
-
-public sealed class DomainRuleException : Exception
-{
-  public DomainRuleException(string message)
-      : base(message)
-  {
   }
 }

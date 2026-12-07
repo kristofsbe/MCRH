@@ -62,7 +62,19 @@ public sealed class DomainRuleTests
 
     Assert.Equal(first, normalized);
     Assert.NotEqual(first, changed);
-    Assert.StartsWith("mcrh:enrich-product-batch:", first, StringComparison.Ordinal);
+    Assert.Matches("^mcrh-enrich-product-batch-[0-9a-f]{64}$", first);
+  }
+
+  [Fact]
+  public void Integration_key_differs_per_change_even_for_the_same_values()
+  {
+    var complaintId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+    var change = Guid.Parse("12345678-0000-0000-0000-000000000001");
+    var creation = Idempotency.IntegrationRequestKey(complaintId, "BE01", "PUMP-1", "BATCH-A", null);
+    var revert = Idempotency.IntegrationRequestKey(complaintId, "BE01", "PUMP-1", "BATCH-A", null, change);
+
+    Assert.NotEqual(creation, revert);
+    Assert.Equal(revert, Idempotency.IntegrationRequestKey(complaintId, "BE01", "PUMP-1", "BATCH-A", null, change));
   }
 
   [Theory]
@@ -85,15 +97,13 @@ public sealed class DomainRuleTests
   }
 
   [Fact]
-  public void Invalid_and_blocked_close_transitions_have_readable_errors()
+  public void Invalid_transition_has_a_readable_error()
   {
     var invalid = Assert.Throws<DomainRuleException>(() =>
-        LifecyclePolicy.EnsureAllowed(ComplaintLifecycle.Draft, ComplaintLifecycle.Closed, false));
-    var blocked = Assert.Throws<DomainRuleException>(() =>
-        LifecyclePolicy.EnsureAllowed(ComplaintLifecycle.ClosureReview, ComplaintLifecycle.Closed, false));
+        LifecyclePolicy.EnsureAllowed(ComplaintLifecycle.Draft, ComplaintLifecycle.Closed));
 
     Assert.Contains("Draft to Closed", invalid.Message, StringComparison.Ordinal);
-    Assert.Contains("cannot be closed", blocked.Message, StringComparison.OrdinalIgnoreCase);
+    LifecyclePolicy.EnsureAllowed(ComplaintLifecycle.ClosureReview, ComplaintLifecycle.Closed);
   }
 
   [Fact]

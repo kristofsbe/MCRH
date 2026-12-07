@@ -18,7 +18,6 @@ public sealed class ClosureEvaluatorTests
     Assert.Equal(ClosureReadiness.Ready, result.Readiness);
     Assert.Empty(result.Blockers);
     Assert.Empty(result.Warnings);
-    Assert.Equal("1.0.0", ClosureEvaluation.EvaluationVersion);
   }
 
   [Theory]
@@ -58,15 +57,25 @@ public sealed class ClosureEvaluatorTests
   }
 
   [Fact]
-  public void Cancelled_mandatory_task_does_not_block_but_cancelled_investigation_does()
+  public void Cancelled_tasks_investigations_and_actions_do_not_block()
   {
-    var tasks = ReadyFacts();
-    tasks.Tasks = new[] { new InvestigationTaskFact(true, TaskStatus.Cancelled) };
-    Assert.DoesNotContain(ClosureEvaluator.Evaluate(tasks, Now).Blockers, item => item.Code == ClosureCodes.MandatoryTaskOpen);
+    var facts = ReadyFacts();
+    facts.Tasks = new[] { new InvestigationTaskFact(true, TaskStatus.Cancelled) };
+    facts.Investigations = new[] { new InvestigationFact(InvestigationStatus.Completed), new InvestigationFact(InvestigationStatus.Cancelled) };
+    facts.Actions = new[] { new CorrectiveActionFact(ActionCriticality.Critical, ActionStatus.Cancelled) };
 
-    var investigation = ReadyFacts();
-    investigation.Investigations = new[] { new InvestigationFact(InvestigationStatus.Cancelled) };
-    Assert.Contains(ClosureEvaluator.Evaluate(investigation, Now).Blockers, item => item.Code == ClosureCodes.InvestigationIncomplete);
+    Assert.True(ClosureEvaluator.Evaluate(facts, Now).ReadyForClosure);
+  }
+
+  [Theory]
+  [InlineData(new InvestigationStatus[0])]
+  [InlineData(new[] { InvestigationStatus.Cancelled })]
+  public void At_least_one_completed_investigation_is_required(InvestigationStatus[] statuses)
+  {
+    var facts = ReadyFacts();
+    facts.Investigations = statuses.Select(status => new InvestigationFact(status)).ToArray();
+
+    Assert.Contains(ClosureEvaluator.Evaluate(facts, Now).Blockers, item => item.Code == ClosureCodes.InvestigationIncomplete);
   }
 
   [Theory]

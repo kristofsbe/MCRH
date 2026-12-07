@@ -96,7 +96,8 @@ public sealed class ComplaintClosureFacts
 
 public sealed class ClosureEvaluation
 {
-  public const string EvaluationVersion = "1.0.0";
+  /// <summary>Version of the closure rules, returned by the Custom API. Raise it when a rule changes.</summary>
+  public const string EvaluationVersion = "1.1.0";
 
   public ClosureEvaluation(DateTime evaluatedAtUtc, RiskLevel risk, IReadOnlyList<ClosureCondition> blockers, IReadOnlyList<ClosureCondition> warnings)
   {
@@ -135,9 +136,12 @@ public static class ClosureEvaluator
     var blockers = new List<ClosureCondition>();
     var warnings = new List<ClosureCondition>();
 
-    if (facts.Investigations.Any(item => item.Status != InvestigationStatus.Completed))
+    // Cancelled investigations, tasks and actions never block closure. At least one investigation
+    // must be completed, so cancelling every investigation does not skip the rule.
+    var investigations = facts.Investigations.Where(item => item.Status != InvestigationStatus.Cancelled).ToArray();
+    if (investigations.Length == 0 || investigations.Any(item => item.Status != InvestigationStatus.Completed))
     {
-      blockers.Add(new ClosureCondition(ClosureCodes.InvestigationIncomplete, "At least one related investigation is not completed."));
+      blockers.Add(new ClosureCondition(ClosureCodes.InvestigationIncomplete, "No completed investigation, or a related investigation is still open."));
     }
 
     if (facts.Tasks.Any(item => item.Mandatory && item.Status != TaskStatus.Completed && item.Status != TaskStatus.Cancelled))
@@ -145,7 +149,7 @@ public static class ClosureEvaluator
       blockers.Add(new ClosureCondition(ClosureCodes.MandatoryTaskOpen, "At least one mandatory investigation task is still open."));
     }
 
-    if (facts.Actions.Any(item => item.Criticality == ActionCriticality.Critical && item.Status != ActionStatus.Verified))
+    if (facts.Actions.Any(item => item.Criticality == ActionCriticality.Critical && item.Status != ActionStatus.Verified && item.Status != ActionStatus.Cancelled))
     {
       blockers.Add(new ClosureCondition(ClosureCodes.CriticalActionUnverified, "At least one critical corrective action is not verified."));
     }
