@@ -10,7 +10,7 @@ flowchart LR
   subgraph Public
     Form[Intake site<br/>Astro]
   end
-  subgraph Azure["Azure Functions (.NET 8 isolated)"]
+  subgraph Azure["Azure Functions (.NET 10 isolated)"]
     Submit[submitComplaint<br/>HTTP, anonymous]
     Dispatch[dispatchIntegrationRequests<br/>timer]
     Queue[(Storage queue<br/>mcrh-integration-requests)]

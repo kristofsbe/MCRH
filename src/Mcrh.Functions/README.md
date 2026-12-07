@@ -1,6 +1,6 @@
 # Mcrh.Functions
 
-.NET 8 isolated Azure Functions app: public complaint intake, the integration outbox dispatcher
+.NET 10 isolated Azure Functions app: public complaint intake, the integration outbox dispatcher
 and worker, a complaint status endpoint, and the F&O API simulator.
 
 | Function | Trigger | Auth |

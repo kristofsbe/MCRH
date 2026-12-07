@@ -23,10 +23,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          # .NET 8 builds the repo (global.json); the pac CLI tool runs on .NET 10.
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          global-json-file: global.json
 
       - name: Install Power Platform CLI
         run: |
