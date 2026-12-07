@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "AZURE_FUNCTIONS_ENVIRONMENT": "Development",
+    "MCRH_DATAVERSE_URL": "",
+    "MCRH_TENANT_ID": "",
+    "MCRH_CLIENT_ID": "",
+    "MCRH_CLIENT_SECRET": "",
+    "MCRH_DEFAULT_LEGAL_ENTITY": "BE01",
+    "MCRH_LOG_LEVEL": "Information",
+    "MCRH_ALLOW_SIMULATION_MODES": "true",
+    "APPLICATIONINSIGHTS_CONNECTION_STRING": ""
+  }
+}
