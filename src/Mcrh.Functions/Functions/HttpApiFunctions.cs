@@ -26,7 +26,7 @@ public sealed class HttpApiFunctions
 
   [Function("submitComplaint")]
   public async Task<HttpResponseData> SubmitComplaintAsync(
-      [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "intake/complaints")] HttpRequestData request,
+      [HttpTrigger(AuthorizationLevel.Function, "post", Route = "intake/complaints")] HttpRequestData request,
       CancellationToken cancellationToken)
   {
     if (!HttpFunctionSupport.TryReadHeaders(request, true, out var correlationId, out var idempotencyKey, out var headerError))
@@ -77,8 +77,8 @@ public sealed class HttpApiFunctions
   {
     if (!HttpFunctionSupport.TryReadHeaders(request, false, out var correlationId, out _, out var headerError))
       return await HttpFunctionSupport.CreateResponseAsync(request, headerError!, cancellationToken);
-    var errors = RequestValidator.ValidateLegalEntityAndKey(legalEntity, itemNumber, "itemNumber").Concat(RequestValidator.ValidateLegalEntityAndKey(legalEntity, batchNumber, "batchNumber").Skip(1)).ToArray();
-    if (errors.Length > 0)
+    var errors = RequestValidator.ValidateRoute(legalEntity, (itemNumber, "itemNumber"), (batchNumber, "batchNumber"));
+    if (errors.Count > 0)
       return await HttpFunctionSupport.CreateResponseAsync(request, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "Route parameters are invalid.", string.Join(" ", errors)), cancellationToken);
     var result = await ExecuteWithSimulationAsync(request, correlationId, mode => simulatorService.GetBatchAsync(legalEntity, itemNumber, batchNumber, correlationId, mode, cancellationToken));
     return await HttpFunctionSupport.CreateResponseAsync(request, result, cancellationToken);
@@ -120,7 +120,7 @@ public sealed class HttpApiFunctions
   {
     if (!HttpFunctionSupport.TryReadHeaders(request, false, out var correlationId, out _, out var headerError))
       return await HttpFunctionSupport.CreateResponseAsync(request, headerError!, cancellationToken);
-    var errors = RequestValidator.ValidateLegalEntityAndKey(legalEntity, key, keyName);
+    var errors = RequestValidator.ValidateRoute(legalEntity, (key, keyName));
     if (errors.Count > 0)
       return await HttpFunctionSupport.CreateResponseAsync(request, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "Route parameters are invalid.", string.Join(" ", errors)), cancellationToken);
     var result = await ExecuteWithSimulationAsync(request, correlationId, mode => execute(correlationId, mode));
@@ -131,8 +131,8 @@ public sealed class HttpApiFunctions
   {
     if (!HttpFunctionSupport.TryReadHeaders(request, true, out var correlationId, out var idempotencyKey, out var headerError))
       return await HttpFunctionSupport.CreateResponseAsync(request, headerError!, cancellationToken);
-    var routeErrors = RequestValidator.ValidateLegalEntityAndKey(legalEntity, "x", "route").Take(1).ToArray();
-    if (routeErrors.Length > 0)
+    var routeErrors = RequestValidator.ValidateRoute(legalEntity);
+    if (routeErrors.Count > 0)
       return await HttpFunctionSupport.CreateResponseAsync(request, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "Route parameters are invalid.", routeErrors[0]), cancellationToken);
     var (body, bodyError) = await HttpFunctionSupport.ReadJsonAsync<T>(request, correlationId, cancellationToken);
     if (bodyError is not null) return await HttpFunctionSupport.CreateResponseAsync(request, bodyError, cancellationToken);

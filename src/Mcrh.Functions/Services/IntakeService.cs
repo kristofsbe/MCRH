@@ -11,14 +11,12 @@ public sealed class IntakeService
 {
   private readonly IDataverseClient dataverse;
   private readonly IClock clock;
-  private readonly McrhTelemetry telemetry;
   private readonly ILogger<IntakeService> logger;
 
-  public IntakeService(IDataverseClient dataverse, IClock clock, McrhTelemetry telemetry, ILogger<IntakeService> logger)
+  public IntakeService(IDataverseClient dataverse, IClock clock, ILogger<IntakeService> logger)
   {
     this.dataverse = dataverse;
     this.clock = clock;
-    this.telemetry = telemetry;
     this.logger = logger;
   }
 
@@ -29,7 +27,7 @@ public sealed class IntakeService
       return ApiResult.Problem(400, FailureCategory.Validation, correlationId, "The complaint request is invalid.", string.Join(" ", errors));
 
     var acceptedAt = clock.UtcNow;
-    var reference = $"QC-{acceptedAt:yyyyMMdd}-{SimulationEngine.DeterministicReference(string.Empty, idempotencyKey).TrimStart('-')[..8]}";
+    var reference = ComplaintReferenceFor(acceptedAt, idempotencyKey);
     var model = new ComplaintCreateModel(
         reference,
         request.ReporterName!.Trim(),
@@ -50,28 +48,32 @@ public sealed class IntakeService
     try
     {
       var result = await dataverse.CreateComplaintAsync(model, cancellationToken);
+      var accepted = ApiResult.Success(202, new PublicComplaintAccepted(result.ComplaintReference, correlationId, acceptedAt), correlationId);
       if (result.Duplicate)
       {
-        telemetry.RecordRequest("submitComplaint", "duplicate");
-        logger.LogInformation("Public intake duplicate rejected. CorrelationId={CorrelationId}", correlationId);
-        return ApiResult.Problem(409, FailureCategory.Duplicate, correlationId, "This complaint submission was already accepted.");
+        // A retry of a submission whose response was lost: answer with the original reference.
+        logger.LogInformation("Public intake replayed for an earlier submission. CorrelationId={CorrelationId} ComplaintReference={ComplaintReference}", correlationId, result.ComplaintReference);
+        return accepted with { Headers = new Dictionary<string, string> { ["x-mcrh-idempotent-replay"] = "true" } };
       }
-
-      telemetry.RecordRequest("submitComplaint", "accepted");
       logger.LogInformation("Public intake accepted. CorrelationId={CorrelationId} ComplaintReference={ComplaintReference}", correlationId, result.ComplaintReference);
-      return ApiResult.Success(202, new PublicComplaintAccepted(result.ComplaintReference, correlationId, acceptedAt), correlationId);
+      return accepted;
     }
     catch (PlatformException exception)
     {
-      telemetry.RecordFailure("submitComplaint", exception.Category, exception.Retryable);
       logger.LogWarning("Public intake Dataverse operation failed safely. CorrelationId={CorrelationId} Category={Category} Retryable={Retryable}", correlationId, exception.Category, exception.Retryable);
       return ApiResult.FromPlatformException(exception, correlationId);
     }
-    catch (Exception exception)
+    catch (Exception exception) when (exception is not OperationCanceledException)
     {
-      telemetry.RecordFailure("submitComplaint", FailureCategory.Unknown, true);
-      logger.LogError("Unexpected public intake failure. CorrelationId={CorrelationId} ExceptionType={ExceptionType}", correlationId, exception.GetType().Name);
+      logger.LogError(exception, "Unexpected public intake failure. CorrelationId={CorrelationId}", correlationId);
       return ApiResult.Problem(500, FailureCategory.Unknown, correlationId, "The complaint could not be accepted at this time.");
     }
+  }
+
+  /// <summary>QC-yyyyMMdd- plus the first 8 hex characters of SHA-256 of the idempotency key.</summary>
+  internal static string ComplaintReferenceFor(DateTimeOffset acceptedAtUtc, string idempotencyKey)
+  {
+    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(idempotencyKey));
+    return $"QC-{acceptedAtUtc:yyyyMMdd}-{Convert.ToHexString(hash)[..8]}";
   }
 }

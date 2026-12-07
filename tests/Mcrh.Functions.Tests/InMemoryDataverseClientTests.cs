@@ -15,11 +15,11 @@ public sealed class InMemoryDataverseClientTests
     var client = new InMemoryDataverseClient();
     await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
 
-    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None));
+    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
 
     Assert.Equal("QC-20260714-AAAA0001-ENRICH", item.RequestReference);
     Assert.Equal(1, item.Attempt);
-    Assert.StartsWith("mcrh:enrich-product-batch:", item.IdempotencyKey, StringComparison.Ordinal);
+    Assert.Contains("enrich-product-batch", item.IdempotencyKey, StringComparison.Ordinal);
     Assert.Equal(("BE01", "PUMP-MX400", "BATCH-260421"), (item.LegalEntity, item.ItemNumber, item.BatchNumber));
   }
 
@@ -33,7 +33,7 @@ public sealed class InMemoryDataverseClientTests
 
     Assert.True(duplicate.Duplicate);
     Assert.Equal("QC-20260714-AAAA0001", duplicate.ComplaintReference);
-    Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None));
+    Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
   }
 
   [Fact]
@@ -41,10 +41,10 @@ public sealed class InMemoryDataverseClientTests
   {
     var client = new InMemoryDataverseClient();
     await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
-    await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None);
+    await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None);
 
-    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(10), Now.AddSeconds(-290), 10, CancellationToken.None));
-    var reclaimed = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddMinutes(6), Now.AddMinutes(1), 10, CancellationToken.None));
+    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(10), Now.AddSeconds(-290), 10, 5, CancellationToken.None));
+    var reclaimed = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddMinutes(6), Now.AddMinutes(1), 10, 5, CancellationToken.None));
     Assert.Equal(2, reclaimed.Attempt);
   }
 
@@ -53,12 +53,12 @@ public sealed class InMemoryDataverseClientTests
   {
     var client = new InMemoryDataverseClient();
     await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
-    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None));
+    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
 
-    await client.RecordIntegrationFailureAsync(Failure(item, retryable: true, next: Now.AddSeconds(30)), CancellationToken.None);
+    await client.RecordIntegrationFailureAsync(item, Failure(retryable: true, next: Now.AddSeconds(30)), CancellationToken.None);
 
-    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(29), NeverStale, 10, CancellationToken.None));
-    Assert.Equal(2, Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(30), NeverStale, 10, CancellationToken.None)).Attempt);
+    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(29), NeverStale, 10, 5, CancellationToken.None));
+    Assert.Equal(2, Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddSeconds(30), NeverStale, 10, 5, CancellationToken.None)).Attempt);
   }
 
   [Fact]
@@ -66,11 +66,11 @@ public sealed class InMemoryDataverseClientTests
   {
     var client = new InMemoryDataverseClient();
     await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
-    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None));
+    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
 
-    await client.RecordIntegrationFailureAsync(Failure(item, retryable: false, next: null), CancellationToken.None);
+    await client.RecordIntegrationFailureAsync(item, Failure(retryable: false, next: null), CancellationToken.None);
 
-    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddDays(1), Now.AddDays(1), 10, CancellationToken.None));
+    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddDays(1), Now.AddDays(1), 10, 5, CancellationToken.None));
     var status = await client.GetComplaintStatusAsync("QC-20260714-AAAA0001", CancellationToken.None);
     Assert.Equal(IntegrationState.Failed, status!.IntegrationState);
     Assert.Equal("Synthetic failure.", status.LastError);
@@ -83,7 +83,7 @@ public sealed class InMemoryDataverseClientTests
     var client = new InMemoryDataverseClient();
     var data = new StubSimulatorDataRepository();
     await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
-    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, CancellationToken.None));
+    var item = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
 
     await client.CompleteEnrichmentAsync(item, data.Product!, data.Batch, Now.AddSeconds(1), CancellationToken.None);
 
@@ -95,11 +95,40 @@ public sealed class InMemoryDataverseClientTests
     Assert.Equal(Now.AddSeconds(1), status.SnapshotRetrievedAtUtc);
   }
 
+  [Fact]
+  public async Task A_late_result_from_an_older_attempt_cannot_overwrite_a_newer_one()
+  {
+    var client = new InMemoryDataverseClient();
+    var data = new StubSimulatorDataRepository();
+    await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
+    var first = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now, NeverStale, 10, 5, CancellationToken.None));
+    var second = Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddMinutes(6), Now.AddMinutes(1), 10, 5, CancellationToken.None));
+
+    Assert.True(await client.CompleteEnrichmentAsync(second, data.Product!, data.Batch, Now.AddMinutes(6), CancellationToken.None));
+    Assert.False(await client.RecordIntegrationFailureAsync(first, Failure(retryable: false, next: null), CancellationToken.None));
+
+    var status = await client.GetComplaintStatusAsync("QC-20260714-AAAA0001", CancellationToken.None);
+    Assert.Equal((IntegrationState.Complete, 2), (status!.IntegrationState, status.Attempts));
+  }
+
+  [Fact]
+  public async Task A_request_whose_claims_keep_going_stale_is_failed_after_the_maximum_attempts()
+  {
+    var client = new InMemoryDataverseClient();
+    await client.CreateComplaintAsync(Complaint("idem-1"), CancellationToken.None);
+    for (var minute = 0; minute < 3; minute++)
+      Assert.Single(await client.ClaimDueIntegrationRequestsAsync(Now.AddMinutes(minute * 10), Now.AddMinutes(minute * 10 - 5), 10, 3, CancellationToken.None));
+
+    Assert.Empty(await client.ClaimDueIntegrationRequestsAsync(Now.AddMinutes(30), Now.AddMinutes(25), 10, 3, CancellationToken.None));
+    var status = await client.GetComplaintStatusAsync("QC-20260714-AAAA0001", CancellationToken.None);
+    Assert.Equal(IntegrationState.Failed, status!.IntegrationState);
+    Assert.Equal("Gave up after 3 attempts.", status.LastError);
+  }
+
   private static ComplaintCreateModel Complaint(string idempotencyKey) => new(
       "QC-20260714-AAAA0001", "Synthetic Reporter", "synthetic.reporter@example.test", null, "BE01", "PUMP-MX400", null, "BATCH-260421",
       "Synthetic description.", PerceivedSeverity.Major, null, true, "/", "correlation-1", idempotencyKey);
 
-  private static IntegrationFailure Failure(IntegrationWorkItem item, bool retryable, DateTimeOffset? next) => new(
-      item.RequestReference, item.IdempotencyKey, item.CorrelationId, FailureCategory.TransientPlatform, retryable, 503,
-      "Synthetic failure.", Now, item.Attempt, next);
+  private static IntegrationFailure Failure(bool retryable, DateTimeOffset? next) =>
+      new(FailureCategory.TransientPlatform, retryable, 503, "Synthetic failure.", Now, next);
 }

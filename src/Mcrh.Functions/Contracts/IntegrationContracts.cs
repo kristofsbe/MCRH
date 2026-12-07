@@ -42,16 +42,13 @@ public enum FailureCategory
   Unknown,
 }
 
+/// <summary>The outcome of one failed attempt, written to the request and as an Integration Failure row.</summary>
 public sealed record IntegrationFailure(
-    string RequestReference,
-    string RequestIdempotencyKey,
-    string CorrelationId,
     FailureCategory Category,
     bool Retryable,
     int? HttpStatus,
     string SafeMessage,
     DateTimeOffset OccurredAtUtc,
-    int Attempt,
     DateTimeOffset? NextAttemptAtUtc);
 
 public sealed record ComplaintCreateModel(
@@ -71,6 +68,7 @@ public sealed record ComplaintCreateModel(
     string CorrelationId,
     string IdempotencyKey);
 
+/// <param name="Duplicate">True when the idempotency key was seen before; the reference is then the original one.</param>
 public sealed record ComplaintCreateResult(string ComplaintReference, bool Duplicate);
 
 /// <summary>Integration view of one complaint, returned by GET /api/complaints/{reference}.</summary>

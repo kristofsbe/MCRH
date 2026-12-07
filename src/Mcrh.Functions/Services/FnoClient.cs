@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Mcrh.Functions.Configuration;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Infrastructure;
@@ -22,6 +23,12 @@ public interface IFnoClient
 /// </summary>
 public sealed class HttpFnoClient : IFnoClient
 {
+  // Responses from another system may carry extra members (e.g. @odata.etag); ignore them.
+  private static readonly System.Text.Json.JsonSerializerOptions ResponseJson = new(McrhJson.Options)
+  {
+    UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Skip,
+  };
+
   private readonly HttpClient http;
   private readonly McrhOptions options;
 
@@ -39,7 +46,7 @@ public sealed class HttpFnoClient : IFnoClient
 
   private async Task<T> GetAsync<T>(string relativePath, string correlationId, CancellationToken cancellationToken)
   {
-    using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(new Uri(options.FnoBaseUrl.TrimEnd('/') + "/"), relativePath));
+    using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(new Uri(options.FnoBaseUrl!.TrimEnd('/') + "/"), relativePath));
     request.Headers.TryAddWithoutValidation("x-correlation-id", correlationId);
     if (McrhOptions.IsConfigured(options.FnoFunctionKey))
       request.Headers.TryAddWithoutValidation("x-functions-key", options.FnoFunctionKey);
@@ -62,14 +69,40 @@ public sealed class HttpFnoClient : IFnoClient
     {
       if (response.StatusCode == HttpStatusCode.OK)
       {
-        return await response.Content.ReadFromJsonAsync<T>(McrhJson.Options, cancellationToken)
-            ?? throw new PlatformException(FailureCategory.PermanentContract, false, 502, "The F&O API returned an empty body.");
+        try
+        {
+          return await response.Content.ReadFromJsonAsync<T>(ResponseJson, cancellationToken)
+              ?? throw new PlatformException(FailureCategory.PermanentContract, false, 502, "The F&O API returned an empty body.");
+        }
+        catch (JsonException)
+        {
+          throw new PlatformException(FailureCategory.PermanentContract, false, 502, "The F&O API returned a body that does not match the contract.");
+        }
+        catch (IOException)
+        {
+          throw new PlatformException(FailureCategory.TransientPlatform, true, 503, "The F&O API response could not be read.");
+        }
       }
 
       var status = (int)response.StatusCode;
       var (category, retryable) = PlatformException.Classify(status);
-      var retryAfter = response.Headers.RetryAfter?.Delta is { } delta ? (int?)Math.Ceiling(delta.TotalSeconds) : null;
-      throw new PlatformException(category, retryable, status, SafeMessage(status), retryAfter);
+      // The API can mark a server error as permanent with its problem code.
+      if (await ProblemCodeAsync(response, cancellationToken) == "PERMANENT_CONTRACT")
+        (category, retryable) = (FailureCategory.PermanentContract, false);
+      throw new PlatformException(category, retryable, status, SafeMessage(status), PlatformException.ParseRetryAfter(response.Headers.RetryAfter, DateTimeOffset.UtcNow));
+    }
+  }
+
+  private static async Task<string?> ProblemCodeAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+  {
+    try
+    {
+      var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(ResponseJson, cancellationToken);
+      return problem?.Code;
+    }
+    catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException or InvalidOperationException)
+    {
+      return null;
     }
   }
 

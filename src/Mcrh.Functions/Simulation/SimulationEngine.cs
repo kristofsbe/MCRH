@@ -57,20 +57,10 @@ public sealed class JsonSimulatorDataRepository : ISimulatorDataRepository
   public JsonSimulatorDataRepository(ILogger<JsonSimulatorDataRepository> logger)
   {
     var path = Path.Combine(AppContext.BaseDirectory, "simulator-fixtures.json");
-    if (File.Exists(path))
-    {
-      var fixtureOptions = new JsonSerializerOptions(McrhJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip };
-      var parsed = JsonSerializer.Deserialize<SimulatorFixtureSet>(File.ReadAllText(path), fixtureOptions);
-      if (parsed is not null)
-      {
-        fixtures = parsed;
-        logger.LogInformation("Loaded {ProductCount} synthetic products, {BatchCount} batches and {TraceCount} traceability fixtures.", parsed.Products.Count, parsed.Batches.Count, parsed.Traceability.Count);
-        return;
-      }
-    }
-
-    fixtures = BuiltInFixtures();
-    logger.LogWarning("Synthetic fixture file was unavailable; using the minimal built-in local fixture set.");
+    var fixtureOptions = new JsonSerializerOptions(McrhJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip };
+    fixtures = JsonSerializer.Deserialize<SimulatorFixtureSet>(File.ReadAllText(path), fixtureOptions)
+        ?? throw new InvalidOperationException("simulator-fixtures.json is empty.");
+    logger.LogInformation("Loaded {ProductCount} synthetic products, {BatchCount} batches and {TraceCount} traceability fixtures.", fixtures.Products.Count, fixtures.Batches.Count, fixtures.Traceability.Count);
   }
 
   public ProductSnapshot? GetProduct(string legalEntity, string itemNumber) =>
@@ -85,14 +75,6 @@ public sealed class JsonSimulatorDataRepository : ISimulatorDataRepository
   public bool IsThrottledOnce(string legalEntity, string itemNumber) =>
       fixtures.ThrottledOnce?.Any(x => x.LegalEntity == legalEntity && x.ItemNumber == itemNumber) == true;
 
-  private static SimulatorFixtureSet BuiltInFixtures()
-  {
-    var modified = new DateTimeOffset(2026, 7, 1, 8, 0, 0, TimeSpan.Zero);
-    return new(
-        [new("BE01", "PUMP-MX400", "MX400 Process Pump", "Industrial Pumps", "Active", modified)],
-        [new("BE01", "PUMP-MX400", "BATCH-260421", "PROD-260421", new DateOnly(2026, 4, 21), "InvestigationRequired", "SO-260500", "SYNTH-CUST-001")],
-        [new("BE01", "SERIAL-MX400-001", [new("serial", "Serial", "SERIAL-MX400-001"), new("batch", "Batch", "BATCH-260421"), new("item", "Item", "PUMP-MX400")], [new("serial", "batch", "belongs-to"), new("batch", "item", "produced-as")])]);
-  }
 }
 
 public sealed class SimulationEngine
@@ -100,6 +82,8 @@ public sealed class SimulationEngine
   private readonly McrhOptions options;
 
   public SimulationEngine(McrhOptions options) => this.options = options;
+
+  public bool AllowsSimulationModes => options.AllowSimulationModes;
 
   public SimulationMode ParseAndValidate(string? raw)
   {

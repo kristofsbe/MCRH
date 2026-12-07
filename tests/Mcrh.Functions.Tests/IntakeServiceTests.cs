@@ -64,25 +64,18 @@ public sealed class IntakeServiceTests
   }
 
   [Fact]
-  public async Task Duplicate_intake_returns_409_without_leaking_existing_internal_data()
+  public async Task A_repeated_idempotency_key_returns_202_with_the_original_reference()
   {
     var dataverse = new RecordingDataverseClient
     {
-      ComplaintResult = new ComplaintCreateResult("QC-EXISTING", true),
+      ComplaintResult = new ComplaintCreateResult("QC-20260713-ORIGINAL", true),
     };
-    var service = CreateService(dataverse);
 
-    var result = await service.SubmitAsync(
-        TestData.ValidComplaint(),
-        "correlation-duplicate",
-        "same-key",
-        CancellationToken.None);
+    var result = await CreateService(dataverse).SubmitAsync(TestData.ValidComplaint(), "correlation-retry", "same-key", CancellationToken.None);
 
-    Assert.Equal(409, result.StatusCode);
-    var problem = Assert.IsType<ProblemDetails>(result.Body);
-    Assert.Equal("DUPLICATE", problem.Code);
-    Assert.DoesNotContain("QC-EXISTING", problem.Title, StringComparison.Ordinal);
-    Assert.Null(problem.Detail);
+    Assert.Equal(202, result.StatusCode);
+    Assert.Equal("QC-20260713-ORIGINAL", Assert.IsType<PublicComplaintAccepted>(result.Body).ComplaintReference);
+    Assert.Equal("true", result.Headers!["x-mcrh-idempotent-replay"]);
   }
 
   [Theory]
@@ -134,6 +127,5 @@ public sealed class IntakeServiceTests
   private static IntakeService CreateService(RecordingDataverseClient dataverse) => new(
       dataverse,
       new FakeClock(Now),
-      new McrhTelemetry(),
       NullLogger<IntakeService>.Instance);
 }

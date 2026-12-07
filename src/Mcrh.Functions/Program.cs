@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 var options = McrhOptions.FromEnvironment();
+options.Validate();
 var dataverseMode = options.ResolveDataverseMode();
 var storageConnectionString = Environment.GetEnvironmentVariable("AzureWebJobsStorage");
 var host = new HostBuilder()
@@ -17,10 +18,17 @@ var host = new HostBuilder()
     {
       services.AddApplicationInsightsTelemetryWorkerService();
       services.ConfigureFunctionsApplicationInsights();
-      services.AddHttpClient("dataverse");
+      // The Application Insights SDK only keeps Warning and above by default; keep Information too.
+      services.Configure<LoggerFilterOptions>(filters =>
+      {
+        var defaultRule = filters.Rules.FirstOrDefault(rule => rule.ProviderName == "Microsoft.Extensions.Logging.ApplicationInsights.ApplicationInsightsLoggerProvider");
+        if (defaultRule is not null) filters.Rules.Remove(defaultRule);
+      });
+      // Singletons hold these clients, so recycle connections to pick up DNS changes.
+      services.AddHttpClient("dataverse", client => client.Timeout = TimeSpan.FromSeconds(60))
+          .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
       services.AddSingleton(options);
       services.AddSingleton<IClock, SystemClock>();
-      services.AddSingleton<McrhTelemetry>();
       services.AddSingleton<IIdempotencyStore>(provider =>
       {
         if (McrhOptions.IsConfigured(storageConnectionString))
@@ -39,7 +47,8 @@ var host = new HostBuilder()
               .LogWarning("Explicit local-development mode selected; using the process-local Dataverse adapter.");
         return new InMemoryDataverseClient();
       });
-      services.AddHttpClient<IFnoClient, HttpFnoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+      services.AddHttpClient<IFnoClient, HttpFnoClient>(client => client.Timeout = TimeSpan.FromSeconds(30))
+          .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
       services.AddSingleton<IntakeService>();
       services.AddSingleton<FnoSimulatorService>();
       services.AddSingleton<IntegrationProcessor>();

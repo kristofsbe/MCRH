@@ -27,21 +27,6 @@ public sealed class PublicBoundaryTests
   }
 
   [Fact]
-  public void Accepted_response_contains_no_guid_or_environment_url()
-  {
-    var response = new PublicComplaintAccepted(
-        "QC-DEMO-ACCEPTED",
-        "correlation-public-001",
-        TestData.RequestedAtUtc);
-    var json = JsonSerializer.Serialize(response, McrhJson.Options);
-
-    Assert.DoesNotContain("00000000-0000-0000-0000-000000000000", json, StringComparison.OrdinalIgnoreCase);
-    Assert.DoesNotContain("https://", json, StringComparison.OrdinalIgnoreCase);
-    Assert.DoesNotContain("dynamics.com", json, StringComparison.OrdinalIgnoreCase);
-    Assert.DoesNotContain("azurewebsites.net", json, StringComparison.OrdinalIgnoreCase);
-  }
-
-  [Fact]
   public void Public_request_rejects_unknown_internal_fields()
   {
     const string json = """

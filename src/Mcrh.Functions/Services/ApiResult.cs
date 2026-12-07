@@ -6,6 +6,8 @@ namespace Mcrh.Functions.Services;
 
 public sealed record ApiResult(int StatusCode, object Body, string CorrelationId, string ContentType = "application/json", int? RetryAfterSeconds = null)
 {
+  public IReadOnlyDictionary<string, string>? Headers { get; init; }
+
   public static ApiResult Success<T>(int statusCode, T body, string correlationId) where T : notnull =>
       new(statusCode, body, correlationId);
 

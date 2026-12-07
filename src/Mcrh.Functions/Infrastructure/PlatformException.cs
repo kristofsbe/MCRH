@@ -26,6 +26,13 @@ public sealed class PlatformException : Exception
   public string SafeMessage { get; }
   public int? RetryAfterSeconds { get; }
 
+  /// <summary>Retry-After as whole seconds (rounded up), from either the delta or the date form.</summary>
+  public static int? ParseRetryAfter(System.Net.Http.Headers.RetryConditionHeaderValue? header, DateTimeOffset nowUtc)
+  {
+    var delay = header?.Delta ?? (header?.Date is { } date ? date - nowUtc : null);
+    return delay is { } value ? (int)Math.Ceiling(Math.Max(value.TotalSeconds, 0)) : null;
+  }
+
   public static (FailureCategory Category, bool Retryable) Classify(int status) => status switch
   {
     401 => (FailureCategory.Authentication, false),

@@ -57,6 +57,34 @@ public sealed class HttpFnoClientTests
   }
 
   [Fact]
+  public async Task Extra_members_in_a_response_are_ignored()
+  {
+    var client = Create(_ => Json(HttpStatusCode.OK, """{"@odata.etag":"W/\"1\"","legalEntity":"BE01","itemNumber":"PUMP-MX400","productName":"P","productFamily":"F","lifecycleState":"Active","modifiedAtUtc":"2026-07-10T08:00:00Z","newField":1}"""));
+
+    Assert.Equal("P", (await client.GetProductAsync("BE01", "PUMP-MX400", "corr-1", CancellationToken.None)).ProductName);
+  }
+
+  [Fact]
+  public async Task A_body_that_does_not_match_the_contract_is_permanent()
+  {
+    var client = Create(_ => Json(HttpStatusCode.OK, "not json"));
+
+    var exception = await Assert.ThrowsAsync<PlatformException>(() => client.GetProductAsync("BE01", "PUMP-MX400", "corr-1", CancellationToken.None));
+
+    Assert.Equal((FailureCategory.PermanentContract, false), (exception.Category, exception.Retryable));
+  }
+
+  [Fact]
+  public async Task A_server_error_marked_permanent_by_its_problem_code_is_not_retried()
+  {
+    var client = Create(_ => Json(HttpStatusCode.InternalServerError, """{"type":"t","title":"t","status":500,"code":"PERMANENT_CONTRACT","correlationId":"c"}"""));
+
+    var exception = await Assert.ThrowsAsync<PlatformException>(() => client.GetProductAsync("BE01", "PUMP-MX400", "corr-1", CancellationToken.None));
+
+    Assert.False(exception.Retryable);
+  }
+
+  [Fact]
   public async Task A_connection_failure_is_transient()
   {
     var client = Create(_ => throw new HttpRequestException("connection refused"));

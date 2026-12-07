@@ -12,7 +12,7 @@ namespace Mcrh.Functions.Functions;
 
 internal static class HttpFunctionSupport
 {
-  private const int MaximumBodyCharacters = 65_536;
+  private const int MaximumBodyCharacters = 32_768;
 
   public static bool TryReadHeaders(HttpRequestData request, bool needsIdempotency, out string correlationId, out string idempotencyKey, out ApiResult? error)
   {
@@ -42,13 +42,21 @@ internal static class HttpFunctionSupport
     if (request.Headers.TryGetValues("Content-Type", out var values) && !values.Any(x => x.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)))
       return (default, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "Content-Type must be application/json."));
 
+    if (request.Headers.TryGetValues("Content-Length", out var lengths) && long.TryParse(lengths.FirstOrDefault(), out var declared) && declared > MaximumBodyCharacters * 4L)
+      return (default, ApiResult.Problem(413, FailureCategory.Validation, correlationId, "The JSON request body is too large."));
+
     try
     {
+      // Read at most one character more than allowed, so an oversized body is never buffered whole.
       using var reader = new StreamReader(request.Body, leaveOpen: true);
-      var body = await reader.ReadToEndAsync(cancellationToken);
-      if (body.Length == 0 || body.Length > MaximumBodyCharacters)
+      var buffer = new char[MaximumBodyCharacters + 1];
+      var length = 0;
+      int read;
+      while (length < buffer.Length && (read = await reader.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0)
+        length += read;
+      if (length == 0 || length > MaximumBodyCharacters)
         return (default, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "The JSON request body is missing or too large."));
-      var value = JsonSerializer.Deserialize<T>(body, McrhJson.Options);
+      var value = JsonSerializer.Deserialize<T>(buffer.AsSpan(0, length), McrhJson.Options);
       return value is null
           ? (default, ApiResult.Problem(400, FailureCategory.Validation, correlationId, "The JSON request body is invalid."))
           : (value, null);
@@ -65,6 +73,7 @@ internal static class HttpFunctionSupport
     response.Headers.Add("Content-Type", result.ContentType);
     response.Headers.Add("x-correlation-id", result.CorrelationId);
     if (result.RetryAfterSeconds is { } retryAfter) response.Headers.Add("Retry-After", retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    foreach (var (name, value) in result.Headers ?? new Dictionary<string, string>()) response.Headers.Add(name, value);
     await response.WriteStringAsync(JsonSerializer.Serialize(result.Body, McrhJson.Options), cancellationToken);
     return response;
   }

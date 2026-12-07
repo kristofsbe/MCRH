@@ -9,19 +9,20 @@ public static partial class RequestValidator
   public static IReadOnlyList<string> Validate(PublicComplaintRequest request)
   {
     var errors = new List<string>();
-    Required(errors, request.ReporterName, "reporterName", 120);
-    if (string.IsNullOrWhiteSpace(request.ReporterEmail) || request.ReporterEmail.Length > 254 || !IsEmail(request.ReporterEmail))
-      errors.Add("reporterEmail must be a valid email address of at most 254 characters.");
-    Optional(errors, request.Company, "company", 160);
+    // Limits match the Dataverse column sizes of mcrh_qualitycomplaint.
+    Required(errors, request.ReporterName, "reporterName", 100);
+    if (string.IsNullOrWhiteSpace(request.ReporterEmail) || request.ReporterEmail.Length > 100 || !IsEmail(request.ReporterEmail))
+      errors.Add("reporterEmail must be a valid email address of at most 100 characters.");
+    Optional(errors, request.Company, "company", 100);
     LegalEntity(errors, request.LegalEntity);
-    Required(errors, request.ItemNumber, "itemNumber", 50);
-    Optional(errors, request.SerialNumber, "serialNumber", 50);
-    Optional(errors, request.BatchNumber, "batchNumber", 50);
-    Required(errors, request.Description, "description", 4000, 10);
+    Key(errors, request.ItemNumber, "itemNumber", required: true);
+    Key(errors, request.SerialNumber, "serialNumber", required: false);
+    Key(errors, request.BatchNumber, "batchNumber", required: false);
+    Required(errors, request.Description, "description", 2000, 10);
     if (request.PerceivedSeverity is null) errors.Add("perceivedSeverity is required.");
     Optional(errors, request.CustomerImpact, "customerImpact", 2000);
     if (request.ConsentAccepted is not true) errors.Add("consentAccepted must be true.");
-    Required(errors, request.SourcePage, "sourcePage", 200);
+    Required(errors, request.SourcePage, "sourcePage", 100);
     return errors;
   }
 
@@ -29,9 +30,9 @@ public static partial class RequestValidator
   {
     var errors = new List<string>();
     Required(errors, request.ComplaintReference, "complaintReference", 200);
-    Required(errors, request.ItemNumber, "itemNumber", 50);
-    Optional(errors, request.BatchNumber, "batchNumber", 50);
-    Optional(errors, request.SerialNumber, "serialNumber", 50);
+    Key(errors, request.ItemNumber, "itemNumber", required: true);
+    Key(errors, request.BatchNumber, "batchNumber", required: false);
+    Key(errors, request.SerialNumber, "serialNumber", required: false);
     Required(errors, request.Reason, "reason", 2000);
     if (request.RequestedAtUtc is null) errors.Add("requestedAtUtc is required.");
     return errors;
@@ -41,7 +42,7 @@ public static partial class RequestValidator
   {
     var errors = new List<string>();
     Required(errors, request.ComplaintReference, "complaintReference", 200);
-    Required(errors, request.ItemNumber, "itemNumber", 50);
+    Key(errors, request.ItemNumber, "itemNumber", required: true);
     if (request.Quantity is null || request.Quantity <= 0) errors.Add("quantity must be greater than zero.");
     Required(errors, request.CustomerAccountNumber, "customerAccountNumber", 100);
     if (!string.IsNullOrEmpty(request.ShipToCountryCode) && !CountryCodeRegex().IsMatch(request.ShipToCountryCode))
@@ -63,18 +64,32 @@ public static partial class RequestValidator
     return errors;
   }
 
-  public static IReadOnlyList<string> ValidateLegalEntityAndKey(string? legalEntity, string? key, string keyName)
+  /// <summary>Validates a legal entity plus any number of route keys (item, batch or serial numbers).</summary>
+  public static IReadOnlyList<string> ValidateRoute(string? legalEntity, params (string? Value, string Name)[] keys)
   {
     var errors = new List<string>();
-    LegalEntity(errors, legalEntity);
-    Required(errors, key, keyName, 50);
+    if (legalEntity is not null) LegalEntity(errors, legalEntity);
+    foreach (var (value, name) in keys) Key(errors, value, name, required: true);
     return errors;
   }
 
+  /// <summary>Correlation IDs and idempotency keys end up in logs and Dataverse alternate-key URLs, so only safe characters are allowed.</summary>
   public static string? ValidateOpaqueHeader(string? value, string name)
   {
     if (string.IsNullOrWhiteSpace(value)) return $"{name} is required.";
-    return value.Length > 100 ? $"{name} must be at most 100 characters." : null;
+    return OpaqueHeaderRegex().IsMatch(value) ? null : $"{name} must be 1 to 100 letters, digits, '.', '_' or '-'.";
+  }
+
+  /// <summary>Item, batch and serial numbers are used in Dataverse alternate-key URLs, which reject characters such as / : ? % &amp;.</summary>
+  private static void Key(List<string> errors, string? value, string name, bool required)
+  {
+    if (string.IsNullOrEmpty(value))
+    {
+      if (required) errors.Add($"{name} is required.");
+      return;
+    }
+    if (!KeyRegex().IsMatch(value))
+      errors.Add($"{name} must be 1 to 50 letters, digits, spaces, '.', '_' or '-'.");
   }
 
   private static void LegalEntity(List<string> errors, string? value)
@@ -85,7 +100,8 @@ public static partial class RequestValidator
 
   private static void Required(List<string> errors, string? value, string name, int maxLength, int minLength = 1)
   {
-    if (string.IsNullOrWhiteSpace(value) || value.Length < minLength || value.Length > maxLength)
+    var trimmed = value?.Trim();
+    if (string.IsNullOrEmpty(trimmed) || trimmed.Length < minLength || value!.Length > maxLength)
       errors.Add($"{name} must contain between {minLength} and {maxLength} characters.");
   }
 
@@ -102,6 +118,12 @@ public static partial class RequestValidator
 
   [GeneratedRegex("^[A-Z0-9]{2,8}$", RegexOptions.CultureInvariant)]
   private static partial Regex LegalEntityRegex();
+
+  [GeneratedRegex("^[A-Za-z0-9._-]{1,100}$", RegexOptions.CultureInvariant)]
+  private static partial Regex OpaqueHeaderRegex();
+
+  [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9 ._-]{0,49}$", RegexOptions.CultureInvariant)]
+  private static partial Regex KeyRegex();
 
   [GeneratedRegex("^[A-Z]{2}$", RegexOptions.CultureInvariant)]
   private static partial Regex CountryCodeRegex();

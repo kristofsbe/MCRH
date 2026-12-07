@@ -105,17 +105,24 @@ test("the same batch number in another legal entity is a different batch", async
   assert.equal(final.batch.qualityStatus, "OnHold");
 });
 
-test("resubmitting with the same Idempotency-Key is rejected as a duplicate", async () => {
+test("resubmitting with the same Idempotency-Key returns the original reference", async () => {
   const key = randomUUID();
   const first = await submit(complaint(), key);
   const second = await submit(complaint(), key);
 
   assert.equal(first.status, 202);
-  assert.equal(second.status, 409);
-  assert.equal(second.body.code, "DUPLICATE");
+  assert.equal(second.status, 202);
+  assert.equal(second.body.complaintReference, first.body.complaintReference);
 });
 
-test("the status endpoint requires a function key", async () => {
-  const response = await status("QC-20260101-00000000", {});
-  assert.equal(response.status, 401);
+test("the Functions endpoints require a function key", async () => {
+  const statusResponse = await status("QC-20260101-00000000", {});
+  const intakeResponse = await fetch(`${functionsUrl}/api/intake/complaints`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-correlation-id": "e2e-no-key", "Idempotency-Key": randomUUID() },
+    body: JSON.stringify(complaint()),
+  });
+
+  assert.equal(statusResponse.status, 401);
+  assert.equal(intakeResponse.status, 401);
 });

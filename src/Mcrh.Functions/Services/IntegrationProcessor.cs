@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Mcrh.Functions.Configuration;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Dataverse;
@@ -7,14 +6,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Mcrh.Functions.Services;
 
-public enum IntegrationProcessingOutcome { Completed, RetryScheduled, Failed }
+public enum IntegrationProcessingOutcome { Completed, RetryScheduled, Failed, Superseded }
 
 /// <summary>
 /// Processes one claimed attempt of an integration request: fetch the product (and batch) from
 /// F&amp;O, write the snapshots back to the complaint, and complete the request. Failures are
 /// recorded on the request: retryable ones go back to Pending with a backoff (honouring
-/// Retry-After), permanent ones or exhausted retries end in Failed. Retrying is the dispatcher's
-/// job, so this method does not throw for classified failures.
+/// Retry-After), permanent ones, unexpected errors and exhausted retries end in Failed. Retrying
+/// is the dispatcher's job, so this method only throws if Dataverse itself cannot be updated.
 /// </summary>
 public sealed class IntegrationProcessor
 {
@@ -22,26 +21,21 @@ public sealed class IntegrationProcessor
   private readonly IFnoClient fno;
   private readonly McrhOptions options;
   private readonly IClock clock;
-  private readonly McrhTelemetry telemetry;
   private readonly ILogger<IntegrationProcessor> logger;
 
-  public IntegrationProcessor(IDataverseClient dataverse, IFnoClient fno, McrhOptions options, IClock clock, McrhTelemetry telemetry, ILogger<IntegrationProcessor> logger)
+  public IntegrationProcessor(IDataverseClient dataverse, IFnoClient fno, McrhOptions options, IClock clock, ILogger<IntegrationProcessor> logger)
   {
     this.dataverse = dataverse;
     this.fno = fno;
     this.options = options;
     this.clock = clock;
-    this.telemetry = telemetry;
     this.logger = logger;
   }
 
   public async Task<IntegrationProcessingOutcome> ProcessAsync(IntegrationWorkItem item, CancellationToken cancellationToken)
   {
-    using var activity = McrhTelemetry.Activities.StartActivity("integration.process", ActivityKind.Consumer);
-    activity?.SetTag("mcrh.operation", item.Operation.ToString());
-    activity?.SetTag("mcrh.correlation_id", item.CorrelationId);
-    activity?.SetTag("mcrh.attempt", item.Attempt);
-
+    using var scope = logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = item.CorrelationId, ["Attempt"] = item.Attempt });
+    PlatformException failure;
     try
     {
       if (item.Operation is not IntegrationOperation.EnrichProductBatch)
@@ -51,16 +45,25 @@ public sealed class IntegrationProcessor
       var batch = string.IsNullOrWhiteSpace(item.BatchNumber)
           ? null
           : await fno.GetBatchAsync(item.LegalEntity, item.ItemNumber, item.BatchNumber, item.CorrelationId, cancellationToken);
-      await dataverse.CompleteEnrichmentAsync(item, product, batch, clock.UtcNow, cancellationToken);
 
-      telemetry.RecordRequest(item.Operation.ToString(), "completed");
-      logger.LogInformation("Integration request completed. CorrelationId={CorrelationId} Attempt={Attempt}", item.CorrelationId, item.Attempt);
+      if (!await dataverse.CompleteEnrichmentAsync(item, product, batch, clock.UtcNow, cancellationToken))
+        return Superseded(item);
+
+      logger.LogInformation("Integration request {RequestReference} completed.", item.RequestReference);
       return IntegrationProcessingOutcome.Completed;
     }
     catch (PlatformException exception)
     {
-      return await RecordFailureAsync(item, exception, cancellationToken);
+      failure = exception;
     }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+      // A bug or an unexpected response: fail the request visibly rather than retry it forever.
+      logger.LogError(exception, "Unexpected error while processing integration request {RequestReference}.", item.RequestReference);
+      failure = new PlatformException(FailureCategory.Unknown, false, 500, "An unexpected error occurred while processing the request.");
+    }
+
+    return await RecordFailureAsync(item, failure, cancellationToken);
   }
 
   private async Task<IntegrationProcessingOutcome> RecordFailureAsync(IntegrationWorkItem item, PlatformException exception, CancellationToken cancellationToken)
@@ -70,15 +73,20 @@ public sealed class IntegrationProcessor
     var now = clock.UtcNow;
     var message = exhausted ? $"{exception.SafeMessage} Gave up after {item.Attempt} attempts." : exception.SafeMessage;
 
-    telemetry.RecordFailure(item.Operation.ToString(), exception.Category, retry);
-    logger.LogWarning("Integration attempt failed. CorrelationId={CorrelationId} Category={Category} Status={Status} Attempt={Attempt} WillRetry={WillRetry}",
-        item.CorrelationId, exception.Category, exception.StatusCode, item.Attempt, retry);
+    var recorded = await dataverse.RecordIntegrationFailureAsync(item, new IntegrationFailure(
+        exception.Category, retry, exception.StatusCode, message, now,
+        retry ? now + RetryDelay(item.Attempt, exception.RetryAfterSeconds) : null), cancellationToken);
+    if (!recorded) return Superseded(item);
 
-    await dataverse.RecordIntegrationFailureAsync(new IntegrationFailure(
-        item.RequestReference, item.IdempotencyKey, item.CorrelationId, exception.Category, retry, exception.StatusCode,
-        message, now, item.Attempt, retry ? now + RetryDelay(item.Attempt, exception.RetryAfterSeconds) : null), cancellationToken);
-
+    logger.LogWarning("Integration request {RequestReference} failed: {Category} (HTTP {Status}). Will retry: {WillRetry}.",
+        item.RequestReference, exception.Category, exception.StatusCode, retry);
     return retry ? IntegrationProcessingOutcome.RetryScheduled : IntegrationProcessingOutcome.Failed;
+  }
+
+  private IntegrationProcessingOutcome Superseded(IntegrationWorkItem item)
+  {
+    logger.LogInformation("Ignoring the result of attempt {Attempt} of {RequestReference}: a newer attempt owns the request.", item.Attempt, item.RequestReference);
+    return IntegrationProcessingOutcome.Superseded;
   }
 
   /// <summary>Exponential backoff (base, 2×base, 4×base…) capped at 15 minutes, never shorter than Retry-After.</summary>

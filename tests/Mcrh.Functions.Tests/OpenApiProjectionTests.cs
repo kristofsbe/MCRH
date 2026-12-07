@@ -1,3 +1,5 @@
+using Mcrh.Functions.Simulation;
+using Mcrh.Functions.Configuration;
 using System.Reflection;
 using System.Text.Json;
 using Mcrh.Functions.Contracts;
@@ -48,42 +50,28 @@ public sealed class OpenApiProjectionTests
   }
 
   [Fact]
-  public void Simulation_modes_are_an_exact_projection_of_openapi()
+  public void Every_simulation_mode_in_openapi_is_accepted_by_the_simulator()
   {
     using var openApi = LoadOpenApi();
-    var contractValues = openApi.RootElement
-        .GetProperty("components")
-        .GetProperty("schemas")
-        .GetProperty("SimulationMode")
-        .GetProperty("enum")
-        .EnumerateArray()
-        .Select(value => value.GetString())
-        .ToArray();
-    string[] implementationValues =
-    [
-        "success",
-            "not-found",
-            "throttled",
-            "delayed",
-            "transient-failure",
-            "permanent-failure",
-            "duplicate",
-        ];
+    var values = openApi.RootElement.GetProperty("components").GetProperty("schemas").GetProperty("SimulationMode").GetProperty("enum")
+        .EnumerateArray().Select(value => value.GetString()).ToArray();
+    var engine = new SimulationEngine(new McrhOptions { AllowSimulationModes = true });
 
-    Assert.Equal(contractValues, implementationValues);
-    Assert.Equal(implementationValues.Length, Enum.GetValues<SimulationMode>().Length);
+    var parsed = values.Select(engine.ParseAndValidate).ToArray();
+
+    Assert.Equal(Enum.GetValues<SimulationMode>().OrderBy(mode => mode), parsed.Order());
   }
 
   [Fact]
-  public void Openapi_keeps_anonymous_intake_and_protected_internal_operations()
+  public void Openapi_requires_a_function_key_on_every_operation()
   {
     using var openApi = LoadOpenApi();
     var root = openApi.RootElement;
-    var intake = root.GetProperty("paths").GetProperty("/api/intake/complaints").GetProperty("post");
 
-    Assert.Empty(intake.GetProperty("security").EnumerateArray());
     Assert.Equal("functionKey", root.GetProperty("security")[0].EnumerateObject().Single().Name);
-    Assert.Equal("x-functions-key", root.GetProperty("components").GetProperty("securitySchemes").GetProperty("functionKey").GetProperty("name").GetString());
+    foreach (var path in root.GetProperty("paths").EnumerateObject())
+      foreach (var operation in path.Value.EnumerateObject())
+        Assert.False(operation.Value.TryGetProperty("security", out _), $"{path.Name} overrides the default security.");
   }
 
   [Fact]

@@ -13,17 +13,15 @@ public sealed class FnoSimulatorService
   private readonly IIdempotencyStore idempotency;
   private readonly SimulationEngine simulation;
   private readonly IClock clock;
-  private readonly McrhTelemetry telemetry;
   private readonly ILogger<FnoSimulatorService> logger;
   private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> throttledCorrelations = new(StringComparer.Ordinal);
 
-  public FnoSimulatorService(ISimulatorDataRepository data, IIdempotencyStore idempotency, SimulationEngine simulation, IClock clock, McrhTelemetry telemetry, ILogger<FnoSimulatorService> logger)
+  public FnoSimulatorService(ISimulatorDataRepository data, IIdempotencyStore idempotency, SimulationEngine simulation, IClock clock, ILogger<FnoSimulatorService> logger)
   {
     this.data = data;
     this.idempotency = idempotency;
     this.simulation = simulation;
     this.clock = clock;
-    this.telemetry = telemetry;
     this.logger = logger;
   }
 
@@ -31,7 +29,8 @@ public sealed class FnoSimulatorService
   {
     // Fixture-driven throttling: the first lookup of a "throttledOnce" product per correlation ID
     // gets a 429 with Retry-After, so the retry path can be shown without request headers.
-    if (mode == SimulationMode.Success && data.IsThrottledOnce(legalEntity, itemNumber) && throttledCorrelations.TryAdd(correlationId, 0))
+    // Development only; the memory of correlation IDs is per process and never trimmed.
+    if (simulation.AllowsSimulationModes && mode == SimulationMode.Success && data.IsThrottledOnce(legalEntity, itemNumber) && throttledCorrelations.TryAdd(correlationId, 0))
       mode = SimulationMode.Throttled;
     return ExecuteQueryAsync("getFnoProduct", correlationId, mode, () => data.GetProduct(legalEntity, itemNumber), cancellationToken);
   }
@@ -45,7 +44,6 @@ public sealed class FnoSimulatorService
     {
       await ApplyQueryModeAsync(mode, cancellationToken);
       var fixture = data.GetTraceability(legalEntity, serialNumber) ?? throw SimulationEngine.NotFound();
-      telemetry.RecordRequest("getFnoSerialTraceability", "success");
       return ApiResult.Success(200, new TraceabilityResponse(fixture.LegalEntity, fixture.SerialNumber, fixture.Nodes, fixture.Edges, clock.UtcNow), correlationId);
     }
     catch (PlatformException exception) { return HandleFailure("getFnoSerialTraceability", correlationId, exception); }
@@ -65,10 +63,9 @@ public sealed class FnoSimulatorService
     {
       await ApplyCommandModeAsync(mode, cancellationToken);
       const string operation = "simulateFnoEvent";
-      if (mode == SimulationMode.Duplicate || !await idempotency.TryAddAsync(operation, idempotencyKey, request.ExternalEventId!, cancellationToken))
+      // Events are deduplicated on their own id, whatever Idempotency-Key the sender used.
+      if (mode == SimulationMode.Duplicate || !await idempotency.TryAddAsync(operation, $"{request.LegalEntity}:{request.ExternalEventId}", request.ExternalEventId!, cancellationToken))
         return ApiResult.Problem(409, FailureCategory.Duplicate, correlationId, "This event was already accepted.");
-
-      telemetry.RecordRequest(operation, "accepted");
       logger.LogInformation("Synthetic event accepted. CorrelationId={CorrelationId} ExternalEventId={ExternalEventId} EventType={EventType}", correlationId, request.ExternalEventId, request.EventType);
       return ApiResult.Success(202, new EventAccepted(request.ExternalEventId!, correlationId, clock.UtcNow), correlationId);
     }
@@ -82,11 +79,9 @@ public sealed class FnoSimulatorService
     {
       await ApplyQueryModeAsync(mode, cancellationToken);
       var result = lookup() ?? throw SimulationEngine.NotFound();
-      telemetry.RecordRequest(operation, "success");
       return ApiResult.Success(200, result, correlationId);
     }
     catch (PlatformException exception) { return HandleFailure(operation, correlationId, exception); }
-    catch (RequestFailedException) { return HandleFailure(operation, correlationId, IdempotencyUnavailable()); }
   }
 
   private async Task<ApiResult> ExecuteCommandAsync(string operation, string prefix, string legalEntity, string idempotencyKey, string correlationId, SimulationMode mode, IReadOnlyList<string> errors, CancellationToken cancellationToken)
@@ -100,7 +95,6 @@ public sealed class FnoSimulatorService
       if (existingReference is not null || mode == SimulationMode.Duplicate)
       {
         existingReference ??= SimulationEngine.DeterministicReference(prefix, $"{legalEntity}:{idempotencyKey}");
-        telemetry.RecordRequest(operation, "duplicate");
         return ApiResult.Success(200, new CommandAccepted(existingReference, correlationId, "Duplicate", clock.UtcNow), correlationId);
       }
 
@@ -108,10 +102,8 @@ public sealed class FnoSimulatorService
       if (!await idempotency.TryAddAsync(idempotencyScope, idempotencyKey, reference, cancellationToken))
       {
         var concurrentReference = await idempotency.GetAsync(idempotencyScope, idempotencyKey, cancellationToken);
-        telemetry.RecordRequest(operation, "duplicate");
         return ApiResult.Success(200, new CommandAccepted(concurrentReference ?? reference, correlationId, "Duplicate", clock.UtcNow), correlationId);
       }
-      telemetry.RecordRequest(operation, "accepted");
       return ApiResult.Success(201, new CommandAccepted(reference, correlationId, "Accepted", clock.UtcNow), correlationId);
     }
     catch (PlatformException exception) { return HandleFailure(operation, correlationId, exception); }
@@ -136,7 +128,6 @@ public sealed class FnoSimulatorService
 
   private ApiResult HandleFailure(string operation, string correlationId, PlatformException exception)
   {
-    telemetry.RecordFailure(operation, exception.Category, exception.Retryable);
     logger.LogWarning("Simulator operation failed deterministically. Operation={Operation} CorrelationId={CorrelationId} Category={Category} Retryable={Retryable}", operation, correlationId, exception.Category, exception.Retryable);
     return ApiResult.FromPlatformException(exception, correlationId);
   }

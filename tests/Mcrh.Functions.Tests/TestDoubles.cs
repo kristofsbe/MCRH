@@ -63,7 +63,8 @@ internal sealed class RecordingDataverseClient : IDataverseClient
   internal List<(IntegrationWorkItem Item, ProductSnapshot Product, BatchSnapshot? Batch, DateTimeOffset CompletedAtUtc)> Completions { get; } = [];
   internal List<IntegrationFailure> Failures { get; } = [];
   internal IReadOnlyList<IntegrationWorkItem> DueItems { get; set; } = [];
-  internal (DateTimeOffset Now, DateTimeOffset StaleBefore, int MaxCount)? ClaimArguments { get; private set; }
+  internal (DateTimeOffset Now, DateTimeOffset StaleBefore, int MaxCount, int MaxAttempts)? ClaimArguments { get; private set; }
+  internal bool Superseded { get; set; }
   internal ComplaintIntegrationStatus? Status { get; set; }
 
   public Task<ComplaintCreateResult> CreateComplaintAsync(ComplaintCreateModel complaint, CancellationToken cancellationToken)
@@ -73,23 +74,25 @@ internal sealed class RecordingDataverseClient : IDataverseClient
     return Task.FromResult(ComplaintResult);
   }
 
-  public Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, CancellationToken cancellationToken)
+  public Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, int maxAttempts, CancellationToken cancellationToken)
   {
-    ClaimArguments = (nowUtc, staleClaimBeforeUtc, maxCount);
+    ClaimArguments = (nowUtc, staleClaimBeforeUtc, maxCount, maxAttempts);
     return Task.FromResult(DueItems);
   }
 
-  public Task CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
+  public Task<bool> CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
   {
-    if (CompleteException is not null) return Task.FromException(CompleteException);
+    if (CompleteException is not null) return Task.FromException<bool>(CompleteException);
+    if (Superseded) return Task.FromResult(false);
     Completions.Add((item, product, batch, completedAtUtc));
-    return Task.CompletedTask;
+    return Task.FromResult(true);
   }
 
-  public Task RecordIntegrationFailureAsync(IntegrationFailure failure, CancellationToken cancellationToken)
+  public Task<bool> RecordIntegrationFailureAsync(IntegrationWorkItem item, IntegrationFailure failure, CancellationToken cancellationToken)
   {
+    if (Superseded) return Task.FromResult(false);
     Failures.Add(failure);
-    return Task.CompletedTask;
+    return Task.FromResult(true);
   }
 
   public Task<ComplaintIntegrationStatus?> GetComplaintStatusAsync(string complaintReference, CancellationToken cancellationToken) =>

@@ -217,6 +217,5 @@ public sealed class FnoSimulatorServiceTests
       new InMemoryIdempotencyStore(),
       new SimulationEngine(new McrhOptions { AllowSimulationModes = true, SimulationDelayMilliseconds = 1 }),
       new FakeClock(Now),
-      new McrhTelemetry(),
       NullLogger<FnoSimulatorService>.Instance);
 }

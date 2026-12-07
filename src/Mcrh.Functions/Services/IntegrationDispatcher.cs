@@ -29,7 +29,7 @@ public sealed class IntegrationDispatcher
   public async Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueAsync(CancellationToken cancellationToken)
   {
     var now = clock.UtcNow;
-    var claimed = await dataverse.ClaimDueIntegrationRequestsAsync(now, now.AddSeconds(-options.StaleClaimSeconds), options.DispatchBatchSize, cancellationToken);
+    var claimed = await dataverse.ClaimDueIntegrationRequestsAsync(now, now.AddSeconds(-options.StaleClaimSeconds), options.DispatchBatchSize, options.MaxIntegrationAttempts, cancellationToken);
     if (claimed.Count > 0)
       logger.LogInformation("Dispatched {Count} integration request(s).", claimed.Count);
     return claimed;

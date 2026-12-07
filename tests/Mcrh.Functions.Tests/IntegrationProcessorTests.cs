@@ -125,6 +125,30 @@ public sealed class IntegrationProcessorTests
     Assert.True(Assert.Single(dataverse.Failures).Retryable);
   }
 
+  [Fact]
+  public async Task An_unexpected_exception_fails_the_request_instead_of_retrying_forever()
+  {
+    var dataverse = new RecordingDataverseClient { CompleteException = new InvalidOperationException("bug") };
+
+    var outcome = await CreateProcessor(dataverse, new StubFnoClient()).ProcessAsync(WorkItem(), CancellationToken.None);
+
+    Assert.Equal(IntegrationProcessingOutcome.Failed, outcome);
+    var failure = Assert.Single(dataverse.Failures);
+    Assert.Equal((FailureCategory.Unknown, false), (failure.Category, failure.Retryable));
+    Assert.DoesNotContain("bug", failure.SafeMessage, StringComparison.Ordinal);
+  }
+
+  [Fact]
+  public async Task A_superseded_attempt_records_nothing()
+  {
+    var dataverse = new RecordingDataverseClient { Superseded = true };
+
+    var outcome = await CreateProcessor(dataverse, new StubFnoClient()).ProcessAsync(WorkItem(), CancellationToken.None);
+
+    Assert.Equal(IntegrationProcessingOutcome.Superseded, outcome);
+    Assert.Empty(dataverse.Failures);
+  }
+
   internal static IntegrationWorkItem WorkItem() => new(
       "QC-20260713-ABCDEF12-ENRICH",
       IntegrationOperation.EnrichProductBatch,
@@ -141,6 +165,5 @@ public sealed class IntegrationProcessorTests
       fno,
       new McrhOptions { RetryBaseSeconds = 30, MaxIntegrationAttempts = maxAttempts },
       new FakeClock(Now),
-      new McrhTelemetry(),
       NullLogger<IntegrationProcessor>.Instance);
 }

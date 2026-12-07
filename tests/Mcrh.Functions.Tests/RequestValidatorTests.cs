@@ -81,7 +81,7 @@ public sealed class RequestValidatorTests
   {
     var errors = RequestValidator.Validate(TestData.ValidComplaint() with { Description = "123456789" });
 
-    Assert.Contains("description must contain between 10 and 4000 characters.", errors);
+    Assert.Contains("description must contain between 10 and 2000 characters.", errors);
   }
 
   [Fact]
@@ -158,11 +158,58 @@ public sealed class RequestValidatorTests
     Assert.Equal(expected, RequestValidator.ValidateOpaqueHeader(value, "x-correlation-id"));
   }
 
-  [Fact]
-  public void Opaque_header_validation_enforces_one_hundred_character_limit()
+  [Theory]
+  [InlineData("9b2f0c1e-4d6a-4f0e-9a51-1f3e2d4c5b6a", true)]
+  [InlineData("intake.retry_01", true)]
+  [InlineData("has:colon", false)]
+  [InlineData("has/slash", false)]
+  [InlineData("has space", false)]
+  public void Opaque_headers_allow_only_characters_safe_in_dataverse_key_urls(string value, bool valid)
   {
-    var error = RequestValidator.ValidateOpaqueHeader(new string('x', 101), "Idempotency-Key");
+    Assert.Equal(valid, RequestValidator.ValidateOpaqueHeader(value, "Idempotency-Key") is null);
+    Assert.NotNull(RequestValidator.ValidateOpaqueHeader(new string('x', 101), "Idempotency-Key"));
+  }
 
-    Assert.Equal("Idempotency-Key must be at most 100 characters.", error);
+  [Theory]
+  [InlineData("description", 2001)]
+  [InlineData("reporterName", 101)]
+  [InlineData("company", 101)]
+  [InlineData("sourcePage", 101)]
+  public void Complaint_text_limits_match_the_dataverse_columns(string field, int length)
+  {
+    var text = new string('a', length);
+    var complaint = field switch
+    {
+      "description" => TestData.ValidComplaint() with { Description = text },
+      "reporterName" => TestData.ValidComplaint() with { ReporterName = text },
+      "company" => TestData.ValidComplaint() with { Company = text },
+      _ => TestData.ValidComplaint() with { SourcePage = text },
+    };
+
+    Assert.Contains(RequestValidator.Validate(complaint), error => error.StartsWith(field, StringComparison.Ordinal));
+  }
+
+  [Fact]
+  public void A_description_padded_with_spaces_does_not_reach_the_minimum()
+  {
+    Assert.NotEmpty(RequestValidator.Validate(TestData.ValidComplaint() with { Description = "short     " }));
+  }
+
+  [Theory]
+  [InlineData("PUMP-MX400", true)]
+  [InlineData("BATCH 2026.04_A", true)]
+  [InlineData("A/B", false)]
+  [InlineData("A:B", false)]
+  public void Item_and_batch_numbers_are_restricted_to_url_safe_characters(string value, bool valid)
+  {
+    Assert.Equal(valid, RequestValidator.ValidateRoute("BE01", (value, "batchNumber")).Count == 0);
+  }
+
+  [Fact]
+  public void Route_validation_reports_a_bad_batch_number_when_the_legal_entity_is_valid()
+  {
+    var errors = RequestValidator.ValidateRoute("BE01", ("PUMP-MX400", "itemNumber"), (new string('B', 80), "batchNumber"));
+
+    Assert.Single(errors);
   }
 }

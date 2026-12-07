@@ -8,7 +8,7 @@ public sealed class FunctionMetadataTests
 {
   public static TheoryData<string, string, string, AuthorizationLevel> HttpOperations => new()
     {
-        { "submitComplaint", "post", "intake/complaints", AuthorizationLevel.Anonymous },
+        { "submitComplaint", "post", "intake/complaints", AuthorizationLevel.Function },
         { "getComplaintStatus", "get", "complaints/{complaintReference}", AuthorizationLevel.Function },
         { "getFnoProduct", "get", "fno/{legalEntity}/products/{itemNumber}", AuthorizationLevel.Function },
         { "getFnoBatch", "get", "fno/{legalEntity}/products/{itemNumber}/batches/{batchNumber}", AuthorizationLevel.Function },

@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace Mcrh.Functions.Contracts;
 
-[JsonConverter(typeof(JsonStringEnumConverter<PerceivedSeverity>))]
 public enum PerceivedSeverity { Minor, Moderate, Major, Severe }
 
 public enum SimulationMode

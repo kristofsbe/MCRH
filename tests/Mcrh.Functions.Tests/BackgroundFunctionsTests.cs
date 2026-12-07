@@ -19,7 +19,7 @@ public sealed class BackgroundFunctionsTests
 
     var messages = await functions.DispatchIntegrationRequestsAsync(null!, CancellationToken.None);
 
-    Assert.Equal((Now, Now.AddMinutes(-5), 20), dataverse.ClaimArguments);
+    Assert.Equal((Now, Now.AddMinutes(-5), 20, 5), dataverse.ClaimArguments);
     Assert.Equal(2, messages.Length);
     var first = JsonSerializer.Deserialize<Contracts.IntegrationWorkItem>(messages[0], McrhJson.Options);
     Assert.Equal(IntegrationProcessorTests.WorkItem(), first);
@@ -55,7 +55,7 @@ public sealed class BackgroundFunctionsTests
     var clock = new FakeClock(Now);
     return new BackgroundFunctions(
         new IntegrationDispatcher(dataverse, options, clock, NullLogger<IntegrationDispatcher>.Instance),
-        new IntegrationProcessor(dataverse, new StubFnoClient(), options, clock, new McrhTelemetry(), NullLogger<IntegrationProcessor>.Instance),
+        new IntegrationProcessor(dataverse, new StubFnoClient(), options, clock, NullLogger<IntegrationProcessor>.Instance),
         NullLogger<BackgroundFunctions>.Instance);
   }
 }

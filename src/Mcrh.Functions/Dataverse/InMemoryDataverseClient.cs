@@ -36,57 +36,61 @@ public sealed class InMemoryDataverseClient : IDataverseClient
     }
   }
 
-  public Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, CancellationToken cancellationToken)
+  public Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, int maxAttempts, CancellationToken cancellationToken)
   {
     lock (gate)
     {
-      var claimed = requests.Values
+      var due = requests.Values
           .Where(r => (r.State == IntegrationState.Pending && (r.NextAttemptAtUtc is null || r.NextAttemptAtUtc <= nowUtc))
                    || (r.State == IntegrationState.InProgress && r.LastAttemptAtUtc < staleClaimBeforeUtc))
           .OrderBy(r => r.NextAttemptAtUtc ?? DateTimeOffset.MinValue)
           .Take(maxCount)
           .ToList();
 
-      foreach (var request in claimed)
+      var claimed = new List<IntegrationWorkItem>();
+      foreach (var request in due)
       {
-        request.State = IntegrationState.InProgress;
+        if (request.Attempts >= maxAttempts)
+        {
+          request.SetState(IntegrationState.Failed);
+          request.LastError = $"Gave up after {request.Attempts} attempts.";
+          continue;
+        }
+        request.SetState(IntegrationState.InProgress);
         request.Attempts++;
         request.LastAttemptAtUtc = nowUtc;
         request.NextAttemptAtUtc = null;
-        request.Complaint.IntegrationState = IntegrationState.InProgress;
+        claimed.Add(request.ToWorkItem());
       }
-
-      return Task.FromResult<IReadOnlyList<IntegrationWorkItem>>(claimed.Select(r => r.ToWorkItem()).ToList());
+      return Task.FromResult<IReadOnlyList<IntegrationWorkItem>>(claimed);
     }
   }
 
-  public Task CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
+  public Task<bool> CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
   {
     lock (gate)
     {
-      var request = Request(item.IdempotencyKey);
-      request.State = IntegrationState.Complete;
+      if (CurrentRequest(item) is not { } request) return Task.FromResult(false);
+      request.SetState(IntegrationState.Complete);
       request.LastError = null;
-      request.Complaint.IntegrationState = IntegrationState.Complete;
       request.Complaint.Product = product;
       request.Complaint.Batch = batch;
       request.Complaint.SnapshotRetrievedAtUtc = completedAtUtc;
+      return Task.FromResult(true);
     }
-    return Task.CompletedTask;
   }
 
-  public Task RecordIntegrationFailureAsync(IntegrationFailure failure, CancellationToken cancellationToken)
+  public Task<bool> RecordIntegrationFailureAsync(IntegrationWorkItem item, IntegrationFailure failure, CancellationToken cancellationToken)
   {
     lock (gate)
     {
+      if (CurrentRequest(item) is not { } request) return Task.FromResult(false);
       failures.Add(failure);
-      var request = Request(failure.RequestIdempotencyKey);
-      request.State = failure.Retryable ? IntegrationState.Pending : IntegrationState.Failed;
+      request.SetState(failure.Retryable ? IntegrationState.Pending : IntegrationState.Failed);
       request.NextAttemptAtUtc = failure.NextAttemptAtUtc;
       request.LastError = failure.SafeMessage;
-      request.Complaint.IntegrationState = request.State;
+      return Task.FromResult(true);
     }
-    return Task.CompletedTask;
   }
 
   public Task<ComplaintIntegrationStatus?> GetComplaintStatusAsync(string complaintReference, CancellationToken cancellationToken)
@@ -104,10 +108,11 @@ public sealed class InMemoryDataverseClient : IDataverseClient
     }
   }
 
-  private RequestRow Request(string idempotencyKey) =>
-      requests.TryGetValue(idempotencyKey, out var request)
+  /// <summary>The request, if it is still InProgress at this item's attempt; null for a superseded attempt.</summary>
+  private RequestRow? CurrentRequest(IntegrationWorkItem item) =>
+      requests.TryGetValue(item.IdempotencyKey, out var request) && request.State == IntegrationState.InProgress && request.Attempts == item.Attempt
           ? request
-          : throw new InvalidOperationException("The integration request does not exist.");
+          : null;
 
   private sealed class ComplaintRow(Guid id, ComplaintCreateModel model)
   {
@@ -124,11 +129,18 @@ public sealed class InMemoryDataverseClient : IDataverseClient
     public string Reference { get; } = reference;
     public string IdempotencyKey { get; } = idempotencyKey;
     public ComplaintRow Complaint { get; } = complaint;
-    public IntegrationState State { get; set; } = IntegrationState.Pending;
+    public IntegrationState State { get; private set; } = IntegrationState.Pending;
     public int Attempts { get; set; }
     public DateTimeOffset LastAttemptAtUtc { get; set; } = DateTimeOffset.MinValue;
     public DateTimeOffset? NextAttemptAtUtc { get; set; }
     public string? LastError { get; set; }
+
+    /// <summary>The request and the complaint's integration state always change together.</summary>
+    public void SetState(IntegrationState state)
+    {
+      State = state;
+      Complaint.IntegrationState = state;
+    }
 
     public IntegrationWorkItem ToWorkItem() => new(
         Reference, IntegrationOperation.EnrichProductBatch, Complaint.Model.CorrelationId, IdempotencyKey,

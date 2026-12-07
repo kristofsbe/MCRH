@@ -10,10 +10,14 @@ using Azure.Identity;
 using Mcrh.Functions.Configuration;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Infrastructure;
-using Mcrh.Functions.Simulation;
 
 namespace Mcrh.Functions.Dataverse;
 
+/// <summary>
+/// Dataverse Web API client. Rows are addressed by alternate key; lifecycle changes to an
+/// integration request and its complaint are written in one <c>$batch</c> changeset, guarded by
+/// the request row's ETag.
+/// </summary>
 public sealed class DataverseWebApiClient : IDataverseClient
 {
   private const int PublicWebSource = 100000002;
@@ -45,8 +49,8 @@ public sealed class DataverseWebApiClient : IDataverseClient
 
   public async Task<ComplaintCreateResult> CreateComplaintAsync(ComplaintCreateModel complaint, CancellationToken cancellationToken)
   {
-    var alternateKey = $"mcrh_source={PublicWebSource},mcrh_idempotencykey='{EscapeOData(complaint.IdempotencyKey)}'";
-    var request = await CreateRequestAsync(HttpMethod.Patch, $"mcrh_qualitycomplaints({alternateKey})", cancellationToken);
+    var complaintPath = $"mcrh_qualitycomplaints(mcrh_source={PublicWebSource},mcrh_idempotencykey={Literal(complaint.IdempotencyKey)})";
+    using var request = await CreateRequestAsync(HttpMethod.Patch, complaintPath, cancellationToken);
     request.Headers.TryAddWithoutValidation("If-None-Match", "*");
     request.Content = JsonContent.Create(new Dictionary<string, object?>
     {
@@ -68,68 +72,92 @@ public sealed class DataverseWebApiClient : IDataverseClient
       ["mcrh_idempotencykey"] = complaint.IdempotencyKey,
     }, options: McrhJson.Options);
 
-    using var response = await httpClient.SendAsync(request, cancellationToken);
+    using var response = await SendAsync(request, cancellationToken);
     if (response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict)
-      return new ComplaintCreateResult(complaint.ComplaintReference, true);
+    {
+      // Same idempotency key as an earlier submission: return that complaint's reference.
+      using var existing = await GetJsonAsync($"{complaintPath}?$select=mcrh_name", "Dataverse could not read the existing complaint.", cancellationToken);
+      return new ComplaintCreateResult(existing.RootElement.GetProperty("mcrh_name").GetString()!, true);
+    }
 
     await EnsureSuccessAsync(response, "Dataverse rejected complaint creation.", cancellationToken);
     return new ComplaintCreateResult(complaint.ComplaintReference, false);
   }
 
-  public async Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, CancellationToken cancellationToken)
+  public async Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, int maxAttempts, CancellationToken cancellationToken)
   {
     var filter = Uri.EscapeDataString(
         $"(mcrh_state eq {IntegrationPending} and (mcrh_nextattemptatutc eq null or mcrh_nextattemptatutc le {nowUtc.UtcDateTime:O})) " +
         $"or (mcrh_state eq {IntegrationInProgress} and mcrh_lastattemptatutc lt {staleClaimBeforeUtc.UtcDateTime:O})");
-    var request = await CreateRequestAsync(HttpMethod.Get,
-        "mcrh_integrationrequests?$select=mcrh_name,mcrh_operation,mcrh_correlationid,mcrh_idempotencykey,mcrh_legalentity,mcrh_attemptcount" +
+    using var document = await GetJsonAsync(
+        "mcrh_integrationrequests?$select=mcrh_name,mcrh_operation,mcrh_correlationid,mcrh_idempotencykey,mcrh_legalentity,mcrh_attemptcount,_mcrh_qualitycomplaintid_value" +
         "&$expand=mcrh_qualitycomplaintid($select=mcrh_itemnumber,mcrh_batchnumber,mcrh_serialnumber)" +
-        $"&$filter={filter}&$orderby=mcrh_nextattemptatutc asc&$top={maxCount}", cancellationToken);
-    using var response = await httpClient.SendAsync(request, cancellationToken);
-    await EnsureSuccessAsync(response, "Dataverse outbox query failed.", cancellationToken);
-    using var document = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(cancellationToken));
+        $"&$filter={filter}&$orderby=mcrh_nextattemptatutc asc&$top={maxCount}",
+        "Dataverse outbox query failed.", cancellationToken);
 
     var claimed = new List<IntegrationWorkItem>();
     foreach (var row in document.RootElement.GetProperty("value").EnumerateArray())
     {
-      var operationNumber = row.GetProperty("mcrh_operation").GetInt32() - 100000000;
-      var item = new IntegrationWorkItem(
-          row.GetProperty("mcrh_name").GetString()!,
-          Enum.IsDefined(typeof(IntegrationOperation), operationNumber) ? (IntegrationOperation)operationNumber : IntegrationOperation.Reconcile,
-          row.GetProperty("mcrh_correlationid").GetString()!,
-          row.GetProperty("mcrh_idempotencykey").GetString()!,
-          row.GetProperty("mcrh_legalentity").GetString()!,
-          ReadExpanded(row, "mcrh_itemnumber") ?? string.Empty,
-          ReadExpanded(row, "mcrh_batchnumber"),
-          ReadExpanded(row, "mcrh_serialnumber"),
-          checked(row.GetProperty("mcrh_attemptcount").GetInt32() + 1));
-      var etag = row.GetProperty("@odata.etag").GetString()!;
-
-      // Optimistic concurrency: if another dispatcher claimed the row since the query, the
-      // If-Match fails with 412 and the row is skipped.
+      var key = row.GetProperty("mcrh_idempotencykey").GetString()!;
+      var lease = new Lease(row.GetProperty("@odata.etag").GetString()!, row.GetProperty("_mcrh_qualitycomplaintid_value").GetGuid());
+      var attempt = (OptionalInt(row, "mcrh_attemptcount") ?? 0) + 1;
+      var operationNumber = (OptionalInt(row, "mcrh_operation") ?? -1) - 100000000;
       try
       {
-        await ApplyLifecycleAsync(item.IdempotencyKey, IntegrationInProgress, new Dictionary<string, object?>
+        // Rows that can never succeed are failed here instead of being claimed again and again.
+        var reason = attempt > maxAttempts ? $"Gave up after {attempt - 1} attempts."
+            : operationNumber != (int)IntegrationOperation.EnrichProductBatch ? "The integration operation is not supported."
+            : null;
+        if (reason is not null)
+        {
+          await ApplyLifecycleAsync(key, lease, IntegrationFailed, new Dictionary<string, object?>
+          {
+            ["mcrh_state"] = IntegrationFailed,
+            ["mcrh_completedatutc"] = nowUtc,
+            ["mcrh_lasterror"] = reason,
+          }, cancellationToken);
+          continue;
+        }
+
+        await ApplyLifecycleAsync(key, lease, IntegrationInProgress, new Dictionary<string, object?>
         {
           ["mcrh_state"] = IntegrationInProgress,
-          ["mcrh_attemptcount"] = item.Attempt,
+          ["mcrh_attemptcount"] = attempt,
           ["mcrh_lastattemptatutc"] = nowUtc,
           ["mcrh_nextattemptatutc"] = null,
           ["mcrh_lasterror"] = null,
-        }, cancellationToken, ifMatch: etag);
-        claimed.Add(item);
+        }, cancellationToken);
+        claimed.Add(new IntegrationWorkItem(
+            row.GetProperty("mcrh_name").GetString()!,
+            IntegrationOperation.EnrichProductBatch,
+            row.GetProperty("mcrh_correlationid").GetString()!,
+            key,
+            row.GetProperty("mcrh_legalentity").GetString()!,
+            ReadExpanded(row, "mcrh_itemnumber") ?? string.Empty,
+            ReadExpanded(row, "mcrh_batchnumber"),
+            ReadExpanded(row, "mcrh_serialnumber"),
+            attempt));
       }
       catch (PlatformException exception) when (exception.StatusCode == (int)HttpStatusCode.PreconditionFailed)
       {
+        // Another dispatcher claimed the row after the query.
+      }
+      catch (PlatformException) when (claimed.Count > 0)
+      {
+        // Hand over what is already claimed; the rest is picked up on the next run.
+        break;
       }
     }
     return claimed;
   }
 
-  public async Task CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
+  public async Task<bool> CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
   {
-    var productKey = $"mcrh_legalentity='{EscapeOData(product.LegalEntity)}',mcrh_itemnumber='{EscapeOData(product.ItemNumber)}'";
-    await PatchAsync($"mcrh_productsnapshots({productKey})", new Dictionary<string, object?>
+    var lease = await CurrentLeaseAsync(item, cancellationToken);
+    if (lease is null) return false;
+
+    var productPath = $"mcrh_productsnapshots(mcrh_legalentity={Literal(product.LegalEntity)},mcrh_itemnumber={Literal(product.ItemNumber)})";
+    await UpsertAsync(productPath, new Dictionary<string, object?>
     {
       ["mcrh_name"] = $"{product.LegalEntity}-{product.ItemNumber}",
       ["mcrh_legalentity"] = product.LegalEntity,
@@ -142,16 +170,16 @@ public sealed class DataverseWebApiClient : IDataverseClient
       ["mcrh_payloadhash"] = Hash(JsonSerializer.Serialize(product, McrhJson.Options)),
     }, cancellationToken);
 
-    var complaintLinks = new Dictionary<string, object?>
+    var complaintBody = new Dictionary<string, object?>
     {
       ["mcrh_integrationstate"] = IntegrationComplete,
-      ["mcrh_productsnapshotid@odata.bind"] = $"/mcrh_productsnapshots({productKey})",
+      ["mcrh_productsnapshotid@odata.bind"] = "/" + productPath,
     };
 
     if (batch is not null)
     {
-      var batchKey = $"mcrh_legalentity='{EscapeOData(batch.LegalEntity)}',mcrh_itemnumber='{EscapeOData(batch.ItemNumber)}',mcrh_batchnumber='{EscapeOData(batch.BatchNumber)}'";
-      await PatchAsync($"mcrh_batchsnapshots({batchKey})", new Dictionary<string, object?>
+      var batchPath = $"mcrh_batchsnapshots(mcrh_legalentity={Literal(batch.LegalEntity)},mcrh_itemnumber={Literal(batch.ItemNumber)},mcrh_batchnumber={Literal(batch.BatchNumber)})";
+      await UpsertAsync(batchPath, new Dictionary<string, object?>
       {
         ["mcrh_name"] = $"{batch.LegalEntity}-{batch.ItemNumber}-{batch.BatchNumber}",
         ["mcrh_legalentity"] = batch.LegalEntity,
@@ -164,34 +192,56 @@ public sealed class DataverseWebApiClient : IDataverseClient
         ["mcrh_customeraccountnumber"] = batch.CustomerAccountNumber,
         ["mcrh_snapshotretrievedatutc"] = completedAtUtc,
       }, cancellationToken);
-      complaintLinks["mcrh_batchsnapshotid@odata.bind"] = $"/mcrh_batchsnapshots({batchKey})";
+      complaintBody["mcrh_batchsnapshotid@odata.bind"] = "/" + batchPath;
     }
 
-    await ApplyLifecycleAsync(item.IdempotencyKey, complaintLinks, new Dictionary<string, object?>
+    return await TryApplyLifecycleAsync(item.IdempotencyKey, lease, complaintBody, new Dictionary<string, object?>
     {
       ["mcrh_state"] = IntegrationComplete,
-      ["mcrh_attemptcount"] = item.Attempt,
       ["mcrh_nextattemptatutc"] = null,
       ["mcrh_completedatutc"] = completedAtUtc,
       ["mcrh_lasterror"] = null,
     }, cancellationToken);
   }
 
+  public async Task<bool> RecordIntegrationFailureAsync(IntegrationWorkItem item, IntegrationFailure failure, CancellationToken cancellationToken)
+  {
+    var lease = await CurrentLeaseAsync(item, cancellationToken);
+    if (lease is null) return false;
+
+    var state = failure.Retryable ? IntegrationPending : IntegrationFailed;
+    var failureRow = new BatchOperation(HttpMethod.Post, "mcrh_integrationfailures", new Dictionary<string, object?>
+    {
+      ["mcrh_name"] = $"Failure-{item.RequestReference}-{item.Attempt}-{failure.OccurredAtUtc:yyyyMMddHHmmss}",
+      ["mcrh_integrationrequestid@odata.bind"] = $"/mcrh_integrationrequests(mcrh_idempotencykey={Literal(item.IdempotencyKey)})",
+      ["mcrh_qualitycomplaintid@odata.bind"] = $"/mcrh_qualitycomplaints({lease.ComplaintId})",
+      ["mcrh_category"] = 100000000 + (int)failure.Category,
+      ["mcrh_retryable"] = failure.Retryable,
+      ["mcrh_httpstatus"] = failure.HttpStatus,
+      ["mcrh_message"] = failure.SafeMessage,
+      ["mcrh_firstoccurredatutc"] = failure.OccurredAtUtc,
+      ["mcrh_lastoccurredatutc"] = failure.OccurredAtUtc,
+      ["mcrh_resolved"] = false,
+    });
+    return await TryApplyLifecycleAsync(item.IdempotencyKey, lease, new Dictionary<string, object?> { ["mcrh_integrationstate"] = state }, new Dictionary<string, object?>
+    {
+      ["mcrh_state"] = state,
+      ["mcrh_nextattemptatutc"] = failure.NextAttemptAtUtc,
+      ["mcrh_completedatutc"] = failure.Retryable ? null : failure.OccurredAtUtc,
+      ["mcrh_lasterror"] = failure.SafeMessage,
+    }, cancellationToken, failureRow);
+  }
+
   public async Task<ComplaintIntegrationStatus?> GetComplaintStatusAsync(string complaintReference, CancellationToken cancellationToken)
   {
-    var filter = Uri.EscapeDataString($"mcrh_name eq '{EscapeOData(complaintReference)}'");
-    var request = await CreateRequestAsync(HttpMethod.Get,
-        "mcrh_qualitycomplaints?$select=mcrh_name,mcrh_legalentity,mcrh_itemnumber,mcrh_batchnumber,mcrh_integrationstate" +
+    using var document = await GetJsonAsync(
+        $"mcrh_qualitycomplaints(mcrh_name={Literal(complaintReference)})?$select=mcrh_name,mcrh_legalentity,mcrh_itemnumber,mcrh_batchnumber,mcrh_integrationstate" +
         "&$expand=mcrh_productsnapshotid($select=mcrh_legalentity,mcrh_itemnumber,mcrh_productname,mcrh_productfamily,mcrh_lifecyclestate,mcrh_fnomodifiedatutc,mcrh_snapshotretrievedatutc)," +
         "mcrh_batchsnapshotid($select=mcrh_legalentity,mcrh_itemnumber,mcrh_batchnumber,mcrh_productionordernumber,mcrh_manufacturingdate,mcrh_qualitystatus,mcrh_salesordernumber,mcrh_customeraccountnumber)," +
-        "mcrh_qualitycomplaint_requests($select=mcrh_attemptcount,mcrh_lasterror,mcrh_nextattemptatutc;$orderby=createdon desc;$top=1)" +
-        $"&$filter={filter}&$top=1", cancellationToken);
-    using var response = await httpClient.SendAsync(request, cancellationToken);
-    await EnsureSuccessAsync(response, "Dataverse complaint query failed.", cancellationToken);
-    using var document = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(cancellationToken));
-    var rows = document.RootElement.GetProperty("value");
-    if (rows.GetArrayLength() == 0) return null;
-    var row = rows[0];
+        "mcrh_qualitycomplaint_requests($select=mcrh_attemptcount,mcrh_lasterror,mcrh_nextattemptatutc;$orderby=createdon desc;$top=1)",
+        "Dataverse complaint query failed.", cancellationToken, notFoundAsNull: true);
+    if (document is null) return null;
+    var row = document.RootElement;
 
     ProductSnapshot? product = null;
     DateTimeOffset? retrievedAt = null;
@@ -222,7 +272,7 @@ public sealed class DataverseWebApiClient : IDataverseClient
     if (row.TryGetProperty("mcrh_qualitycomplaint_requests", out var requests) && requests.GetArrayLength() > 0)
     {
       var latest = requests[0];
-      attempts = latest.GetProperty("mcrh_attemptcount").GetInt32();
+      attempts = OptionalInt(latest, "mcrh_attemptcount") ?? 0;
       lastError = OptionalString(latest, "mcrh_lasterror");
       nextAttempt = latest.TryGetProperty("mcrh_nextattemptatutc", out var next) && next.ValueKind == JsonValueKind.String ? next.GetDateTimeOffset() : null;
     }
@@ -230,59 +280,53 @@ public sealed class DataverseWebApiClient : IDataverseClient
     return new ComplaintIntegrationStatus(
         row.GetProperty("mcrh_name").GetString()!, row.GetProperty("mcrh_legalentity").GetString()!,
         row.GetProperty("mcrh_itemnumber").GetString()!, OptionalString(row, "mcrh_batchnumber"),
-        (IntegrationState)(row.GetProperty("mcrh_integrationstate").GetInt32() - 100000000),
+        (IntegrationState)((OptionalInt(row, "mcrh_integrationstate") ?? IntegrationPending) - 100000000),
         attempts, lastError, nextAttempt, product, batch, retrievedAt);
   }
 
-  public Task RecordIntegrationFailureAsync(IntegrationFailure failure, CancellationToken cancellationToken)
+  /// <summary>
+  /// Reads the request row and returns its ETag and complaint only if it is still InProgress at
+  /// this work item's attempt. A late or duplicate message for an older attempt gets null.
+  /// </summary>
+  private async Task<Lease?> CurrentLeaseAsync(IntegrationWorkItem item, CancellationToken cancellationToken)
   {
-    var terminalState = failure.Retryable ? IntegrationPending : IntegrationFailed;
-    var failureBody = new Dictionary<string, object?>
-    {
-      ["mcrh_name"] = $"Failure-{failure.RequestReference}-{failure.Attempt}-{failure.OccurredAtUtc:yyyyMMddHHmmss}",
-      ["mcrh_integrationrequestid@odata.bind"] = $"/mcrh_integrationrequests(mcrh_idempotencykey='{EscapeOData(failure.RequestIdempotencyKey)}')",
-      ["mcrh_category"] = 100000000 + (int)failure.Category,
-      ["mcrh_retryable"] = failure.Retryable,
-      ["mcrh_httpstatus"] = failure.HttpStatus,
-      ["mcrh_message"] = failure.SafeMessage,
-      ["mcrh_firstoccurredatutc"] = failure.OccurredAtUtc,
-      ["mcrh_lastoccurredatutc"] = failure.OccurredAtUtc,
-      ["mcrh_resolved"] = false,
-    };
-    var requestBody = new Dictionary<string, object?>
-    {
-      ["mcrh_state"] = terminalState,
-      ["mcrh_attemptcount"] = failure.Attempt,
-      ["mcrh_lastattemptatutc"] = failure.OccurredAtUtc,
-      ["mcrh_nextattemptatutc"] = failure.NextAttemptAtUtc,
-      ["mcrh_completedatutc"] = failure.Retryable ? null : failure.OccurredAtUtc,
-      ["mcrh_lasterror"] = failure.SafeMessage,
-    };
-    return ApplyLifecycleAsync(
-        failure.RequestIdempotencyKey,
-        terminalState,
-        requestBody,
-        cancellationToken,
-        ifMatch: null,
-        new BatchOperation(HttpMethod.Post, "mcrh_integrationfailures", failureBody));
+    using var document = await GetJsonAsync(
+        $"mcrh_integrationrequests(mcrh_idempotencykey={Literal(item.IdempotencyKey)})?$select=mcrh_state,mcrh_attemptcount,_mcrh_qualitycomplaintid_value",
+        "Dataverse could not read the integration request.", cancellationToken, notFoundAsNull: true);
+    if (document is null) return null;
+    var row = document.RootElement;
+    if (OptionalInt(row, "mcrh_state") != IntegrationInProgress || OptionalInt(row, "mcrh_attemptcount") != item.Attempt) return null;
+    return new Lease(row.GetProperty("@odata.etag").GetString()!, row.GetProperty("_mcrh_qualitycomplaintid_value").GetGuid());
   }
 
-  private Task ApplyLifecycleAsync(string requestIdempotencyKey, int complaintState, Dictionary<string, object?> requestBody, CancellationToken cancellationToken, string? ifMatch = null, params BatchOperation[] precedingOperations) =>
-      ApplyLifecycleAsync(requestIdempotencyKey, new Dictionary<string, object?> { ["mcrh_integrationstate"] = complaintState }, requestBody, cancellationToken, ifMatch, precedingOperations);
-
-  /// <summary>Updates the integration request and its parent complaint in one Dataverse changeset.</summary>
-  private Task ApplyLifecycleAsync(string requestIdempotencyKey, Dictionary<string, object?> complaintBody, Dictionary<string, object?> requestBody, CancellationToken cancellationToken, string? ifMatch = null, params BatchOperation[] precedingOperations)
+  private async Task<bool> TryApplyLifecycleAsync(string requestKey, Lease lease, Dictionary<string, object?> complaintBody, Dictionary<string, object?> requestBody, CancellationToken cancellationToken, params BatchOperation[] precedingOperations)
   {
-    var requestPath = $"mcrh_integrationrequests(mcrh_idempotencykey='{EscapeOData(requestIdempotencyKey)}')";
+    try
+    {
+      await ApplyLifecycleAsync(requestKey, lease, complaintBody, requestBody, cancellationToken, precedingOperations);
+      return true;
+    }
+    catch (PlatformException exception) when (exception.StatusCode == (int)HttpStatusCode.PreconditionFailed)
+    {
+      return false;
+    }
+  }
+
+  private Task ApplyLifecycleAsync(string requestKey, Lease lease, int complaintState, Dictionary<string, object?> requestBody, CancellationToken cancellationToken) =>
+      ApplyLifecycleAsync(requestKey, lease, new Dictionary<string, object?> { ["mcrh_integrationstate"] = complaintState }, requestBody, cancellationToken);
+
+  /// <summary>Updates the request (only if its ETag is unchanged) and its complaint in one changeset.</summary>
+  private Task ApplyLifecycleAsync(string requestKey, Lease lease, Dictionary<string, object?> complaintBody, Dictionary<string, object?> requestBody, CancellationToken cancellationToken, params BatchOperation[] precedingOperations)
+  {
     var operations = new List<BatchOperation>(precedingOperations)
     {
-      new(HttpMethod.Patch, requestPath, requestBody, ifMatch),
-      new(HttpMethod.Patch, $"{requestPath}/mcrh_qualitycomplaintid", complaintBody),
+      new(HttpMethod.Patch, $"mcrh_integrationrequests(mcrh_idempotencykey={Literal(requestKey)})", requestBody, lease.ETag),
+      new(HttpMethod.Patch, $"mcrh_qualitycomplaints({lease.ComplaintId})", complaintBody),
     };
-    return SendAtomicBatchAsync(operations, cancellationToken);
+    return SendChangesetAsync(operations, cancellationToken);
   }
 
-  private async Task SendAtomicBatchAsync(IReadOnlyList<BatchOperation> operations, CancellationToken cancellationToken)
+  private async Task SendChangesetAsync(IReadOnlyList<BatchOperation> operations, CancellationToken cancellationToken)
   {
     var batchBoundary = $"batch_{Guid.NewGuid():N}";
     var changesetBoundary = $"changeset_{Guid.NewGuid():N}";
@@ -308,10 +352,17 @@ public sealed class DataverseWebApiClient : IDataverseClient
     using var request = await CreateRequestAsync(HttpMethod.Post, "$batch", cancellationToken);
     request.Content = new StringContent(body.ToString(), Encoding.UTF8);
     request.Content.Headers.ContentType = MediaTypeHeaderValue.Parse($"multipart/mixed; boundary={batchBoundary}");
-    using var response = await httpClient.SendAsync(request, cancellationToken);
-    await EnsureSuccessAsync(response, "Dataverse rejected an integration lifecycle transaction.", cancellationToken);
+    using var response = await SendAsync(request, cancellationToken);
+
+    // A failed changeset may come back with a 4xx/5xx outer status; the inner status says what went wrong.
     var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-    EnsureBatchOperationsSucceeded(responseBody, operations.Count);
+    if (response.Content.Headers.ContentType?.MediaType == "multipart/mixed" || responseBody.Contains("HTTP/1.1 ", StringComparison.Ordinal))
+    {
+      EnsureBatchOperationsSucceeded(responseBody, operations.Count);
+      return;
+    }
+    await EnsureSuccessAsync(response, "Dataverse rejected an integration lifecycle transaction.", cancellationToken);
+    throw new PlatformException(FailureCategory.TransientPlatform, true, 502, "Dataverse returned an unexpected $batch response.");
   }
 
   private static void EnsureBatchOperationsSucceeded(string responseBody, int expectedCount)
@@ -331,13 +382,63 @@ public sealed class DataverseWebApiClient : IDataverseClient
       offset = statusOffset + 3;
     }
     if (count != expectedCount)
-      throw new PlatformException(FailureCategory.TransientPlatform, true, 500, "Dataverse returned an incomplete integration lifecycle transaction response.");
+      throw new PlatformException(FailureCategory.TransientPlatform, true, 502, "Dataverse returned an incomplete $batch response.");
+  }
+
+  /// <summary>Upsert by alternate key. Two workers creating the same snapshot at once is a harmless race: retry once.</summary>
+  private async Task UpsertAsync(string relativePath, Dictionary<string, object?> body, CancellationToken cancellationToken)
+  {
+    for (var attempt = 1; ; attempt++)
+    {
+      using var request = await CreateRequestAsync(HttpMethod.Patch, relativePath, cancellationToken);
+      request.Content = JsonContent.Create(body, options: McrhJson.Options);
+      using var response = await SendAsync(request, cancellationToken);
+      if (attempt == 1 && response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict) continue;
+      await EnsureSuccessAsync(response, "Dataverse upsert failed.", cancellationToken);
+      return;
+    }
+  }
+
+  private async Task<JsonDocument?> GetJsonAsync(string relativePath, string safeMessage, CancellationToken cancellationToken, bool notFoundAsNull = false)
+  {
+    using var request = await CreateRequestAsync(HttpMethod.Get, relativePath, cancellationToken);
+    using var response = await SendAsync(request, cancellationToken);
+    if (notFoundAsNull && response.StatusCode == HttpStatusCode.NotFound) return null;
+    await EnsureSuccessAsync(response, safeMessage, cancellationToken);
+    try
+    {
+      return await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+    }
+    catch (JsonException)
+    {
+      throw new PlatformException(FailureCategory.TransientPlatform, true, 502, "Dataverse returned an unreadable response.");
+    }
+  }
+
+  private async Task<JsonDocument> GetJsonAsync(string relativePath, string safeMessage, CancellationToken cancellationToken) =>
+      (await GetJsonAsync(relativePath, safeMessage, cancellationToken, notFoundAsNull: false))!;
+
+  /// <summary>Network failures and timeouts become retryable platform failures.</summary>
+  private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+  {
+    try
+    {
+      return await httpClient.SendAsync(request, cancellationToken);
+    }
+    catch (HttpRequestException)
+    {
+      throw new PlatformException(FailureCategory.TransientPlatform, true, 503, "Dataverse could not be reached.");
+    }
+    catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+    {
+      throw new PlatformException(FailureCategory.TransientPlatform, true, 504, "Dataverse did not respond in time.");
+    }
   }
 
   private static TokenCredential CreateCredential(McrhOptions options)
   {
     if (options.ResolveDataverseMode() is DataverseConfigurationMode.ManagedIdentity)
-      return new ManagedIdentityCredential(options.ClientId);
+      return new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(options.ClientId!));
     return new ClientSecretCredential(options.TenantId!, options.ClientId!, options.ClientSecret!);
   }
 
@@ -348,6 +449,10 @@ public sealed class DataverseWebApiClient : IDataverseClient
     try
     {
       token = await credential.GetTokenAsync(new TokenRequestContext([$"{baseUri.GetLeftPart(UriPartial.Authority)}/.default"]), cancellationToken);
+    }
+    catch (AuthenticationFailedException exception) when (exception.InnerException is HttpRequestException or TaskCanceledException)
+    {
+      throw new PlatformException(FailureCategory.TransientPlatform, true, 503, "The identity platform could not be reached.");
     }
     catch (CredentialUnavailableException)
     {
@@ -369,27 +474,28 @@ public sealed class DataverseWebApiClient : IDataverseClient
     return request;
   }
 
-  private async Task PatchAsync(string relativePath, Dictionary<string, object?> body, CancellationToken cancellationToken)
-  {
-    using var request = await CreateRequestAsync(HttpMethod.Patch, relativePath, cancellationToken);
-    request.Content = JsonContent.Create(body, options: McrhJson.Options);
-    using var response = await httpClient.SendAsync(request, cancellationToken);
-    await EnsureSuccessAsync(response, "Dataverse upsert failed.", cancellationToken);
-  }
-
   private static async Task EnsureSuccessAsync(HttpResponseMessage response, string safeMessage, CancellationToken cancellationToken)
   {
     if (response.IsSuccessStatusCode) return;
     _ = await response.Content.ReadAsStringAsync(cancellationToken);
     var status = (int)response.StatusCode;
     var (category, retryable) = PlatformException.Classify(status);
-    throw new PlatformException(category, retryable, status, safeMessage, response.Headers.RetryAfter?.Delta is { } delay ? (int)delay.TotalSeconds : null);
+    throw new PlatformException(category, retryable, status, safeMessage, PlatformException.ParseRetryAfter(response.Headers.RetryAfter, DateTimeOffset.UtcNow));
   }
 
-  private static string EscapeOData(string value) => value.Replace("'", "''", StringComparison.Ordinal);
+  /// <summary>
+  /// An OData string literal for a key segment, percent-encoded. Request validation restricts key
+  /// values to letters, digits, space, '.', '_' and '-', which Dataverse accepts in key URLs.
+  /// </summary>
+  internal static string Literal(string value) => "'" + Uri.EscapeDataString(value.Replace("'", "''", StringComparison.Ordinal)) + "'";
+
   private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
   private static string? OptionalString(JsonElement row, string propertyName) =>
       row.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+  private static int? OptionalInt(JsonElement row, string propertyName) =>
+      row.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt32() : null;
 
   private static int BatchStatusValue(string status) => status switch
   {
@@ -408,10 +514,11 @@ public sealed class DataverseWebApiClient : IDataverseClient
   };
 
   private static string? ReadExpanded(JsonElement row, string propertyName) =>
-      row.TryGetProperty("mcrh_qualitycomplaintid", out var complaint) && complaint.ValueKind == JsonValueKind.Object && complaint.TryGetProperty(propertyName, out var value)
-          ? value.GetString()
+      row.TryGetProperty("mcrh_qualitycomplaintid", out var complaint) && complaint.ValueKind == JsonValueKind.Object
+          ? OptionalString(complaint, propertyName)
           : null;
 
+  private sealed record Lease(string ETag, Guid ComplaintId);
 
   private sealed record BatchOperation(HttpMethod Method, string RelativePath, Dictionary<string, object?> Body, string? IfMatch = null);
 }
