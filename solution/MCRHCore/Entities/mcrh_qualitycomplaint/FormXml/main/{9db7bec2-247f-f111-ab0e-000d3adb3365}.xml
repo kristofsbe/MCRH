@@ -281,6 +281,13 @@
                         <control id="mcrh_rootcausesummary" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="mcrh_rootcausesummary" disabled="false" />
                       </cell>
                     </row>
+                  </rows>
+                </section>
+                <section name="sec_investigations" id="fd71684a-591c-46a8-bc79-3cd96c88dd9e" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Investigations" languagecode="1033" />
+                  </labels>
+                  <rows>
                     <row>
                       <cell locklevel="0" id="{26617c84-bba2-4785-95c3-d9c18a8ff0e8}" rowspan="4" colspan="1" auto="false">
                         <labels>
@@ -296,8 +303,8 @@
                             <ChartGridMode>All</ChartGridMode>
                             <RelationshipName>mcrh_qualitycomplaint_investigations</RelationshipName>
                             <TargetEntityType>mcrh_manufacturinginvestigation</TargetEntityType>
-                            <ViewId>{87825F2C-23E3-4C70-B506-90CB87DEA0ED}</ViewId>
-                            <ViewIds>{70DE1650-D27F-485F-9C76-ECAB3703CF79},{87825F2C-23E3-4C70-B506-90CB87DEA0ED}</ViewIds>
+                            <ViewId>{69966365-3FB9-4F88-90D9-C8598E462BEC}</ViewId>
+                            <ViewIds>{69966365-3FB9-4F88-90D9-C8598E462BEC},{87825F2C-23E3-4C70-B506-90CB87DEA0ED}</ViewIds>
                           </parameters>
                         </control>
                       </cell>
@@ -305,10 +312,17 @@
                     <row />
                     <row />
                     <row />
+                  </rows>
+                </section>
+                <section name="sec_corrective_actions" id="3b17ee8a-63d8-43af-974f-c0facaa259aa" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Corrective Actions" languagecode="1033" />
+                  </labels>
+                  <rows>
                     <row>
                       <cell locklevel="0" id="{4b3ad8e3-b2c4-4659-ba0a-8ee1eca27ffb}" rowspan="4" colspan="1" auto="false">
                         <labels>
-                          <label description="Manufacturing Investigations" languagecode="1033" />
+                          <label description="Corrective Actions" languagecode="1033" />
                         </labels>
                         <control indicationOfSubgrid="true" id="subgrid_corrective_actions" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
                           <parameters>
@@ -329,10 +343,17 @@
                     <row />
                     <row />
                     <row />
+                  </rows>
+                </section>
+                <section name="sec_customer_resolutions" id="be1bf6cc-99c6-4405-a61d-e9a4f3ef0c69" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Customer Resolutions" languagecode="1033" />
+                  </labels>
+                  <rows>
                     <row>
                       <cell locklevel="0" id="{4d11f6a0-043a-48a5-95e8-187fbd8a7768}" rowspan="4" colspan="1" auto="false">
                         <labels>
-                          <label description="Manufacturing Investigations" languagecode="1033" />
+                          <label description="Customer Resolutions" languagecode="1033" />
                         </labels>
                         <control indicationOfSubgrid="true" id="subgrid_customer_resolutions" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
                           <parameters>
