@@ -284,8 +284,8 @@ created in needs 4 and 5 would use the same route with their own events.
 
 ## Why the simulator models the custom-service path
 
-1. **It is the pattern most of the needs point to.** Four of the six needs are commands or
-   targeted reads.
+1. **It is the pattern most of the needs point to.** Five of the six needs are targeted
+   reads or commands.
 2. **It can be simulated honestly.** A request/response contract can be served by any HTTP
    endpoint. The simulator implements the contract in
    [`integration/openapi.json`](../../integration/openapi.json) with fixed data, two legal
@@ -293,8 +293,8 @@ created in needs 4 and 5 would use the same route with their own events.
    permanent failure, duplicate). Dual-write and virtual entities are platform features
    between two linked environments. A fake of either would only test the fake.
 3. **It is where the integration code lives.** Retry with backoff, honouring `Retry-After`,
-   idempotency keys, failure classification and reconciliation all belong to the caller of
-   an API. With dual-write or virtual entities the platform does that work, and there would
+   idempotency keys, failure classification and picking up abandoned work all belong to
+   the caller of an API. With dual-write or virtual entities the platform does that work, and there would
    be nothing to show or test.
 4. **The contract maps one to one to X++.** Each simulator operation corresponds to one
    operation of the reference custom service in [`fno-reference/`](../../fno-reference/),
@@ -316,7 +316,7 @@ Four limits of what runs in this repository are worth knowing:
 
 ## Rules of thumb
 
-- Both systems need the row, all the time, and someone edits it on both sides: **dual-write**.
+- Both systems need the row all the time, as shared master data: **dual-write**.
 - People need to see F&O data in a Dataverse app and nothing has to be stored or audited
   there: **virtual entity**.
 - F&O must tell someone that something happened: **business event**. Keep the payload to
