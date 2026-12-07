@@ -1,6 +1,7 @@
 # Build context: repository root.
 #   docker build -f src/intake-web/Dockerfile -t mcrh-intake-web .
-# Runtime configuration: MCRH_FUNCTIONS_BASE_URL (e.g. http://functions:80).
+# Runtime configuration: MCRH_FUNCTIONS_BASE_URL (e.g. http://functions:80) and
+# MCRH_FUNCTIONS_KEY (function key for submitComplaint).
 
 FROM node:22-slim AS base
 ENV PNPM_HOME=/pnpm \

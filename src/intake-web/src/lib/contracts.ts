@@ -13,6 +13,9 @@ export const complaintRequestFields = [
   "sourcePage",
 ] as const;
 
+/** Allowed shape of the `Idempotency-Key` and `x-correlation-id` headers. */
+export const opaqueHeaderPattern = /^[A-Za-z0-9._-]{1,100}$/;
+
 export const acceptedFields = [
   "complaintReference",
   "correlationId",

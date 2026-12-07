@@ -23,6 +23,7 @@ describe("submitComplaint", () => {
       "x-correlation-id": "corr-1",
       "Idempotency-Key": "idem-1",
     });
+    expect(options?.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(String(options?.body))).toEqual(validComplaint);
   });
 

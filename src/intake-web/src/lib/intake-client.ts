@@ -11,6 +11,10 @@ export type SubmissionResult =
   | { kind: "problem"; problem: ProblemDetails }
   | { kind: "invalid-response"; correlationId: string };
 
+/** Longer than the server's own upstream timeout, so its answer arrives first. */
+export const browserTimeoutMilliseconds = 20_000;
+
+/** Rejects on network failure or timeout; the form treats both as "couldn't connect". */
 export async function submitComplaint(
   payload: PublicComplaintRequest,
   correlationId: string,
@@ -30,6 +34,7 @@ export async function submitComplaint(
     credentials: "same-origin",
     redirect: "error",
     referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(browserTimeoutMilliseconds),
   });
 
   const body: unknown = await response.json().catch(() => null);

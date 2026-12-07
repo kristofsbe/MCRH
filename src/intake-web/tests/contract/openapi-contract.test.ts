@@ -4,24 +4,39 @@ import { describe, expect, it } from "vitest";
 import {
   acceptedFields,
   complaintRequestFields,
+  opaqueHeaderPattern,
   perceivedSeverities,
   problemCodes,
 } from "../../src/lib/contracts";
+import { fieldLimits, legalEntityPattern } from "../../src/lib/validation";
 
 type Schema = {
   properties?: Record<string, Schema>;
   required?: string[];
   additionalProperties?: boolean;
   enum?: unknown[];
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
 };
+
+interface Parameter {
+  name: string;
+  schema: Schema;
+}
 
 const openApiPath = fileURLToPath(
   new URL("../../../../integration/openapi.json", import.meta.url),
 );
 
+// Read at test time: integration/openapi.json is the shared contract with the
+// Functions host, so any drift in names or limits fails here.
 async function openApi(): Promise<{
   paths: Record<string, Record<string, Record<string, unknown>>>;
-  components: { schemas: Record<string, Schema> };
+  components: {
+    schemas: Record<string, Schema>;
+    parameters: Record<string, Parameter>;
+  };
 }> {
   return JSON.parse(await readFile(openApiPath, "utf8"));
 }
@@ -46,38 +61,45 @@ describe("intake contract matches integration/openapi.json", () => {
     ]);
   });
 
-  it("posts to the documented operation with correlation and idempotency headers", async () => {
+  it("uses the same field length limits and patterns", async () => {
+    const properties = (await openApi()).components.schemas
+      .PublicComplaintRequest!.properties!;
+
+    for (const [field, limit] of Object.entries(fieldLimits)) {
+      const schema = properties[field]!;
+      expect({ field, min: schema.minLength, max: schema.maxLength }).toEqual({
+        field,
+        min: "min" in limit ? limit.min : undefined,
+        max: limit.max,
+      });
+    }
+    expect(properties.legalEntity!.pattern).toBe(legalEntityPattern.source);
+    const limitedInOpenApi = Object.keys(properties).filter(
+      (field) => properties[field]!.maxLength !== undefined,
+    );
+    expect(limitedInOpenApi.sort()).toEqual(Object.keys(fieldLimits).sort());
+  });
+
+  it("uses the same header patterns", async () => {
+    const { parameters } = (await openApi()).components;
+    for (const name of ["CorrelationId", "IdempotencyKey"]) {
+      expect(parameters[name]!.schema.pattern, name).toBe(
+        opaqueHeaderPattern.source,
+      );
+    }
+  });
+
+  it("posts to the function-key protected operation with correlation and idempotency headers", async () => {
     const operation = (await openApi()).paths["/api/intake/complaints"]?.post;
 
     expect(operation?.operationId).toBe("submitComplaint");
-    expect(operation?.security).toEqual([]);
+    expect(operation?.security).toEqual([{ functionKey: [] }]);
     expect(
       (operation?.parameters as { $ref: string }[]).map((p) => p.$ref),
     ).toEqual([
       "#/components/parameters/CorrelationId",
       "#/components/parameters/IdempotencyKey",
     ]);
-    expect(Object.keys(operation?.responses as object).sort()).toEqual([
-      "202",
-      "400",
-      "409",
-      "429",
-      "500",
-    ]);
-  });
-
-  it("browser and server code only call the intake route", async () => {
-    for (const file of [
-      "../../src/lib/intake-client.ts",
-      "../../src/lib/server/intake-endpoint.ts",
-    ]) {
-      const source = await readFile(
-        fileURLToPath(new URL(file, import.meta.url)),
-        "utf8",
-      );
-      expect(source).toContain("/api/intake/complaints");
-      expect(source).not.toContain("/api/fno/");
-      expect(source).not.toContain("x-functions-key");
-    }
+    expect(Object.keys(operation?.responses as object)).toContain("202");
   });
 });

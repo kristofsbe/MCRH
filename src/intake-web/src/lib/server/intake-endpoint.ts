@@ -1,12 +1,28 @@
-import { parseAccepted, type ProblemCode } from "../contracts";
-import { validateComplaint } from "../validation";
+import {
+  opaqueHeaderPattern,
+  parseAccepted,
+  type ProblemCode,
+} from "../contracts";
+import { fieldLimits, validateComplaint } from "../validation";
 
-const maximumBodyBytes = 16_384;
+/**
+ * Largest body a valid complaint can produce. The worst case per UTF-16 code
+ * unit is a JSON `\uXXXX` escape (6 bytes); 1 KiB covers property names,
+ * punctuation, legal entity, severity and consent.
+ */
+export const maximumBodyBytes =
+  Object.values(fieldLimits).reduce((sum, limit) => sum + limit.max, 0) * 6 +
+  1024;
+
+const defaultTimeoutMilliseconds = 10_000;
 
 export interface IntakeEndpointOptions {
   /** Base URL of the MCRH Functions host, e.g. http://localhost:7071. */
   functionsBaseUrl?: string | undefined;
+  /** Function key for submitComplaint; sent as `x-functions-key`. */
+  functionsKey?: string | undefined;
   fetcher?: typeof fetch | undefined;
+  timeoutMilliseconds?: number | undefined;
 }
 
 const titles: Record<ProblemCode, string> = {
@@ -47,19 +63,26 @@ function problemResponse(
   );
 }
 
+/**
+ * Joins the intake route onto the base URL, keeping any path prefix
+ * (for example a reverse proxy mounted at /functions).
+ */
 export function intakeUrl(baseUrl: string | undefined): string | null {
   const trimmed = baseUrl?.trim();
   if (!trimmed) return null;
   try {
-    const url = new URL("/api/intake/complaints", trimmed);
+    const base = new URL(trimmed);
     if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
+      (base.protocol !== "https:" && base.protocol !== "http:") ||
+      base.username ||
+      base.password
     ) {
       return null;
     }
-    return url.toString();
+    base.search = "";
+    base.hash = "";
+    if (!base.pathname.endsWith("/")) base.pathname += "/";
+    return new URL("api/intake/complaints", base).toString();
   } catch {
     return null;
   }
@@ -94,22 +117,52 @@ function sanitizedUpstreamFailure(
   return problemResponse(500, "TRANSIENT_PLATFORM", correlationId);
 }
 
-function validOpaqueHeader(value: string | null): value is string {
-  return value !== null && value.trim().length > 0 && value.length <= 100;
+/** Reads the body, giving up as soon as it grows past `limit` bytes. */
+async function readBody(
+  request: Request,
+  limit: number,
+): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 export async function handleIntakeRequest(
   request: Request,
   options: IntakeEndpointOptions,
 ): Promise<Response> {
-  const correlationId = request.headers.get("x-correlation-id");
+  // A missing or malformed correlation id is replaced rather than echoed.
+  const clientCorrelation = request.headers.get("x-correlation-id");
+  const correlationId =
+    clientCorrelation && opaqueHeaderPattern.test(clientCorrelation)
+      ? clientCorrelation
+      : crypto.randomUUID();
   const idempotencyKey = request.headers.get("Idempotency-Key");
-  const safeCorrelation = validOpaqueHeader(correlationId)
-    ? correlationId
-    : "unavailable";
 
-  if (!validOpaqueHeader(correlationId) || !validOpaqueHeader(idempotencyKey)) {
-    return problemResponse(400, "VALIDATION", safeCorrelation);
+  if (!idempotencyKey || !opaqueHeaderPattern.test(idempotencyKey)) {
+    return problemResponse(400, "VALIDATION", correlationId);
   }
 
   if (
@@ -126,13 +179,8 @@ export async function handleIntakeRequest(
     return problemResponse(400, "VALIDATION", correlationId);
   }
 
-  let rawBody: string;
-  try {
-    rawBody = await request.text();
-  } catch {
-    return problemResponse(400, "VALIDATION", correlationId);
-  }
-  if (new TextEncoder().encode(rawBody).byteLength > maximumBodyBytes) {
+  const rawBody = await readBody(request, maximumBodyBytes);
+  if (rawBody === null) {
     return problemResponse(400, "VALIDATION", correlationId);
   }
 
@@ -149,7 +197,8 @@ export async function handleIntakeRequest(
   }
 
   const targetUrl = intakeUrl(options.functionsBaseUrl);
-  if (!targetUrl) {
+  const functionsKey = options.functionsKey?.trim();
+  if (!targetUrl || !functionsKey) {
     return problemResponse(500, "UNKNOWN", correlationId);
   }
 
@@ -162,14 +211,22 @@ export async function handleIntakeRequest(
         "Content-Type": "application/json",
         "x-correlation-id": correlationId,
         "Idempotency-Key": idempotencyKey,
+        "x-functions-key": functionsKey,
       },
       body: JSON.stringify(validation.payload),
       redirect: "error",
+      signal: AbortSignal.timeout(
+        options.timeoutMilliseconds ?? defaultTimeoutMilliseconds,
+      ),
     });
   } catch {
+    // Network failure or timeout.
     return problemResponse(500, "TRANSIENT_PLATFORM", correlationId);
   }
 
+  // 202 is the only success. A replay of an already accepted Idempotency-Key
+  // (x-mcrh-idempotent-replay: true) carries the original reference and is
+  // shown the same way.
   if (upstream.status !== 202) {
     return sanitizedUpstreamFailure(upstream, correlationId);
   }

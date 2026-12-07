@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateComplaint } from "../../src/lib/validation";
+import { fieldLimits, validateComplaint } from "../../src/lib/validation";
 import { validComplaint } from "../fixtures/complaint";
 
 describe("validateComplaint", () => {
@@ -60,22 +60,50 @@ describe("validateComplaint", () => {
       recordId: "00000000-0000-0000-0000-000000000000",
     });
     expect(result.payload).toBeNull();
-    expect(result.errors.reporterName).toContain("unsupported");
+    expect(result.errors).toEqual({
+      form: "Remove unsupported complaint data.",
+    });
   });
 
-  it("enforces maximum lengths on optional fields", () => {
+  it("reports a non-object body as a form-level error", () => {
+    expect(validateComplaint(["not", "an", "object"]).errors).toEqual({
+      form: "Enter the complaint details.",
+    });
+  });
+
+  it.each(Object.entries(fieldLimits))(
+    "accepts %s at its maximum length and rejects one more",
+    (field, limit) => {
+      const atLimit =
+        field === "reporterEmail"
+          ? `${"a".repeat(limit.max - "@example.test".length)}@example.test`
+          : "x".repeat(limit.max);
+      const overLimit =
+        field === "reporterEmail" ? `a${atLimit}` : `${atLimit}x`;
+
+      expect(
+        validateComplaint({ ...validComplaint, [field]: atLimit }).errors,
+      ).toEqual({});
+      expect(
+        validateComplaint({ ...validComplaint, [field]: overLimit }).errors,
+      ).toHaveProperty(field);
+    },
+  );
+
+  it("counts length in UTF-16 code units, like the Functions host", () => {
+    // Each emoji is two UTF-16 code units, so 1,001 of them exceed 2,000.
     const result = validateComplaint({
       ...validComplaint,
-      company: "x".repeat(161),
-      serialNumber: "x".repeat(51),
-      batchNumber: "x".repeat(51),
-      customerImpact: "x".repeat(2001),
+      description: "\u{1F527}".repeat(1001),
     });
-    expect(result.errors).toMatchObject({
-      company: expect.any(String),
-      serialNumber: expect.any(String),
-      batchNumber: expect.any(String),
-      customerImpact: expect.any(String),
+    expect(result.errors).toHaveProperty("description");
+  });
+
+  it("applies the minimum description length after trimming", () => {
+    const result = validateComplaint({
+      ...validComplaint,
+      description: "   too short   ",
     });
+    expect(result.errors).toHaveProperty("description");
   });
 });
