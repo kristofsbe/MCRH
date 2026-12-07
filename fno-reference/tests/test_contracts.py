@@ -7,9 +7,11 @@ cannot say anything about X++ syntax or behaviour. It compares names only:
 * the DataMember names of each X++ data contract with the properties of the
   matching schema in integration/openapi.json;
 * the methods of McrhIntegrationService with the F&O operations in the OpenAPI;
-* the simulator fixtures and sample payloads with the X++ data contracts, so a
-  payload the simulator serves or accepts fits the contract that would carry it;
-* the business event payload with the sample BatchStatusChanged event.
+* the simulator fixtures and the request bodies of the Bruno collection with
+  the X++ data contracts, so a payload the simulator serves or accepts fits
+  the contract that would carry it;
+* the business event payload with the BatchStatusChanged events in the Bruno
+  collection.
 
 Standard library only. Run from the repository root:
 
@@ -25,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "fno-reference"
 OPENAPI = ROOT / "integration" / "openapi.json"
 FIXTURES = ROOT / "integration" / "simulator-fixtures"
+BRUNO = ROOT / "integration" / "bruno"
 
 NOTICE = "not compiled or deployed"
 
@@ -56,9 +59,25 @@ EVENT_OPERATION = "simulateFnoEvent"
 DATA_MEMBER = re.compile(r"(?<![A-Za-z])DataMember\('([^']+)'\)")
 
 
+# The JSON body of a Bruno request: everything between "body:json {" and the
+# closing brace in the first column.
+BRUNO_BODY = re.compile(r"^body:json \{\n(.*?)^\}", re.MULTILINE | re.DOTALL)
+
+
 def load_json(path):
     with path.open(encoding="utf-8") as source:
         return json.load(source)
+
+
+def bruno_bodies(url_part):
+    """JSON bodies of all Bruno requests whose URL contains url_part."""
+    bodies = []
+    for request in sorted(BRUNO.rglob("*.bru")):
+        text = request.read_text(encoding="utf-8")
+        body = BRUNO_BODY.search(text)
+        if body and re.search(r"^\s*url: \S*" + re.escape(url_part), text, re.MULTILINE):
+            bodies.append(json.loads(body.group(1)))
+    return bodies
 
 
 def read(relative_path):
@@ -135,26 +154,33 @@ class ContractTests(unittest.TestCase):
                 used_keys = set().union(*records)
                 self.assertLessEqual(used_keys, contract_members(class_name))
 
-    def test_sample_command_payloads_fit_the_data_contracts(self):
+    def test_bruno_command_bodies_fit_the_data_contracts(self):
         cases = {
-            "quality-investigation-command.json": "McrhQualityInvestigationCommandContract",
-            "replacement-order-command.json": "McrhReplacementOrderCommandContract",
+            "/quality-investigations": "McrhQualityInvestigationCommandContract",
+            "/replacement-orders": "McrhReplacementOrderCommandContract",
         }
-        for file_name, class_name in cases.items():
-            with self.subTest(payload=file_name):
-                payload = load_json(FIXTURES / "payloads" / file_name)
-                self.assertLessEqual(set(payload), contract_members(class_name))
+        for url_part, class_name in cases.items():
+            with self.subTest(requests=url_part):
+                bodies = bruno_bodies(url_part)
+                self.assertTrue(bodies, "no Bruno request found")
+                used_keys = set().union(*bodies)
+                self.assertLessEqual(used_keys, contract_members(class_name))
 
-    def test_business_event_carries_the_sample_event_payload(self):
-        event = load_json(FIXTURES / "payloads" / "batch-status-changed-event.json")
-        self.assertEqual("BatchStatusChanged", event["eventType"])
+    def test_business_event_carries_the_bruno_batch_status_event(self):
+        events = [
+            event
+            for event in bruno_bodies("/events/simulate")
+            if event["eventType"] == "BatchStatusChanged"
+        ]
+        self.assertTrue(events, "no BatchStatusChanged request found")
 
         members = data_members(
             "business-events/McrhBatchDispositionChangedBusinessEventContract.xpp"
         )
         camel_case = {member[0].lower() + member[1:] for member in members}
 
-        self.assertLessEqual(set(event["payload"]), camel_case)
+        for event in events:
+            self.assertLessEqual(set(event["payload"]), camel_case)
         self.assertIn("legalEntity", camel_case)
 
     def test_batch_quality_status_values_match_the_openapi_enum(self):

@@ -84,9 +84,9 @@ fixtures:
 - the `DataMember` names of each data contract equal the properties of its OpenAPI schema;
 - every F&O operation in the OpenAPI has a method on `McrhIntegrationService`, with the
   request and response contracts the OpenAPI declares;
-- every key used in the simulator fixtures and sample command payloads exists on the
-  contract that would carry it;
-- the business event payload covers the sample `BatchStatusChanged` event;
+- every key used in the simulator fixtures, and in the command request bodies of the Bruno
+  collection, exists on the contract that would carry it;
+- the business event payload covers the `BatchStatusChanged` events of the Bruno collection;
 - the status strings the X++ returns are exactly the enum values of the OpenAPI;
 - every `.xpp` file starts with the "not compiled or deployed" notice.
 
@@ -120,8 +120,8 @@ None of this was done. These are the steps for an F&O development environment.
    of an operation is
    `https://<host>/api/services/McrhIntegrationServices/McrhIntegrationService/<operation>`
    ([Custom service development](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/custom-services)).
-   As far as I know every operation of a JSON custom service, including a read, is called
-   with POST and a JSON body; confirm this on a development environment.
+   The expectation is that every operation, including a read, is called with POST and a
+   JSON body; confirm this on a development environment.
 5. **Security.** Create one privilege per group of operations (read snapshots, create
    quality investigation, create replacement order), each granting only its service
    operations as entry points. Put them in a duty and a role for the integration. Keep the
@@ -139,7 +139,9 @@ None of this was done. These are the steps for an F&O development environment.
    batch disposition code (see the X++ notes). In **System administration > Set up >
    Business events**, create the endpoint, then activate the event for each legal entity
    MCRH serves. Events are inactive until activated.
-9. **Caller.** Replace the simulator behind `/api/fno/...` in the Functions app with an HTTP
-   client for the custom service, and add a receiver for the business event.
+9. **Caller.** The Functions app reaches F&O through the `IFnoClient` interface. Its
+   current implementation, `HttpFnoClient`, speaks the simulator's REST routes. Add a second
+   implementation that calls the custom service (POST, JSON body, Microsoft Entra token)
+   and maps null to "not found", and add a receiver for the business event.
 10. **Tests.** Run the two SysTest classes from Test Explorer. Add data-backed tests for the
     reads and commands in a test company.
