@@ -101,10 +101,13 @@ user ([Service endpoints overview][svc-overview]).
 
 - **OData** gives create, read, update and delete on a data entity, with the entity's
   validation. By default it only returns data of the user's default company; other companies
-  need `cross-company=true` and a `dataAreaId` filter ([OData][odata]).
+  need `cross-company=true` and a `dataAreaId` filter. Several writes can be sent as one
+  `$batch` changeset, which F&O treats as a single atomic unit: all requests succeed or
+  none runs ([OData][odata]).
 - A **custom service** runs any X++ and returns any data contract. It is the place for an
-  operation that touches several records in one transaction, or that needs an idempotency
-  check ([Custom service development][custom-services]).
+  operation that carries business logic: a decision, a lookup of setup, or an idempotency
+  check that answers a retry with the earlier result
+  ([Custom service development][custom-services]).
 - Both are synchronous: the business logic runs during the call and the caller gets the
   result or the error ([Integration patterns][integration-overview]).
 - Both are subject to service protection limits. F&O answers `429 Too Many Requests` with a
@@ -194,8 +197,8 @@ created inside production and receiving transactions.
   and "which complaints share this batch?" must not depend on F&O being reachable.
 
 **Choice:** a stored snapshot (`mcrh_batchsnapshot`) read through the service, refreshed
-by the batch status event in need 6. A virtual table is a sensible addition for a live
-view. Dual-write is not recommended for batches.
+by the events in need 6. A virtual table is a sensible addition for a live view.
+Dual-write is not recommended for batches.
 
 ### 3. Serial traceability
 
@@ -212,17 +215,32 @@ Three ways to do it:
 | Option | What happens | Problem |
 |---|---|---|
 | Dual-write a Dataverse "investigation" row to an F&O entity | The user's save in Dataverse creates the F&O record | The user's save now fails when F&O validation fails or F&O is slow. F&O number sequences and quality setup become part of a Dataverse form save. |
-| OData `POST` on a data entity from a plug-in | Synchronous create | One entity, one record. The complaint text is a second record (a note), and a retry after a timeout creates a duplicate. |
+| OData on data entities from a plug-in | Synchronous create. The document and its note can go in one `$batch` changeset, which is atomic | A retry after a timeout creates a second document, because nothing on the F&O side recognises the request. The mapping from complaint to F&O document lives in the caller. |
 | Custom service, called by Azure Functions from a queue | The user saves; a request row is queued; a worker calls F&O | More parts to build and run. |
 
 The call from the worker to F&O is synchronous. The user's experience is asynchronous: the
 user saves and carries on, and the complaint shows an integration state. This keeps F&O
 outages and throttling away from the form.
 
-A custom service is used instead of plain OData because the operation needs three things
-in one transaction: the idempotency receipt, the F&O document and its note. Extending a
-standard entity with an OData action is not an alternative; Microsoft notes that OData
-actions added through extensions are not supported ([OData][odata]).
+A custom service is used instead of plain OData, and atomicity is not the reason. An
+OData `$batch` changeset is atomic, so the document and its note could be written
+together without any X++. The reasons are the other two things the operation needs:
+
+- **An idempotency receipt that answers.** On a retry the service looks up the key and
+  returns the document number it stored the first time. A changeset could include a
+  receipt row with a unique key, and a retry would then fail as a whole instead of
+  creating a duplicate. But it fails with an error: the caller has to recognise that
+  error and make a second call to find the original document. It also cannot tell a true
+  retry from the same key reused with different content, which the service checks with a
+  hash of the command.
+- **Business logic on the F&O side.** Which document a complaint becomes, which problem
+  type and document type it gets from the integration parameters, and whether the
+  customer's delivery address is in the requested country are decisions. In a service
+  they sit next to the data they depend on and behind one security privilege. With OData
+  they would move into the caller, which would need to know F&O setup.
+
+Extending a standard entity with an OData action is not an alternative; Microsoft notes
+that OData actions added through extensions are not supported ([OData][odata]).
 
 **Choice:** custom service with an `Idempotency-Key`, behind a queue. The same key always
 returns the same F&O document number.
@@ -265,9 +283,20 @@ The receiver has two shapes:
 Because delivery is unordered, the event is a trigger, not the truth. For anything that
 matters the receiver reads the batch again through the service.
 
-**Choice:** business event to a Service Bus queue and the Functions app. The reference
-event is `McrhBatchDispositionChangedBusinessEvent`. Status changes of the F&O documents
-created in needs 4 and 5 would use the same route with their own events.
+**One event is not enough for the quality status.** The status MCRH shows is derived from
+the batch disposition code and from the quality orders of the batch. The reference event
+fires when the disposition code changes. A quality order that is opened on an available
+batch, or that passes or fails, changes the status without touching the disposition code,
+and no event is sent. The stored snapshot then shows the old status until something
+reads the batch again. Quality-order changes need their own business event (the contract
+reserves `QualityOrderUpdated` for it) or, failing that, a scheduled re-read of the
+batches on open complaints. Until one of the two is in place the snapshot's quality
+status cannot be trusted, only its retrieval time.
+
+**Choice:** business events to a Service Bus queue and the Functions app: one for
+disposition changes (the reference event `McrhBatchDispositionChangedBusinessEvent`) and
+one for quality-order changes (not written). Status changes of the F&O documents created
+in needs 4 and 5 would use the same route with their own events.
 
 ### Summary
 
@@ -278,7 +307,7 @@ created in needs 4 and 5 would use the same route with their own events.
 | Serial traceability | Custom service read | Simulator endpoint |
 | Quality investigation | Custom service command, idempotent | Simulator endpoint |
 | Replacement order | Custom service command, idempotent | Simulator endpoint |
-| Batch or document status change | Business event → Service Bus → Function | Simulator endpoint `POST /api/fno/events/simulate`, which accepts and deduplicates the event only |
+| Batch or document status change | Business events → Service Bus → Function; batch status needs a disposition event and a quality-order event | Simulator endpoint `POST /api/fno/events/simulate`, which accepts and deduplicates the event only |
 | Product master in an organisation that already has dual-write | Standard dual-write product maps | Not built; see [dual-write-design.md](dual-write-design.md) |
 | Live batch status on a form | Virtual entity | Not built |
 

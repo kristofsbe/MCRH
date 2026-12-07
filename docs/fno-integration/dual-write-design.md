@@ -36,8 +36,11 @@ Everything is **one way, from F&O to Dataverse**. MCRH never writes master data 
 
 The product maps and their target tables are listed in [Unified product experience][dw-products].
 Microsoft designed them to flow from F&O to Dataverse only, and a value changed in Dataverse
-is overwritten at the next sync. The newer *DV* pair is available from Supply Chain
-Management 10.0.39 and replaces the older pair; run one pair, not both.
+is overwritten at the next sync. The newer *DV* pair needs two things: Supply Chain
+Management 10.0.39 or later on the F&O side, and the Dynamics 365 Supply Chain Extended
+solution v2.3.4.294 or later in Dataverse, because Dataverse plug-ins in that solution
+copy the product master values to the product table. The pair replaces the older one:
+stop the old maps before starting the new ones, and run one pair, not both.
 
 MCRH adds no maps of its own and changes none of the standard ones, unless a product
 attribute it shows is missing from the standard map. In that case one column mapping is
@@ -292,7 +295,10 @@ Why it was rejected:
    (Available, OnHold, InvestigationRequired, Released) combines the batch disposition
    status with the quality orders of the batch. When a quality order changes, the batch
    row does not, so a batch map would have nothing to sync. The service read computes the
-   status on demand, and the business event reports changes.
+   status on demand. The reference business event reports disposition changes only, so
+   the same gap exists there: quality-order changes need their own event or a scheduled
+   re-read before the snapshot can be trusted
+   (see [xpp-notes.md](xpp-notes.md), section 1).
 4. **Sales order and customer are not attributes of a batch.** One batch ships on many
    orders.
 
@@ -301,7 +307,9 @@ Why it was rejected:
 Nothing below was checked. These are the first things to confirm before building on this
 design.
 
-- [ ] Which product maps already run, and which pair (*DV* or older).
+- [ ] Which product maps already run, and which pair (*DV* or older). For the *DV* pair:
+      the Supply Chain Management version and the installed version of the Dynamics 365
+      Supply Chain Extended solution.
 - [ ] Which columns of the standard product tables carry the product name, item group and
       lifecycle state that MCRH shows, and whether any column mapping must be added.
 - [ ] That a released product in two legal entities produces two rows with different
