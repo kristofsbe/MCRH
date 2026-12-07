@@ -6,7 +6,7 @@ reserved `example.invalid` domain.
 
 | File | What it is |
 |---|---|
-| `sample-data.json` | 191 records in 13 tables, with fixed seed keys and GUIDs |
+| `sample-data.json` | 191 records in 13 tables, each with a seed key and an `id` |
 | `import-sample-data.mjs` | Validates, imports, verifies or deletes the records (Node 22, no dependencies) |
 
 ## Contents
@@ -42,7 +42,10 @@ Five complaints are set up for specific demo cases:
 
 Tables that have an alternate key in the solution are upserted and referenced by that key
 (`PATCH mcrh_qualitycomplaints(mcrh_name='QC-DEMO-CRITICAL')`). Tables without a key use the
-record's fixed GUID (`PATCH mcrh_investigationtasks(<id>)`). Keyed tables:
+record's `id` (`PATCH mcrh_investigationtasks(<id>)`), so those rows get that GUID. The `id`
+of a record in a keyed table is only used offline (to check for duplicates); the URL carries the
+key and Dataverse assigns the GUID when it creates the row, so it differs per environment. Keyed
+tables:
 
 | Table | Key used |
 |---|---|
