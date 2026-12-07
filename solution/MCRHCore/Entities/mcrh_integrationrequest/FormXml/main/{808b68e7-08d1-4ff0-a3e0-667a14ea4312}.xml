@@ -7,24 +7,130 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab verticallayout="true" id="{dfa3819c-90fc-4780-a62e-3bb295e89f16}" IsUserDefined="1">
+        <tab name="tab_general" id="d0209c5e-b046-460b-bd35-160e6784ef18" IsUserDefined="0" locklevel="0" showlabel="true">
           <labels>
             <label description="General" languagecode="1033" />
           </labels>
           <columns>
-            <column width="100%">
+            <column width="50%">
               <sections>
-                <section showlabel="false" showbar="false" IsUserDefined="0" id="{b98dea78-9193-438d-9377-8953d0c3f24c}">
+                <section name="sec_request" id="6874e873-dc35-4e23-b77a-fae49b81c65f" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
                   <labels>
-                    <label description="General" languagecode="1033" />
+                    <label description="Request" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{97203e1b-b932-49d0-a6b7-92d7c4a73133}">
+                      <cell id="{d6c67bf7-4082-42b8-912d-309584331174}" locklevel="0" colspan="1" rowspan="1" labelid="{67efecaf-aeec-41c9-b781-2d5db3525d69}">
                         <labels>
                           <label description="Name" languagecode="1033" />
                         </labels>
-                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mcrh_name" />
+                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_name" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{99c3d177-d21b-43e3-af50-d7fbf04288b8}" locklevel="0" colspan="1" rowspan="1" labelid="{d199f45e-92fe-4d15-a6d1-94f81ded9d87}">
+                        <labels>
+                          <label description="Quality Complaint" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_qualitycomplaintid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mcrh_qualitycomplaintid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{043f9841-8a60-4089-8daa-4c00d85e7d48}" locklevel="0" colspan="1" rowspan="1" labelid="{8937b0b8-e6af-40c5-834c-0945314e7366}">
+                        <labels>
+                          <label description="Operation" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_operation" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_operation" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{55d14ba9-d081-4b5b-a5c0-10dfb4e802dc}" locklevel="0" colspan="1" rowspan="1" labelid="{ef5008b0-4a45-43c6-83bb-0f12ee6ded31}">
+                        <labels>
+                          <label description="Legal Entity" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_legalentity" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_legalentity" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{131af23e-27dc-4dd5-a351-c2f8d54aabbf}" locklevel="0" colspan="1" rowspan="1" labelid="{7fdc037c-5532-440d-bdee-b53d9d6bb520}">
+                        <labels>
+                          <label description="Correlation ID" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_correlationid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_correlationid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6833ed61-9481-4cc0-964b-76bda511507c}" locklevel="0" colspan="1" rowspan="1" labelid="{a731c8a4-bd78-4efe-98e8-57244be58cda}">
+                        <labels>
+                          <label description="Idempotency Key" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_idempotencykey" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_idempotencykey" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="50%">
+              <sections>
+                <section name="sec_processing" id="cbb25551-ddae-440d-8075-5509697260d3" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Processing" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{7b890f11-8f09-405b-95dd-ee482983dd56}" locklevel="0" colspan="1" rowspan="1" labelid="{dbd4338d-ae16-4e6d-91cb-a09e5afa8a36}">
+                        <labels>
+                          <label description="State" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_state" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_state" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{19f25d71-3077-4012-9815-ca159f33d4bf}" locklevel="0" colspan="1" rowspan="1" labelid="{057307ba-fc29-4ca1-b709-9df2e3b8fa75}">
+                        <labels>
+                          <label description="Attempt Count" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_attemptcount" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="mcrh_attemptcount" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{18919315-9989-4eff-bf11-d12c2f4ec42c}" locklevel="0" colspan="1" rowspan="1" labelid="{38e9417a-1a95-4971-bd2f-8690568e51b7}">
+                        <labels>
+                          <label description="Last Attempt At" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_lastattemptatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_lastattemptatutc" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0f3390bf-b1df-4e7b-a896-7be744ca09e0}" locklevel="0" colspan="1" rowspan="1" labelid="{ecf2e3d1-213b-4ae0-acb3-7d4f24a7e74a}">
+                        <labels>
+                          <label description="Next Attempt At" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_nextattemptatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_nextattemptatutc" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{91ce650c-40d3-4ddf-9187-bcfc5ba2116c}" locklevel="0" colspan="1" rowspan="1" labelid="{3c33fef2-5d5f-4315-811f-1ecc5c6140c8}">
+                        <labels>
+                          <label description="Completed At" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_completedatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_completedatutc" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="sec_error" id="45e2e464-29d0-4014-9906-f8436d085fc0" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Last Error" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{f856ce0b-f175-4105-847d-2205e0734e7b}" locklevel="0" colspan="1" rowspan="1" labelid="{f56cd404-d487-4660-9a69-6a973ac60ac8}">
+                        <labels>
+                          <label description="Last Error" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_lasterror" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="mcrh_lasterror" disabled="false" />
                       </cell>
                     </row>
                   </rows>
@@ -33,7 +139,73 @@
             </column>
           </columns>
         </tab>
+        <tab name="tab_failures" id="cf95c05a-fa80-44fb-b0e8-b8adbf9c5055" IsUserDefined="0" locklevel="0" showlabel="true">
+          <labels>
+            <label description="Failures" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="sec_failures" id="b632a9cd-ccb3-43b1-9c5e-6f7d8f166300" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Failures" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell locklevel="0" id="{875d7fb6-a2df-491c-acf1-564044727c3f}" rowspan="4" colspan="1" auto="false">
+                        <labels>
+                          <label description="Integration Failures" languagecode="1033" />
+                        </labels>
+                        <control indicationOfSubgrid="true" id="subgrid_failures" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
+                          <parameters>
+                            <RecordsPerPage>4</RecordsPerPage>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <EnableChartPicker>false</EnableChartPicker>
+                            <ChartGridMode>Grid</ChartGridMode>
+                            <RelationshipName>mcrh_integrationrequest_failures</RelationshipName>
+                            <TargetEntityType>mcrh_integrationfailure</TargetEntityType>
+                            <ViewId>{40CB0C5B-FC2A-42E0-9C17-43C99990AB7D}</ViewId>
+                            <ViewIds>{40CB0C5B-FC2A-42E0-9C17-43C99990AB7D},{A800051A-796E-4C44-A676-73EB2E241583}</ViewIds>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
       </tabs>
+      <header id="{4e824b4d-d2a9-46df-a712-dee6f20ee674}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{3140987c-9b00-4281-b2ac-eb9f016d26d1}" showlabel="true" labelid="{25641163-fcb7-4d4a-8f45-a4e9db505782}">
+              <labels>
+                <label description="State" languagecode="1033" />
+              </labels>
+              <control id="header_mcrh_state" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_state" disabled="false" />
+            </cell>
+            <cell id="{f6241fd8-b76e-4fd1-b5b0-a81616765573}" showlabel="true" labelid="{db87e8e2-f534-4c4b-a959-ac600fb32d44}">
+              <labels>
+                <label description="Operation" languagecode="1033" />
+              </labels>
+              <control id="header_mcrh_operation" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_operation" disabled="false" />
+            </cell>
+            <cell id="{5bc26094-acec-437a-a9c2-338715990735}" showlabel="true" labelid="{2a941034-0b81-4740-8273-585d69a56f6e}">
+              <labels>
+                <label description="Attempt Count" languagecode="1033" />
+              </labels>
+              <control id="header_mcrh_attemptcount" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="mcrh_attemptcount" disabled="false" />
+            </cell>
+          </row>
+        </rows>
+      </header>
     </form>
     <IsCustomizable>1</IsCustomizable>
     <CanBeDeleted>1</CanBeDeleted>
@@ -41,7 +213,7 @@
       <LocalizedName description="Information" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="A form for this entity." languagecode="1033" />
+      <Description description="MCRH integration request form" languagecode="1033" />
     </Descriptions>
   </systemform>
 </forms>

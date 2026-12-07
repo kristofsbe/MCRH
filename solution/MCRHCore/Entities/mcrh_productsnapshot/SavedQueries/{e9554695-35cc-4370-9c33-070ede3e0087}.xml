@@ -10,8 +10,9 @@
     <layoutxml>
       <grid name="mcrh_productsnapshots" jump="mcrh_name" select="1" icon="1" preview="0">
         <row name="mcrh_productsnapshot" id="mcrh_productsnapshotid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_itemnumber" width="150" />
+          <cell name="mcrh_productname" width="150" />
         </row>
       </grid>
     </layoutxml>
@@ -21,7 +22,8 @@
         <entity name="mcrh_productsnapshot">
           <attribute name="mcrh_productsnapshotid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
+          <attribute name="mcrh_itemnumber" />
+          <attribute name="mcrh_productname" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>

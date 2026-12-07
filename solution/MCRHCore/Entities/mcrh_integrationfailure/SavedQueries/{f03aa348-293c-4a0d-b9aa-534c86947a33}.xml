@@ -10,8 +10,14 @@
     <layoutxml>
       <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="result" id="mcrh_integrationfailureid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_qualitycomplaintid" width="150" />
+          <cell name="mcrh_integrationrequestid" width="150" />
+          <cell name="mcrh_category" width="125" />
+          <cell name="mcrh_httpstatus" width="100" />
+          <cell name="mcrh_retryable" width="100" />
+          <cell name="mcrh_resolved" width="100" />
+          <cell name="mcrh_lastoccurredatutc" width="140" />
         </row>
       </grid>
     </layoutxml>
@@ -21,8 +27,14 @@
         <entity name="mcrh_integrationfailure">
           <attribute name="mcrh_integrationfailureid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_integrationrequestid" />
+          <attribute name="mcrh_category" />
+          <attribute name="mcrh_httpstatus" />
+          <attribute name="mcrh_retryable" />
+          <attribute name="mcrh_resolved" />
+          <attribute name="mcrh_lastoccurredatutc" />
+          <order attribute="mcrh_lastoccurredatutc" descending="true" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="1" />
           </filter>

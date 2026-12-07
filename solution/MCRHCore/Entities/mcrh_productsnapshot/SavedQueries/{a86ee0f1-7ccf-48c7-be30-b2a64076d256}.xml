@@ -10,8 +10,13 @@
     <layoutxml>
       <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="result" id="mcrh_productsnapshotid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_legalentity" width="150" />
+          <cell name="mcrh_itemnumber" width="150" />
+          <cell name="mcrh_productname" width="150" />
+          <cell name="mcrh_productfamily" width="150" />
+          <cell name="mcrh_lifecyclestate" width="125" />
+          <cell name="mcrh_snapshotretrievedatutc" width="140" />
         </row>
       </grid>
     </layoutxml>
@@ -21,8 +26,13 @@
         <entity name="mcrh_productsnapshot">
           <attribute name="mcrh_productsnapshotid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_legalentity" />
+          <attribute name="mcrh_itemnumber" />
+          <attribute name="mcrh_productname" />
+          <attribute name="mcrh_productfamily" />
+          <attribute name="mcrh_lifecyclestate" />
+          <attribute name="mcrh_snapshotretrievedatutc" />
+          <order attribute="mcrh_itemnumber" descending="false" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="1" />
           </filter>

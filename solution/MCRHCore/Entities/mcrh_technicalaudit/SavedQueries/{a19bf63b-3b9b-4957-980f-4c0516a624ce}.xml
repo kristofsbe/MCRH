@@ -10,8 +10,11 @@
     <layoutxml>
       <grid name="mcrh_technicalaudits" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="mcrh_technicalaudit" id="mcrh_technicalauditid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_operation" width="150" />
+          <cell name="mcrh_outcome" width="125" />
+          <cell name="mcrh_sourcecomponent" width="150" />
+          <cell name="mcrh_occurredatutc" width="140" />
         </row>
       </grid>
     </layoutxml>
@@ -21,8 +24,11 @@
         <entity name="mcrh_technicalaudit">
           <attribute name="mcrh_technicalauditid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_operation" />
+          <attribute name="mcrh_outcome" />
+          <attribute name="mcrh_sourcecomponent" />
+          <attribute name="mcrh_occurredatutc" />
+          <order attribute="mcrh_occurredatutc" descending="true" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>

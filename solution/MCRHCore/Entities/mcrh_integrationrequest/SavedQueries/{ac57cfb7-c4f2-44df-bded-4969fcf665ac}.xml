@@ -10,8 +10,14 @@
     <layoutxml>
       <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="result" id="mcrh_integrationrequestid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_operation" width="125" />
+          <cell name="mcrh_qualitycomplaintid" width="150" />
+          <cell name="mcrh_state" width="125" />
+          <cell name="mcrh_attemptcount" width="100" />
+          <cell name="mcrh_lastattemptatutc" width="140" />
+          <cell name="mcrh_nextattemptatutc" width="140" />
+          <cell name="mcrh_correlationid" width="150" />
         </row>
       </grid>
     </layoutxml>
@@ -21,13 +27,23 @@
         <entity name="mcrh_integrationrequest">
           <attribute name="mcrh_integrationrequestid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_operation" />
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_state" />
+          <attribute name="mcrh_attemptcount" />
+          <attribute name="mcrh_lastattemptatutc" />
+          <attribute name="mcrh_nextattemptatutc" />
+          <attribute name="mcrh_correlationid" />
+          <order attribute="createdon" descending="true" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>
           <filter type="or" isquickfindfields="1">
             <condition attribute="mcrh_name" operator="like" value="{0}" />
+            <condition attribute="mcrh_qualitycomplaintid" operator="like" value="{0}" />
+            <condition attribute="mcrh_correlationid" operator="like" value="{0}" />
+            <condition attribute="mcrh_idempotencykey" operator="like" value="{0}" />
+            <condition attribute="mcrh_legalentity" operator="like" value="{0}" />
           </filter>
         </entity>
       </fetch>

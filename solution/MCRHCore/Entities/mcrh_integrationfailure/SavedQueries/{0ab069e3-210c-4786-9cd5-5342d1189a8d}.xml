@@ -10,8 +10,9 @@
     <layoutxml>
       <grid name="mcrh_integrationfailures" jump="mcrh_name" select="1" icon="1" preview="0">
         <row name="mcrh_integrationfailure" id="mcrh_integrationfailureid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_category" width="125" />
+          <cell name="mcrh_lastoccurredatutc" width="140" />
         </row>
       </grid>
     </layoutxml>
@@ -21,7 +22,8 @@
         <entity name="mcrh_integrationfailure">
           <attribute name="mcrh_integrationfailureid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
+          <attribute name="mcrh_category" />
+          <attribute name="mcrh_lastoccurredatutc" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>

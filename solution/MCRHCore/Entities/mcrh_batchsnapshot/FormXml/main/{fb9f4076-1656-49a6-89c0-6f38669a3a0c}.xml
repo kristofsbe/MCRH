@@ -7,26 +7,158 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab verticallayout="true" id="{e174787d-c773-4708-a3c1-569c6e4b5a2d}" IsUserDefined="1">
+        <tab name="tab_general" id="0e98bfb5-39d9-49dc-b3f9-baa490fac88b" IsUserDefined="0" locklevel="0" showlabel="true">
           <labels>
             <label description="General" languagecode="1033" />
           </labels>
           <columns>
-            <column width="100%">
+            <column width="50%">
               <sections>
-                <section showlabel="false" showbar="false" IsUserDefined="0" id="{313914cf-7e10-4130-af7d-87df18730cc2}">
+                <section name="sec_batch" id="7f471822-a797-4b22-97d4-c0535aa995ca" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
                   <labels>
-                    <label description="General" languagecode="1033" />
+                    <label description="Batch" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{9cb8708b-05ad-4fd4-aa74-713e83b27481}">
+                      <cell id="{6cdb7237-fea4-40e6-ae71-24d64f907ce2}" locklevel="0" colspan="1" rowspan="1" labelid="{43e1fdfc-eef0-4748-aa25-4dcbd03a5bab}">
                         <labels>
                           <label description="Name" languagecode="1033" />
                         </labels>
-                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mcrh_name" />
+                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_name" disabled="false" />
                       </cell>
                     </row>
+                    <row>
+                      <cell id="{3993a9d3-666c-4728-b045-02f368ca674c}" locklevel="0" colspan="1" rowspan="1" labelid="{2c00c807-02c4-4f91-ae74-ad866bb26f72}">
+                        <labels>
+                          <label description="Legal Entity" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_legalentity" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_legalentity" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{fc4e67e4-0de9-481b-a67f-f2eda68ec8f6}" locklevel="0" colspan="1" rowspan="1" labelid="{4e459c76-23c1-431c-b02c-3e54aaf6f764}">
+                        <labels>
+                          <label description="Item Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_itemnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_itemnumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{01bf4af7-a1df-4641-8430-22e47d45d09e}" locklevel="0" colspan="1" rowspan="1" labelid="{5e2ea3bf-f25e-46a5-bb1b-a09bbfa029ff}">
+                        <labels>
+                          <label description="Batch Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_batchnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_batchnumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{37cd01e0-eb24-4084-963e-eb13e116fce1}" locklevel="0" colspan="1" rowspan="1" labelid="{9fb911b6-a8fa-482f-98fd-13e6ab8707b1}">
+                        <labels>
+                          <label description="Quality Status" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_qualitystatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_qualitystatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{348f9c73-aebd-4c1d-baf6-9c4f1e472a5f}" locklevel="0" colspan="1" rowspan="1" labelid="{3e66f01e-608c-4bbb-bba3-f011f9788260}">
+                        <labels>
+                          <label description="Manufacturing Date" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_manufacturingdate" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_manufacturingdate" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="50%">
+              <sections>
+                <section name="sec_orders" id="a04d17d4-5f47-48ee-ba66-c63059da36d8" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Orders and Customer" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{95f0de60-26a9-478b-ae2f-2893fac0c0fa}" locklevel="0" colspan="1" rowspan="1" labelid="{ba6f7269-04c8-4407-bde3-916fd716d922}">
+                        <labels>
+                          <label description="Production Order Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_productionordernumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_productionordernumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{000ff765-7ca7-4f8c-8f9b-769d63b41308}" locklevel="0" colspan="1" rowspan="1" labelid="{cd9a0176-7aa6-464f-aeab-cdb7e166a4c5}">
+                        <labels>
+                          <label description="Sales Order Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_salesordernumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_salesordernumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b6a12b0a-51ff-4e2c-9778-fe1f96de2938}" locklevel="0" colspan="1" rowspan="1" labelid="{15f4dcc9-837b-497a-be7b-f933f9c2465a}">
+                        <labels>
+                          <label description="Customer Account Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_customeraccountnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_customeraccountnumber" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="sec_snapshot" id="a170f83b-70b8-47ed-ba9c-67d8236f4468" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Snapshot" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{9a746ed7-90e1-4528-ab33-bad3be2df169}" locklevel="0" colspan="1" rowspan="1" labelid="{f59ef140-fc5a-4e8f-ab77-2e470f5ad449}">
+                        <labels>
+                          <label description="Snapshot Retrieved At" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_snapshotretrievedatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_snapshotretrievedatutc" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="tab_complaints" id="11ee23c6-5608-4ad6-a9fd-b9a2a9f24d00" IsUserDefined="0" locklevel="0" showlabel="true">
+          <labels>
+            <label description="Complaints" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="sec_complaints" id="d9d5abf2-a813-4f84-9ac6-b9c9f9713b95" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Complaints" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell locklevel="0" id="{85d31942-76db-41c5-8845-6ed08851c9a8}" rowspan="4" colspan="1" auto="false">
+                        <labels>
+                          <label description="Quality Complaints" languagecode="1033" />
+                        </labels>
+                        <control indicationOfSubgrid="true" id="subgrid_complaints" classid="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
+                          <parameters>
+                            <RecordsPerPage>4</RecordsPerPage>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <EnableChartPicker>false</EnableChartPicker>
+                            <ChartGridMode>Grid</ChartGridMode>
+                            <RelationshipName>mcrh_batchsnapshot_complaints</RelationshipName>
+                            <TargetEntityType>mcrh_qualitycomplaint</TargetEntityType>
+                            <ViewId>{089C1F13-1FF7-421B-9CB4-7E43E293958C}</ViewId>
+                            <ViewIds>{089C1F13-1FF7-421B-9CB4-7E43E293958C},{642411BA-7EED-4F89-8BFD-C315674B06AD}</ViewIds>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
                   </rows>
                 </section>
               </sections>
@@ -41,7 +173,7 @@
       <LocalizedName description="Information" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="A form for this entity." languagecode="1033" />
+      <Description description="MCRH batch snapshot form" languagecode="1033" />
     </Descriptions>
   </systemform>
 </forms>
