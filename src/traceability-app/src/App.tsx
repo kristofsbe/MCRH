@@ -64,14 +64,14 @@ export function App({
     provider
       .load(demoState, controller.signal)
       .then((result) => {
+        if (controller.signal.aborted) return;
         setLoadState({ status: "loaded", result });
         setSelectedReference(
           (current) => current ?? result.complaints[0]?.reference,
         );
       })
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
+        if (controller.signal.aborted) return;
         setLoadState({
           status: "error",
           error:
@@ -96,6 +96,7 @@ export function App({
     filteredComplaints.find(
       (complaint) => complaint.reference === selectedReference,
     ) ?? filteredComplaints[0];
+  const synthetic = provider.source === "synthetic";
 
   return (
     <div className="app-shell">
@@ -114,24 +115,26 @@ export function App({
         </div>
         <div className="header-actions">
           <StatusPill value="Read-only" tone="positive" />
-          <div className="demo-state-field">
-            <label htmlFor="demo-state">Demo state</label>
-            <select
-              id="demo-state"
-              value={demoState}
-              onChange={(event) => {
-                setLoadState({ status: "loading" });
-                setDemoState(event.currentTarget.value as DemoState);
-                setSelectedReference(undefined);
-              }}
-            >
-              {demoStates.map((state) => (
-                <option key={state} value={state}>
-                  {capitalize(state)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {synthetic ? (
+            <div className="demo-state-field">
+              <label htmlFor="demo-state">Demo state</label>
+              <select
+                id="demo-state"
+                value={demoState}
+                onChange={(event) => {
+                  setLoadState({ status: "loading" });
+                  setDemoState(event.currentTarget.value as DemoState);
+                  setSelectedReference(undefined);
+                }}
+              >
+                {demoStates.map((state) => (
+                  <option key={state} value={state}>
+                    {capitalize(state)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <button
             type="button"
             className="button button--header"
@@ -148,12 +151,9 @@ export function App({
       <div className="truth-banner" role="note">
         <span aria-hidden="true">ⓘ</span>
         <p>
-          {loadState.status === "loaded" &&
-          loadState.result.source === "dataverse-demo"
-            ? loadState.result.syntheticSeedVerified
-              ? "Dataverse-confirmed canonical seed set · Reviewed synthetic details"
-              : "Current-user Dataverse metadata check · No unverified narrative or detail rendered"
-            : "Local synthetic demonstration · Closure results are displayed, never recalculated here."}
+          {synthetic
+            ? "Synthetic fixtures · Every record on this screen is invented. Closure results are displayed, never recalculated here."
+            : "Dataverse complaint headers, read as the signed-in user · Related records are not read by this app."}
         </p>
       </div>
 
@@ -171,11 +171,7 @@ export function App({
         {loadState.status === "loaded" && complaints.length === 0 ? (
           <EmptyState
             notice={loadState.result.notice}
-            actionLabel={
-              loadState.result.source === "dataverse-demo"
-                ? "Retry seed proof"
-                : "Load synthetic demo"
-            }
+            actionLabel={synthetic ? "Load synthetic demo" : "Read again"}
             onReset={() => {
               setLoadState({ status: "loading" });
               setDemoState("ready");
@@ -218,8 +214,26 @@ export function App({
               {selectedComplaint ? (
                 <>
                   <div className="visual-column">
-                    <TraceabilityGraph graph={selectedComplaint.graph} />
-                    <Timeline events={selectedComplaint.timeline} />
+                    {selectedComplaint.detail ? (
+                      <>
+                        <TraceabilityGraph
+                          graph={selectedComplaint.detail.graph}
+                        />
+                        <Timeline events={selectedComplaint.detail.timeline} />
+                      </>
+                    ) : (
+                      <section className="visual-card" role="note">
+                        <h2>Traceability detail not loaded</h2>
+                        <p>
+                          This view reads only the complaint row. The
+                          traceability graph, timeline, snapshots and
+                          integration history come from related tables and the
+                          F&amp;O traceability API, which this app does not
+                          call. The local synthetic build shows them with
+                          invented data.
+                        </p>
+                      </section>
+                    )}
                   </div>
                   <SidePanels complaint={selectedComplaint} />
                 </>
@@ -236,7 +250,9 @@ export function App({
       <footer className="app-footer">
         <span>Portfolio demo</span>
         <p>
-          All displayed people, customers, orders, and complaints are synthetic.
+          {synthetic
+            ? "All displayed people, customers, orders, and complaints are synthetic."
+            : "Shows the Dataverse rows the signed-in user can read. Use synthetic data only."}
         </p>
       </footer>
     </div>
@@ -342,7 +358,7 @@ function filterComplaints(
       complaint.itemNumber,
       complaint.batchNumber,
       complaint.serialNumber,
-      complaint.product?.name,
+      complaint.detail?.product?.name,
     ]
       .filter(Boolean)
       .join(" ")

@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSyntheticDataProvider,
   providerFromEnvironment,
+  wait,
 } from "./dataProvider";
 import { WorkbenchLoadError } from "./types";
 
@@ -35,4 +36,34 @@ describe("synthetic workbench provider", () => {
       } satisfies Partial<WorkbenchLoadError>);
     },
   );
+});
+
+describe("wait", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("rejects at once when the signal is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(wait(10_000, controller.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+  });
+
+  it("rejects when aborted while waiting", async () => {
+    const controller = new AbortController();
+    const waiting = wait(10_000, controller.signal);
+    controller.abort();
+    await expect(waiting).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("removes its abort listener once the time has passed", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const removeListener = vi.spyOn(controller.signal, "removeEventListener");
+    const waiting = wait(100, controller.signal);
+    vi.advanceTimersByTime(100);
+
+    await expect(waiting).resolves.toBeUndefined();
+    expect(removeListener).toHaveBeenCalledWith("abort", expect.any(Function));
+  });
 });

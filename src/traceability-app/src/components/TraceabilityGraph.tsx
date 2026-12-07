@@ -1,13 +1,16 @@
 import { useId } from "react";
-import type { ComplaintWorkbenchItem, WorkbenchNode } from "../types";
+import { formatUtcDateTime } from "../display";
+import type { ComplaintDetail, WorkbenchNode } from "../types";
+import {
+  edgeEndpoints,
+  graphHeight,
+  nodeHalfHeight,
+  nodeHalfWidth,
+  positions,
+} from "./graphLayout";
 
 interface TraceabilityGraphProps {
-  graph: ComplaintWorkbenchItem["graph"];
-}
-
-interface Position {
-  x: number;
-  y: number;
+  graph: ComplaintDetail["graph"];
 }
 
 const nodeColors: Record<WorkbenchNode["type"], string> = {
@@ -20,19 +23,6 @@ const nodeColors: Record<WorkbenchNode["type"], string> = {
   SalesOrder: "#b45309",
   CustomerAccount: "#475569",
 };
-
-function positions(nodes: WorkbenchNode[]): Map<string, Position> {
-  const columns = 4;
-  return new Map(
-    nodes.map((node, index) => [
-      node.id,
-      {
-        x: 100 + (index % columns) * 190,
-        y: 80 + Math.floor(index / columns) * 145,
-      },
-    ]),
-  );
-}
 
 export function TraceabilityGraph({ graph }: TraceabilityGraphProps) {
   const titleId = useId();
@@ -47,13 +37,13 @@ export function TraceabilityGraph({ graph }: TraceabilityGraphProps) {
           <h2 id="graph-title">Traceability graph</h2>
         </div>
         <span className="freshness">
-          Snapshot {formatTime(graph.retrievedAtUtc)}
+          Snapshot {formatUtcDateTime(graph.retrievedAtUtc)}
         </span>
       </div>
       <div className="graph-scroll">
         <svg
           className="trace-graph"
-          viewBox="0 0 770 315"
+          viewBox={`0 0 770 ${graphHeight(graph.nodes.length)}`}
           role="img"
           aria-labelledby={`${titleId} ${descriptionId}`}
         >
@@ -78,13 +68,14 @@ export function TraceabilityGraph({ graph }: TraceabilityGraphProps) {
             const start = nodePositions.get(edge.source);
             const end = nodePositions.get(edge.target);
             if (!start || !end) return null;
+            const { from, to } = edgeEndpoints(start, end);
             return (
               <g key={`${edge.source}:${edge.target}:${edge.relationship}`}>
                 <line
-                  x1={start.x}
-                  y1={start.y}
-                  x2={end.x}
-                  y2={end.y}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
                   className="graph-edge"
                   markerEnd="url(#arrowhead)"
                 />
@@ -99,10 +90,10 @@ export function TraceabilityGraph({ graph }: TraceabilityGraphProps) {
                 transform={`translate(${position.x} ${position.y})`}
               >
                 <rect
-                  x="-76"
-                  y="-32"
-                  width="152"
-                  height="64"
+                  x={-nodeHalfWidth}
+                  y={-nodeHalfHeight}
+                  width={2 * nodeHalfWidth}
+                  height={2 * nodeHalfHeight}
                   rx="14"
                   fill="white"
                   stroke={nodeColors[node.type]}
@@ -148,15 +139,4 @@ export function TraceabilityGraph({ graph }: TraceabilityGraphProps) {
 
 function truncate(value: string, maxLength: number): string {
   return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
-}
-
-function formatTime(value: string): string {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  }).format(new Date(value));
 }

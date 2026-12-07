@@ -70,20 +70,32 @@ export interface IntegrationFailure {
   resolved: boolean;
 }
 
-export interface ComplaintWorkbenchItem {
+/** Columns of the Quality Complaint row itself; available in every data mode. */
+export interface ComplaintHeader {
   reference: string;
   legalEntity: string;
   itemNumber: string;
   serialNumber?: string;
   batchNumber?: string;
-  description: string;
-  customerImpact?: string;
   risk: RiskLevel;
   lifecycle: ComplaintLifecycle;
-  rootCauseCategory?: string;
-  rootCauseSummary?: string;
   correlationId: string;
   integrationState: IntegrationState;
+  /** Closure readiness as last cached on the complaint row. */
+  cachedClosure: {
+    state: ClosureReadiness;
+    blockerCount?: number;
+    warningCount?: number;
+    evaluatedAtUtc?: string;
+  };
+}
+
+/** Related records and narratives; only the synthetic fixtures provide them. */
+export interface ComplaintDetail {
+  description: string;
+  customerImpact?: string;
+  rootCauseCategory?: string;
+  rootCauseSummary?: string;
   product?: {
     name: string;
     family?: string;
@@ -117,14 +129,16 @@ export interface ComplaintWorkbenchItem {
   };
 }
 
+export interface ComplaintWorkbenchItem extends ComplaintHeader {
+  detail?: ComplaintDetail;
+}
+
 export type DemoState = "ready" | "empty" | "error" | "permission" | "offline";
 
 export interface WorkbenchLoadResult {
   complaints: ComplaintWorkbenchItem[];
   stale: boolean;
   notice?: string;
-  source: "synthetic" | "dataverse-demo";
-  syntheticSeedVerified?: boolean;
 }
 
 export type WorkbenchLoadErrorKind = "error" | "permission";

@@ -7,20 +7,34 @@ import {
 } from "./types";
 
 export interface WorkbenchDataProvider {
+  /**
+   * "synthetic" providers serve fixtures and honour the demo state;
+   * "dataverse" reads real rows and ignores it.
+   */
+  readonly source: "synthetic" | "dataverse";
   load(state: DemoState, signal?: AbortSignal): Promise<WorkbenchLoadResult>;
 }
 
-function wait(milliseconds: number, signal?: AbortSignal): Promise<void> {
+export function wait(
+  milliseconds: number,
+  signal?: AbortSignal,
+): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(resolve, milliseconds);
-    signal?.addEventListener(
-      "abort",
-      () => {
-        window.clearTimeout(timeout);
-        reject(new DOMException("Request aborted.", "AbortError"));
-      },
-      { once: true },
-    );
+    const aborted = () =>
+      reject(new DOMException("Request aborted.", "AbortError"));
+    if (signal?.aborted) {
+      aborted();
+      return;
+    }
+    const onAbort = () => {
+      window.clearTimeout(timeout);
+      aborted();
+    };
+    const timeout = window.setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, milliseconds);
+    signal?.addEventListener("abort", onAbort, { once: true });
   });
 }
 
@@ -28,6 +42,7 @@ export function createSyntheticDataProvider(
   latencyMilliseconds = 180,
 ): WorkbenchDataProvider {
   return {
+    source: "synthetic",
     async load(state, signal) {
       await wait(latencyMilliseconds, signal);
       if (state === "permission") {
@@ -43,7 +58,7 @@ export function createSyntheticDataProvider(
         );
       }
       if (state === "empty") {
-        return { complaints: [], stale: false, source: "synthetic" };
+        return { complaints: [], stale: false };
       }
 
       const complaints = adaptWorkbenchComplaints(rawSyntheticComplaints);
@@ -51,12 +66,11 @@ export function createSyntheticDataProvider(
         return {
           complaints,
           stale: true,
-          source: "synthetic",
           notice:
             "Offline demo: showing the last synthetic snapshot. Refresh is available when connectivity returns.",
         };
       }
-      return { complaints, stale: false, source: "synthetic" };
+      return { complaints, stale: false };
     },
   };
 }
@@ -65,6 +79,7 @@ export function providerFromEnvironment(): WorkbenchDataProvider {
   const configuredMode = import.meta.env.VITE_MCRH_DATA_MODE ?? "synthetic";
   if (configuredMode !== "synthetic") {
     return {
+      source: "synthetic",
       async load() {
         throw new WorkbenchLoadError(
           "permission",

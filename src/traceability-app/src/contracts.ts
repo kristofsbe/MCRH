@@ -3,41 +3,6 @@
  * the MCRHCore solution (solution/MCRHCore) and src/Mcrh.Domain/Choices.cs.
  */
 
-/**
- * Identity fields of the synthetic seed complaints (see
- * data/sample/sample-data.json). They are the minimum
- * proof that a Dataverse row belongs to the synthetic demo seed set.
- */
-export const syntheticSeedConstraints = {
-  "QC-DEMO-CRITICAL": {
-    legalEntity: "BE01",
-    itemNumber: "PUMP-MX400",
-    batchNumber: "BATCH-260421",
-  },
-  "QC-DEMO-READY": {
-    legalEntity: "BE01",
-    itemNumber: "VALVE-V100",
-    batchNumber: "BATCH-260510",
-  },
-  "QC-DEMO-BATCH": {
-    legalEntity: "NL01",
-    itemNumber: "PUMP-MX400",
-    batchNumber: "BATCH-260421",
-  },
-  "QC-DEMO-THROTTLE": {
-    legalEntity: "BE01",
-    itemNumber: "SENSOR-S200",
-    batchNumber: "BATCH-260601",
-  },
-  "QC-DEMO-DUPLICATE": {
-    legalEntity: "NL01",
-    itemNumber: "MOTOR-M300",
-    batchNumber: "BATCH-260602",
-  },
-} as const;
-
-export type SyntheticSeedReference = keyof typeof syntheticSeedConstraints;
-
 export const riskChoices = {
   Low: 100000000,
   Medium: 100000001,
@@ -133,24 +98,45 @@ export type ErrorCategory = ChoiceLabel<typeof errorCategoryChoices>;
 export type EventState = ChoiceLabel<typeof eventStateChoices>;
 export type EventDirection = ChoiceLabel<typeof eventDirectionChoices>;
 
-export interface DataverseComplaintRecord {
+/** Header columns of mcrh_qualitycomplaint; the Power Apps wrapper reads these. */
+export interface DataverseComplaintHeaderRecord {
   mcrh_name: string;
   mcrh_legalentity: string;
   mcrh_itemnumber: string;
   mcrh_serialnumber?: string;
   mcrh_batchnumber?: string;
-  mcrh_description: string;
   mcrh_calculatedrisk: number;
   mcrh_lifecycle: number;
-  mcrh_customerimpact?: string;
-  mcrh_rootcausecategory?: string;
-  mcrh_rootcausesummary?: string;
   mcrh_closurereadiness: number;
   mcrh_blockercount?: number;
   mcrh_warningcount?: number;
   mcrh_closureevaluatedatutc?: string;
   mcrh_correlationid: string;
   mcrh_integrationstate: number;
+}
+
+export const complaintHeaderColumns: (keyof DataverseComplaintHeaderRecord)[] =
+  [
+    "mcrh_name",
+    "mcrh_legalentity",
+    "mcrh_itemnumber",
+    "mcrh_serialnumber",
+    "mcrh_batchnumber",
+    "mcrh_calculatedrisk",
+    "mcrh_lifecycle",
+    "mcrh_closurereadiness",
+    "mcrh_blockercount",
+    "mcrh_warningcount",
+    "mcrh_closureevaluatedatutc",
+    "mcrh_correlationid",
+    "mcrh_integrationstate",
+  ];
+
+export interface DataverseComplaintRecord extends DataverseComplaintHeaderRecord {
+  mcrh_description: string;
+  mcrh_customerimpact?: string;
+  mcrh_rootcausecategory?: string;
+  mcrh_rootcausesummary?: string;
 }
 
 export interface DataverseInvestigationRecord {

@@ -10,11 +10,13 @@ import {
   qualityStatusChoices,
   riskChoices,
   type ChoiceLabel,
+  type DataverseComplaintHeaderRecord,
   type RawWorkbenchComplaint,
   type TraceabilityNodeDto,
 } from "./contracts";
 import type {
   ClosureEvaluation,
+  ComplaintHeader,
   ComplaintWorkbenchItem,
   Reason,
   TimelineEvent,
@@ -264,22 +266,9 @@ function buildTimeline(raw: RawWorkbenchComplaint): TimelineEvent[] {
   );
 }
 
-export function adaptWorkbenchComplaint(
-  raw: RawWorkbenchComplaint,
-): ComplaintWorkbenchItem {
-  const complaint = raw.complaint;
-  const closure = adaptClosureEvaluation(raw.closureEvaluation);
-  const cachedClosure = labelForChoice(
-    closureChoices,
-    complaint.mcrh_closurereadiness,
-    "mcrh_qualitycomplaint.mcrh_closurereadiness",
-  );
-  if (cachedClosure !== "Unknown" && cachedClosure !== closure.state) {
-    throw new ContractAdapterError(
-      "Cached closure readiness does not match the supplied evaluation.",
-    );
-  }
-
+export function adaptComplaintHeader(
+  complaint: DataverseComplaintHeaderRecord,
+): ComplaintHeader {
   return {
     reference: required(complaint.mcrh_name, "mcrh_qualitycomplaint.mcrh_name"),
     legalEntity: required(
@@ -292,11 +281,6 @@ export function adaptWorkbenchComplaint(
     ),
     serialNumber: complaint.mcrh_serialnumber,
     batchNumber: complaint.mcrh_batchnumber,
-    description: required(
-      complaint.mcrh_description,
-      "mcrh_qualitycomplaint.mcrh_description",
-    ),
-    customerImpact: complaint.mcrh_customerimpact,
     risk: labelForChoice(
       riskChoices,
       complaint.mcrh_calculatedrisk,
@@ -307,8 +291,6 @@ export function adaptWorkbenchComplaint(
       complaint.mcrh_lifecycle,
       "mcrh_qualitycomplaint.mcrh_lifecycle",
     ),
-    rootCauseCategory: complaint.mcrh_rootcausecategory,
-    rootCauseSummary: complaint.mcrh_rootcausesummary,
     correlationId: required(
       complaint.mcrh_correlationid,
       "mcrh_qualitycomplaint.mcrh_correlationid",
@@ -318,82 +300,117 @@ export function adaptWorkbenchComplaint(
       complaint.mcrh_integrationstate,
       "mcrh_qualitycomplaint.mcrh_integrationstate",
     ),
-    product: raw.productSnapshot
-      ? {
-          name: raw.productSnapshot.mcrh_productname,
-          family: raw.productSnapshot.mcrh_productfamily,
-          snapshotRetrievedAtUtc: isoDate(
-            raw.productSnapshot.mcrh_snapshotretrievedatutc,
-            "mcrh_productsnapshot.mcrh_snapshotretrievedatutc",
+    cachedClosure: {
+      state: labelForChoice(
+        closureChoices,
+        complaint.mcrh_closurereadiness,
+        "mcrh_qualitycomplaint.mcrh_closurereadiness",
+      ),
+      blockerCount: complaint.mcrh_blockercount,
+      warningCount: complaint.mcrh_warningcount,
+      evaluatedAtUtc:
+        complaint.mcrh_closureevaluatedatutc === undefined
+          ? undefined
+          : isoDate(
+              complaint.mcrh_closureevaluatedatutc,
+              "mcrh_qualitycomplaint.mcrh_closureevaluatedatutc",
+            ),
+    },
+  };
+}
+
+/** Adapts a synthetic fixture: the complaint header plus its related records. */
+export function adaptWorkbenchComplaint(
+  raw: RawWorkbenchComplaint,
+): ComplaintWorkbenchItem {
+  const complaint = raw.complaint;
+  return {
+    ...adaptComplaintHeader(complaint),
+    detail: {
+      description: required(
+        complaint.mcrh_description,
+        "mcrh_qualitycomplaint.mcrh_description",
+      ),
+      customerImpact: complaint.mcrh_customerimpact,
+      rootCauseCategory: complaint.mcrh_rootcausecategory,
+      rootCauseSummary: complaint.mcrh_rootcausesummary,
+      product: raw.productSnapshot
+        ? {
+            name: raw.productSnapshot.mcrh_productname,
+            family: raw.productSnapshot.mcrh_productfamily,
+            snapshotRetrievedAtUtc: isoDate(
+              raw.productSnapshot.mcrh_snapshotretrievedatutc,
+              "mcrh_productsnapshot.mcrh_snapshotretrievedatutc",
+            ),
+          }
+        : undefined,
+      batch: raw.batchSnapshot
+        ? {
+            qualityStatus: labelForChoice(
+              qualityStatusChoices,
+              raw.batchSnapshot.mcrh_qualitystatus,
+              "mcrh_batchsnapshot.mcrh_qualitystatus",
+            ),
+            productionOrderNumber: raw.batchSnapshot.mcrh_productionordernumber,
+            manufacturingDate: raw.batchSnapshot.mcrh_manufacturingdate,
+            salesOrderNumber: raw.batchSnapshot.mcrh_salesordernumber,
+            customerAccountNumber: raw.batchSnapshot.mcrh_customeraccountnumber,
+            snapshotRetrievedAtUtc: isoDate(
+              raw.batchSnapshot.mcrh_snapshotretrievedatutc,
+              "mcrh_batchsnapshot.mcrh_snapshotretrievedatutc",
+            ),
+          }
+        : undefined,
+      investigation: raw.investigation
+        ? {
+            name: raw.investigation.mcrh_name,
+            status: labelForChoice(
+              investigationStatusChoices,
+              raw.investigation.mcrh_status,
+              "mcrh_manufacturinginvestigation.mcrh_status",
+            ),
+            findings: raw.investigation.mcrh_findings,
+            rootCauseConfirmed: raw.investigation.mcrh_rootcauseconfirmed,
+            externalReference: raw.investigation.mcrh_externalfnoreference,
+          }
+        : undefined,
+      closure: adaptClosureEvaluation(raw.closureEvaluation),
+      graph: buildGraph(raw),
+      timeline: buildTimeline(raw),
+      integration: {
+        requests: raw.integrationRequests.map((request) => ({
+          name: request.mcrh_name,
+          operation: labelForChoice(
+            integrationOperationChoices,
+            request.mcrh_operation,
+            "mcrh_integrationrequest.mcrh_operation",
           ),
-        }
-      : undefined,
-    batch: raw.batchSnapshot
-      ? {
-          qualityStatus: labelForChoice(
-            qualityStatusChoices,
-            raw.batchSnapshot.mcrh_qualitystatus,
-            "mcrh_batchsnapshot.mcrh_qualitystatus",
+          state: labelForChoice(
+            integrationChoices,
+            request.mcrh_state,
+            "mcrh_integrationrequest.mcrh_state",
           ),
-          productionOrderNumber: raw.batchSnapshot.mcrh_productionordernumber,
-          manufacturingDate: raw.batchSnapshot.mcrh_manufacturingdate,
-          salesOrderNumber: raw.batchSnapshot.mcrh_salesordernumber,
-          customerAccountNumber: raw.batchSnapshot.mcrh_customeraccountnumber,
-          snapshotRetrievedAtUtc: isoDate(
-            raw.batchSnapshot.mcrh_snapshotretrievedatutc,
-            "mcrh_batchsnapshot.mcrh_snapshotretrievedatutc",
+          attempts: request.mcrh_attemptcount,
+          lastAttemptAtUtc: request.mcrh_lastattemptatutc,
+          completedAtUtc: request.mcrh_completedatutc,
+        })),
+        failures: raw.integrationFailures.map((failure) => ({
+          name: failure.mcrh_name,
+          category: labelForChoice(
+            errorCategoryChoices,
+            failure.mcrh_category,
+            "mcrh_integrationfailure.mcrh_category",
           ),
-        }
-      : undefined,
-    investigation: raw.investigation
-      ? {
-          name: raw.investigation.mcrh_name,
-          status: labelForChoice(
-            investigationStatusChoices,
-            raw.investigation.mcrh_status,
-            "mcrh_manufacturinginvestigation.mcrh_status",
+          retryable: failure.mcrh_retryable,
+          httpStatus: failure.mcrh_httpstatus,
+          message: failure.mcrh_message,
+          lastOccurredAtUtc: isoDate(
+            failure.mcrh_lastoccurredatutc,
+            "mcrh_integrationfailure.mcrh_lastoccurredatutc",
           ),
-          findings: raw.investigation.mcrh_findings,
-          rootCauseConfirmed: raw.investigation.mcrh_rootcauseconfirmed,
-          externalReference: raw.investigation.mcrh_externalfnoreference,
-        }
-      : undefined,
-    closure,
-    graph: buildGraph(raw),
-    timeline: buildTimeline(raw),
-    integration: {
-      requests: raw.integrationRequests.map((request) => ({
-        name: request.mcrh_name,
-        operation: labelForChoice(
-          integrationOperationChoices,
-          request.mcrh_operation,
-          "mcrh_integrationrequest.mcrh_operation",
-        ),
-        state: labelForChoice(
-          integrationChoices,
-          request.mcrh_state,
-          "mcrh_integrationrequest.mcrh_state",
-        ),
-        attempts: request.mcrh_attemptcount,
-        lastAttemptAtUtc: request.mcrh_lastattemptatutc,
-        completedAtUtc: request.mcrh_completedatutc,
-      })),
-      failures: raw.integrationFailures.map((failure) => ({
-        name: failure.mcrh_name,
-        category: labelForChoice(
-          errorCategoryChoices,
-          failure.mcrh_category,
-          "mcrh_integrationfailure.mcrh_category",
-        ),
-        retryable: failure.mcrh_retryable,
-        httpStatus: failure.mcrh_httpstatus,
-        message: failure.mcrh_message,
-        lastOccurredAtUtc: isoDate(
-          failure.mcrh_lastoccurredatutc,
-          "mcrh_integrationfailure.mcrh_lastoccurredatutc",
-        ),
-        resolved: failure.mcrh_resolved,
-      })),
+          resolved: failure.mcrh_resolved,
+        })),
+      },
     },
   };
 }

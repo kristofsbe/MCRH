@@ -1,8 +1,9 @@
-import type { ComplaintWorkbenchItem } from "../types";
+import { formatUtcDateTime } from "../display";
+import type { ComplaintDetail } from "../types";
 import { StatusPill } from "./StatusPill";
 
 interface TimelineProps {
-  events: ComplaintWorkbenchItem["timeline"];
+  events: ComplaintDetail["timeline"];
 }
 
 export function Timeline({ events }: TimelineProps) {
@@ -16,8 +17,9 @@ export function Timeline({ events }: TimelineProps) {
           <p className="eyebrow">Operational history</p>
           <h2 id="timeline-title">Timeline</h2>
         </div>
-        <span className="count-badge" aria-label={`${events.length} events`}>
+        <span className="count-badge">
           {events.length}
+          <span className="sr-only"> events</span>
         </span>
       </div>
       <ol className="timeline">
@@ -28,7 +30,7 @@ export function Timeline({ events }: TimelineProps) {
               <div className="timeline__topline">
                 <h3>{event.title}</h3>
                 <time dateTime={event.occurredAtUtc}>
-                  {formatDateTime(event.occurredAtUtc)}
+                  {formatUtcDateTime(event.occurredAtUtc)}
                 </time>
               </div>
               <p>{event.detail}</p>
@@ -44,14 +46,4 @@ export function Timeline({ events }: TimelineProps) {
       </ol>
     </section>
   );
-}
-
-function formatDateTime(value: string): string {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(value));
 }

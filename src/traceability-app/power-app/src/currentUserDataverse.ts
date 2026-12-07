@@ -1,13 +1,24 @@
-import {
-  createDataverseDemoProvider,
-  type DataverseComplaintReadService,
-  type DataverseGetAllOptions,
-} from "../../src/dataverseDemoProvider";
+import type {
+  IOperationOptions,
+  IOperationResult,
+} from "@microsoft/power-apps/data";
 import type { WorkbenchDataProvider } from "../../src/dataProvider";
+import {
+  createDataverseProvider,
+  type DataverseComplaintReadService,
+} from "../../src/dataverseProvider";
 import { WorkbenchLoadError } from "../../src/types";
 
+/**
+ * File and export name that `pac code add-data-source -a dataverse -t
+ * mcrh_qualitycomplaint` generates (entity set name + "Service").
+ */
+export const generatedServiceName = "Mcrh_qualitycomplaintsService";
+const generatedServicePath = `./generated/services/${generatedServiceName}.ts`;
+
+/** Shape of the generated service, typed with the SDK's own result type. */
 interface GeneratedService {
-  getAll(options: DataverseGetAllOptions): Promise<{ data?: unknown[] }>;
+  getAll(options?: IOperationOptions): Promise<IOperationResult<unknown[]>>;
 }
 
 type GeneratedModule = Record<string, unknown>;
@@ -21,27 +32,25 @@ export function createCurrentUserDataverseProvider(): WorkbenchDataProvider {
   const service = findQualityComplaintService(generatedModules);
   if (!service) {
     return {
+      source: "dataverse",
       async load() {
         throw new WorkbenchLoadError(
-          "permission",
-          "The generated Quality Complaint data source is missing. Add the Quality Complaint data source with pac code add-data-source first.",
+          "error",
+          "The generated Quality Complaint data source is missing. Add it with pac code add-data-source first.",
         );
       },
     };
   }
-  return createDataverseDemoProvider(service);
+  return createDataverseProvider(service);
 }
 
 export function findQualityComplaintService(
   modules: Record<string, GeneratedModule>,
 ): DataverseComplaintReadService | undefined {
-  for (const [path, moduleExports] of Object.entries(modules)) {
-    if (!path.toLocaleLowerCase().includes("qualitycomplaint")) continue;
-    for (const exported of Object.values(moduleExports)) {
-      if (hasGetAll(exported)) return exported;
-    }
-  }
-  return undefined;
+  const exported = modules[generatedServicePath]?.[generatedServiceName];
+  // Returning a GeneratedService where a DataverseComplaintReadService is
+  // expected makes the typecheck confirm the two shapes are compatible.
+  return hasGetAll(exported) ? exported : undefined;
 }
 
 function hasGetAll(value: unknown): value is GeneratedService {

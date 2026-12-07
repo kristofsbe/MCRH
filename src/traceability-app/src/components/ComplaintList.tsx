@@ -1,3 +1,4 @@
+import type { Tone } from "../display";
 import type { ComplaintWorkbenchItem } from "../types";
 import { StatusPill } from "./StatusPill";
 
@@ -7,9 +8,7 @@ interface ComplaintListProps {
   onSelect: (reference: string) => void;
 }
 
-function riskTone(
-  risk: ComplaintWorkbenchItem["risk"],
-): "neutral" | "warning" | "danger" | "info" {
+function riskTone(risk: ComplaintWorkbenchItem["risk"]): Tone {
   if (risk === "Critical") return "danger";
   if (risk === "High") return "warning";
   if (risk === "Medium") return "info";
@@ -31,11 +30,9 @@ export function ComplaintList({
           <p className="eyebrow">Quality complaints</p>
           <h2 id="complaints-title">Matching records</h2>
         </div>
-        <span
-          className="count-badge"
-          aria-label={`${complaints.length} records`}
-        >
+        <span className="count-badge">
           {complaints.length}
+          <span className="sr-only"> records</span>
         </span>
       </div>
 

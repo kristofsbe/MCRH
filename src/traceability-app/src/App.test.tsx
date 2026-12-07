@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
@@ -6,8 +6,14 @@ import {
   createSyntheticDataProvider,
   type WorkbenchDataProvider,
 } from "./dataProvider";
-import { createDataverseDemoProvider } from "./dataverseDemoProvider";
-import { rawSyntheticComplaints } from "./fixtures";
+import {
+  closureChoices,
+  integrationChoices,
+  lifecycleChoices,
+  riskChoices,
+} from "./contracts";
+import { createDataverseProvider } from "./dataverseProvider";
+import type { WorkbenchLoadResult } from "./types";
 
 const provider = createSyntheticDataProvider(0);
 
@@ -56,6 +62,7 @@ describe("Traceability Workbench", () => {
 
   it("shows a loading state without implying a write", () => {
     const pendingProvider: WorkbenchDataProvider = {
+      source: "synthetic",
       load: () => new Promise(() => undefined),
     };
     render(<App provider={pendingProvider} />);
@@ -122,66 +129,108 @@ describe("Traceability Workbench", () => {
     );
   });
 
-  it("labels a proven seed set and never renders unqueried live narratives", async () => {
-    const liveDemoProvider = createDataverseDemoProvider({
-      async getAll() {
-        return {
-          data: rawSyntheticComplaints.map(({ complaint }) => ({
-            mcrh_name: complaint.mcrh_name,
-            mcrh_legalentity: complaint.mcrh_legalentity,
-            mcrh_itemnumber: complaint.mcrh_itemnumber,
-            mcrh_batchnumber: complaint.mcrh_batchnumber,
-            mcrh_description: "LIVE NARRATIVE MUST NOT RENDER",
-            mcrh_customerimpact: "LIVE IMPACT MUST NOT RENDER",
-          })),
-        };
-      },
-    });
+  it("labels synthetic data and offers the demo state selector", async () => {
+    render(<App provider={provider} initialDemoState="ready" />);
+    await screen.findByRole("heading", { name: "Traceability graph" });
 
-    render(<App provider={liveDemoProvider} initialDemoState="ready" />);
-
+    expect(screen.getByText(/^Synthetic fixtures/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Demo state")).toBeInTheDocument();
     expect(
-      await screen.findByText(/Current-user Dataverse confirmed/i),
+      screen.getByRole("heading", { name: "Integration health" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Dataverse-confirmed canonical seed set/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/LIVE NARRATIVE/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/LIVE IMPACT/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Portfolio demo")).toBeInTheDocument();
   });
 
-  it("shows metadata-only truth labels and no details when seed proof fails", async () => {
-    const unprovenProvider = createDataverseDemoProvider({
+  it("ignores a load that finishes after the demo state changed", async () => {
+    const user = userEvent.setup();
+    let finishReady: (result: WorkbenchLoadResult) => void = () => undefined;
+    const slowProvider: WorkbenchDataProvider = {
+      source: "synthetic",
+      load: (state) =>
+        state === "ready"
+          ? new Promise((resolve) => (finishReady = resolve))
+          : Promise.resolve({ complaints: [], stale: false }),
+    };
+    render(<App provider={slowProvider} initialDemoState="ready" />);
+
+    await user.selectOptions(screen.getByLabelText("Demo state"), "empty");
+    await screen.findByRole("heading", { name: "No complaints are available" });
+    await act(async () => {
+      finishReady(await provider.load("ready"));
+    });
+
+    expect(
+      screen.getByRole("heading", { name: "No complaints are available" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Traceability graph" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows real Dataverse header columns and says what was not read", async () => {
+    const dataverseProvider = createDataverseProvider({
       async getAll() {
         return {
-          data: rawSyntheticComplaints.slice(0, 1).map(({ complaint }) => ({
-            mcrh_name: complaint.mcrh_name,
-            mcrh_legalentity: complaint.mcrh_legalentity,
-            mcrh_itemnumber: complaint.mcrh_itemnumber,
-            mcrh_batchnumber: complaint.mcrh_batchnumber,
-            mcrh_description: "UNPROVEN LIVE NARRATIVE",
-          })),
+          success: true,
+          data: [
+            {
+              mcrh_name: "QC-20260713-AB12CD34",
+              mcrh_legalentity: "BE01",
+              mcrh_itemnumber: "PUMP-MX400",
+              mcrh_batchnumber: "BATCH-260421",
+              mcrh_calculatedrisk: riskChoices.High,
+              mcrh_lifecycle: lifecycleChoices.Triage,
+              mcrh_closurereadiness: closureChoices.Blocked,
+              mcrh_blockercount: 2,
+              mcrh_warningcount: 0,
+              mcrh_correlationid: "corr-live-1",
+              mcrh_integrationstate: integrationChoices.NotRequired,
+            },
+          ],
         };
       },
     });
-
-    render(<App provider={unprovenProvider} initialDemoState="ready" />);
+    render(<App provider={dataverseProvider} initialDemoState="ready" />);
 
     expect(
-      await screen.findByText(/Synthetic seed proof failed/i),
+      await screen.findByRole("heading", {
+        name: "Traceability detail not loaded",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/No unverified narrative or detail rendered/i),
+      screen.getByText(/^Dataverse complaint headers/),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Demo state")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Traceability graph" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Cached on the complaint record"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(/UNPROVEN LIVE NARRATIVE/i),
-    ).not.toBeInTheDocument();
+      screen.getByRole("heading", { name: "Details" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Blocked").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("QC-20260713-AB12CD34").length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("shows the permission state when the SDK reports 403", async () => {
+    const deniedProvider = createDataverseProvider({
+      async getAll() {
+        return {
+          success: false,
+          data: [],
+          error: { message: "Forbidden", status: 403 },
+        };
+      },
+    });
+    render(<App provider={deniedProvider} initialDemoState="ready" />);
+
     expect(
-      screen.queryByRole("heading", { name: "Complaint details" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Retry seed proof" }),
+      await screen.findByRole("heading", {
+        name: "Traceability access is not available",
+      }),
     ).toBeInTheDocument();
   });
 });

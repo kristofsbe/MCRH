@@ -16,8 +16,10 @@ describe("canonical DTO adapters", () => {
     expect(complaint.risk).toBe("Critical");
     expect(complaint.lifecycle).toBe("Investigation");
     expect(complaint.integrationState).toBe("Complete");
-    expect(complaint.closure.state).toBe("Blocked");
-    expect(complaint.batch?.qualityStatus).toBe("InvestigationRequired");
+    expect(complaint.detail?.closure.state).toBe("Blocked");
+    expect(complaint.detail?.batch?.qualityStatus).toBe(
+      "InvestigationRequired",
+    );
   });
 
   it("adapts all stable synthetic seed scenarios", () => {
@@ -68,14 +70,15 @@ describe("canonical DTO adapters", () => {
     );
   });
 
-  it("rejects disagreement between cached and evaluated closure state", () => {
-    const invalid = structuredClone(rawSyntheticComplaints[1]);
-    invalid.closureEvaluation.BlockingConditionsJson = JSON.stringify([
-      { code: "ROOT_CAUSE_MISSING", message: "Root cause is missing." },
-    ]);
+  it("keeps the cached closure columns on the header", () => {
+    const complaint = adaptWorkbenchComplaint(rawSyntheticComplaints[0]);
 
-    expect(() => adaptWorkbenchComplaint(invalid)).toThrow(
-      "Cached closure readiness does not match the supplied evaluation.",
-    );
+    expect(complaint.cachedClosure).toEqual({
+      state: "Blocked",
+      blockerCount: 4,
+      warningCount: 1,
+      evaluatedAtUtc: "2026-07-13T18:30:00.000Z",
+    });
+    expect(complaint.detail?.closure.blockers).toHaveLength(4);
   });
 });
