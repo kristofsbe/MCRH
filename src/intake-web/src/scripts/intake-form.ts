@@ -2,8 +2,8 @@ import type { PublicComplaintRequest } from "../lib/contracts";
 import { clearIdempotencyKey, getIdempotencyKey } from "../lib/idempotency";
 import { submitComplaint, type SubmissionResult } from "../lib/intake-client";
 import {
+  fieldLimits,
   validateComplaint,
-  type ComplaintField,
   type ValidationErrors,
 } from "../lib/validation";
 
@@ -32,7 +32,8 @@ function formCandidate(form: HTMLFormElement): Record<string, unknown> {
     perceivedSeverity: data.get("perceivedSeverity"),
     customerImpact: data.get("customerImpact"),
     consentAccepted: data.get("consentAccepted") === "on",
-    sourcePage: window.location.pathname.slice(0, 200) || "/",
+    sourcePage:
+      window.location.pathname.slice(0, fieldLimits.sourcePage.max) || "/",
   };
 }
 
@@ -94,6 +95,8 @@ export function initIntakeForm(
   );
 
   let pending = false;
+  // True while a throttling Retry-After countdown runs; Submit stays disabled.
+  let coolingDown = false;
   let countdown: ReturnType<typeof setInterval> | undefined;
 
   const clearFieldError = (field: string): void => {
@@ -128,12 +131,15 @@ export function initIntakeForm(
 
   const showValidation = (errors: ValidationErrors): void => {
     clearValidation();
-    for (const [field, message] of Object.entries(errors) as [
-      ComplaintField,
-      string,
-    ][]) {
-      if (field === "sourcePage") continue;
+    for (const [field, message] of Object.entries(errors)) {
+      const item = document.createElement("li");
       const input = form.elements.namedItem(field);
+      if (field === "form" || field === "sourcePage") {
+        // Not tied to a visible field: list it without a link.
+        item.textContent = message;
+        errorSummaryList.append(item);
+        continue;
+      }
       const fieldMessage = root.querySelector<HTMLElement>(`#${field}-error`);
       if (!(input instanceof HTMLElement) || !fieldMessage) continue;
       input.setAttribute("aria-invalid", "true");
@@ -144,7 +150,6 @@ export function initIntakeForm(
       );
       fieldMessage.textContent = message;
       fieldMessage.hidden = false;
-      const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = `#${field}`;
       link.textContent = message;
@@ -158,17 +163,24 @@ export function initIntakeForm(
   const setPending = (value: boolean): void => {
     pending = value;
     form.setAttribute("aria-busy", String(value));
-    submitButton.disabled = value;
+    submitButton.disabled = value || coolingDown;
     buttonLabel.hidden = value;
     buttonPending.hidden = !value;
     formStatus.textContent = value ? "Your complaint is being submitted." : "";
+  };
+
+  const endCooldown = (): void => {
+    if (countdown) clearInterval(countdown);
+    countdown = undefined;
+    coolingDown = false;
+    submitButton.disabled = pending;
   };
 
   const hideSubmissionError = (): void => {
     submissionError.hidden = true;
     retryButton.hidden = true;
     submissionCorrelation.hidden = true;
-    if (countdown) clearInterval(countdown);
+    endCooldown();
   };
 
   const showSubmissionError = (
@@ -187,11 +199,13 @@ export function initIntakeForm(
     retryButton.disabled = retryAfterSeconds > 0;
     let remaining = Math.min(Math.ceil(retryAfterSeconds), 300);
     if (retryable && remaining > 0) {
+      coolingDown = true;
+      submitButton.disabled = true;
       retryButton.textContent = `Try again in ${remaining} seconds`;
       countdown = setInterval(() => {
         remaining -= 1;
         if (remaining <= 0) {
-          if (countdown) clearInterval(countdown);
+          endCooldown();
           retryButton.disabled = false;
           retryButton.textContent = "Try again";
         } else {
@@ -249,12 +263,14 @@ export function initIntakeForm(
         true,
         problem.retryAfterSeconds,
       );
-    } else if (problem.code === "VALIDATION" || problem.status === 400) {
+    } else if (problem.status === 400) {
+      // VALIDATION or PERMANENT_CONTRACT: sending the same details again
+      // would fail the same way, so there is no retry button.
       showSubmissionError(
         "The service couldn’t validate these details",
-        "Review the form and try again. No complaint reference has been created yet.",
+        "Review and change the details, then submit again. No complaint reference has been created yet.",
         problem.correlationId,
-        true,
+        false,
       );
     } else {
       showSubmissionError(
@@ -288,7 +304,7 @@ export function initIntakeForm(
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || coolingDown) return;
     hideSubmissionError();
     const validation = validateComplaint(formCandidate(form));
     if (!validation.payload) {

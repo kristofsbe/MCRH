@@ -1,3 +1,10 @@
+---
+import { fieldLimits } from "../lib/validation";
+
+const count = (field: "description" | "customerImpact") =>
+  `0 / ${fieldLimits[field].max.toLocaleString("en")}`;
+---
+
 <section class="form-card" aria-labelledby="form-title">
   <div class="form-heading">
     <p class="eyebrow">Quality support</p>
@@ -15,12 +22,12 @@
     </div>
   </aside>
 
-  <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+  <div id="error-summary" class="error-summary" tabindex="-1" hidden>
     <h3>There’s a problem</h3>
     <ul id="error-summary-list"></ul>
   </div>
 
-  <div id="submission-error" class="submission-panel" role="alert" tabindex="-1" hidden>
+  <div id="submission-error" class="submission-panel" tabindex="-1" hidden>
     <div class="status-icon" aria-hidden="true">!</div>
     <div>
       <h3 id="submission-error-title">We couldn’t submit your complaint</h3>
@@ -36,18 +43,18 @@
       <div class="field-grid">
         <div class="field">
           <label for="reporterName">Your name <span aria-hidden="true">*</span></label>
-          <input id="reporterName" name="reporterName" autocomplete="name" maxlength="120" required />
+          <input id="reporterName" name="reporterName" autocomplete="name" maxlength={fieldLimits.reporterName.max} required />
           <p class="field-error" id="reporterName-error" hidden></p>
         </div>
         <div class="field">
           <label for="reporterEmail">Email address <span aria-hidden="true">*</span></label>
-          <input id="reporterEmail" name="reporterEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" required />
+          <input id="reporterEmail" name="reporterEmail" type="email" inputmode="email" autocomplete="email" maxlength={fieldLimits.reporterEmail.max} required />
           <p class="field-hint" id="reporterEmail-hint">We’ll use this to respond to your complaint.</p>
           <p class="field-error" id="reporterEmail-error" hidden></p>
         </div>
         <div class="field field-wide">
           <label for="company">Company <span class="optional">Optional</span></label>
-          <input id="company" name="company" autocomplete="organization" maxlength="160" />
+          <input id="company" name="company" autocomplete="organization" maxlength={fieldLimits.company.max} />
           <p class="field-error" id="company-error" hidden></p>
         </div>
       </div>
@@ -64,17 +71,17 @@
         </div>
         <div class="field">
           <label for="itemNumber">Product or item number <span aria-hidden="true">*</span></label>
-          <input id="itemNumber" name="itemNumber" maxlength="50" required />
+          <input id="itemNumber" name="itemNumber" maxlength={fieldLimits.itemNumber.max} required />
           <p class="field-error" id="itemNumber-error" hidden></p>
         </div>
         <div class="field">
           <label for="batchNumber">Batch number <span class="optional">Optional</span></label>
-          <input id="batchNumber" name="batchNumber" maxlength="50" />
+          <input id="batchNumber" name="batchNumber" maxlength={fieldLimits.batchNumber.max} />
           <p class="field-error" id="batchNumber-error" hidden></p>
         </div>
         <div class="field">
           <label for="serialNumber">Serial number <span class="optional">Optional</span></label>
-          <input id="serialNumber" name="serialNumber" maxlength="50" />
+          <input id="serialNumber" name="serialNumber" maxlength={fieldLimits.serialNumber.max} />
           <p class="field-error" id="serialNumber-error" hidden></p>
         </div>
       </div>
@@ -96,14 +103,14 @@
         </div>
         <div class="field field-wide">
           <label for="description">Describe the issue <span aria-hidden="true">*</span></label>
-          <textarea id="description" name="description" rows="6" minlength="10" maxlength="4000" required aria-describedby="description-hint"></textarea>
-          <div class="field-meta"><p class="field-hint" id="description-hint">Include when it occurred and what you observed. Do not include sensitive medical or payment information.</p><span data-count-for="description">0 / 4,000</span></div>
+          <textarea id="description" name="description" rows="6" minlength={fieldLimits.description.min} maxlength={fieldLimits.description.max} required aria-describedby="description-hint"></textarea>
+          <div class="field-meta"><p class="field-hint" id="description-hint">Include when it occurred and what you observed. Do not include sensitive medical or payment information.</p><span data-count-for="description">{count("description")}</span></div>
           <p class="field-error" id="description-error" hidden></p>
         </div>
         <div class="field field-wide">
           <label for="customerImpact">Impact on you or your operations <span class="optional">Optional</span></label>
-          <textarea id="customerImpact" name="customerImpact" rows="4" maxlength="2000" aria-describedby="customerImpact-hint"></textarea>
-          <div class="field-meta"><p class="field-hint" id="customerImpact-hint">For example, downtime, delayed delivery or quantity affected.</p><span data-count-for="customerImpact">0 / 2,000</span></div>
+          <textarea id="customerImpact" name="customerImpact" rows="4" maxlength={fieldLimits.customerImpact.max} aria-describedby="customerImpact-hint"></textarea>
+          <div class="field-meta"><p class="field-hint" id="customerImpact-hint">For example, downtime, delayed delivery or quantity affected.</p><span data-count-for="customerImpact">{count("customerImpact")}</span></div>
           <p class="field-error" id="customerImpact-error" hidden></p>
         </div>
       </div>

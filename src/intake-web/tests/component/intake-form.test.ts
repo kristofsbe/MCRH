@@ -1,35 +1,13 @@
 // @vitest-environment happy-dom
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { initIntakeForm } from "../../src/scripts/intake-form";
 import type { SubmissionResult } from "../../src/lib/intake-client";
+import { fieldLimits } from "../../src/lib/validation";
 import { acceptedComplaint } from "../fixtures/complaint";
 
-function fixture(): string {
-  return `
-    <div id="error-summary" hidden tabindex="-1"><ul id="error-summary-list"></ul></div>
-    <div id="submission-error" hidden tabindex="-1">
-      <h3 id="submission-error-title"></h3><p id="submission-error-message"></p>
-      <p id="submission-correlation" hidden></p><button id="retry-button" type="button" hidden></button>
-    </div>
-    <form id="intake-form">
-      <input id="reporterName" name="reporterName"><p id="reporterName-error" hidden></p>
-      <input id="reporterEmail" name="reporterEmail"><p id="reporterEmail-error" hidden></p>
-      <input id="company" name="company"><p id="company-error" hidden></p>
-      <input id="legalEntity" name="legalEntity"><p id="legalEntity-error" hidden></p>
-      <input id="itemNumber" name="itemNumber"><p id="itemNumber-error" hidden></p>
-      <input id="serialNumber" name="serialNumber"><p id="serialNumber-error" hidden></p>
-      <input id="batchNumber" name="batchNumber"><p id="batchNumber-error" hidden></p>
-      <textarea id="description" name="description" maxlength="4000"></textarea><span data-count-for="description"></span><p id="description-error" hidden></p>
-      <select id="perceivedSeverity" name="perceivedSeverity"><option value=""></option><option value="Major">Major</option></select><p id="perceivedSeverity-error" hidden></p>
-      <textarea id="customerImpact" name="customerImpact" maxlength="2000"></textarea><span data-count-for="customerImpact"></span><p id="customerImpact-error" hidden></p>
-      <input id="consentAccepted" name="consentAccepted" type="checkbox"><p id="consentAccepted-error" hidden></p>
-      <button id="submit-button" type="submit"><span class="button-label">Submit</span><span class="button-pending" hidden>Pending</span></button>
-      <p id="form-status"></p>
-    </form>
-    <section id="success-panel" hidden tabindex="-1"><strong id="complaint-reference"></strong><p id="accepted-time"></p><p id="success-correlation"></p></section>
-  `;
-}
+// The real ComplaintForm.astro markup, rendered by tests/setup/render-form.ts.
+const formMarkup = inject("complaintFormMarkup");
 
 function input(
   name: string,
@@ -57,7 +35,7 @@ function submit(): void {
 }
 
 beforeEach(() => {
-  document.body.innerHTML = fixture();
+  document.body.innerHTML = formMarkup;
   sessionStorage.clear();
 });
 
@@ -224,5 +202,94 @@ describe("accessible complaint form", () => {
     expect(
       document.querySelector('[data-count-for="description"]')!.textContent,
     ).toContain("9");
+  });
+
+  it("renders maxlength attributes from the shared field limits", () => {
+    for (const [field, limit] of Object.entries(fieldLimits)) {
+      if (field === "sourcePage") continue;
+      expect(input(field).getAttribute("maxlength"), field).toBe(
+        String(limit.max),
+      );
+    }
+    expect(
+      document.querySelector('[data-count-for="description"]')!.textContent,
+    ).toBe("0 / 2,000");
+  });
+
+  it("does not offer retry when the service rejects the details", async () => {
+    fillValidForm();
+    initIntakeForm(
+      document,
+      vi.fn().mockResolvedValue({
+        kind: "problem",
+        problem: {
+          type: "/problems/permanent-contract",
+          title: "Rejected",
+          status: 400,
+          code: "PERMANENT_CONTRACT",
+          correlationId: "corr-400",
+        },
+      }),
+    );
+    submit();
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector<HTMLElement>("#submission-error")!.hidden,
+      ).toBe(false),
+    );
+    expect(
+      document.querySelector<HTMLButtonElement>("#retry-button")!.hidden,
+    ).toBe(true);
+    expect(
+      document.querySelector<HTMLButtonElement>("#submit-button")!.disabled,
+    ).toBe(false);
+  });
+
+  it("keeps Submit disabled while a Retry-After countdown runs", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      fillValidForm();
+      const submitter = vi.fn().mockResolvedValue({
+        kind: "problem",
+        problem: {
+          type: "/problems/throttled",
+          title: "Throttled",
+          status: 429,
+          code: "THROTTLED",
+          correlationId: "corr-throttled",
+          retryAfterSeconds: 2,
+        },
+      });
+      initIntakeForm(document, submitter);
+      submit();
+      const submitButton =
+        document.querySelector<HTMLButtonElement>("#submit-button")!;
+      const retryButton =
+        document.querySelector<HTMLButtonElement>("#retry-button")!;
+      await vi.waitFor(() => expect(retryButton.hidden).toBe(false));
+
+      expect(submitButton.disabled).toBe(true);
+      expect(retryButton.disabled).toBe(true);
+      submit();
+      expect(submitter).toHaveBeenCalledOnce();
+
+      vi.advanceTimersByTime(2000);
+      expect(submitButton.disabled).toBe(false);
+      expect(retryButton.disabled).toBe(false);
+      expect(retryButton.textContent).toBe("Try again");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("focuses the error summary without a competing live region", () => {
+    initIntakeForm(document, vi.fn());
+    submit();
+    const summary = document.querySelector<HTMLElement>("#error-summary")!;
+    expect(document.activeElement).toBe(summary);
+    expect(summary.hasAttribute("role")).toBe(false);
+    expect(
+      document.querySelector("#submission-error")!.hasAttribute("role"),
+    ).toBe(false);
   });
 });

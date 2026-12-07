@@ -2,7 +2,8 @@
 import ComplaintForm from "../components/ComplaintForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-export const prerender = true;
+// Rendered per request so the security headers from src/middleware.ts apply.
+export const prerender = false;
 
 const steps = [
   { title: "Submit", body: "Your details go to the MCRH quality team." },
