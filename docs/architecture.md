@@ -11,7 +11,7 @@ flowchart LR
     Form[Intake site<br/>Astro]
   end
   subgraph Azure["Azure Functions (.NET 10 isolated)"]
-    Submit[submitComplaint<br/>HTTP, anonymous]
+    Submit[submitComplaint<br/>HTTP, function key]
     Dispatch[dispatchIntegrationRequests<br/>timer]
     Queue[(Storage queue<br/>mcrh-integration-requests)]
     Process[processIntegrationRequest<br/>queue trigger]
@@ -56,12 +56,16 @@ flowchart LR
 ## Complaint intake
 
 1. The intake site validates the form in the browser and again in its server endpoint, then
-   forwards the request to `submitComplaint`. The browser never sees the Functions URL.
+   forwards the request to `submitComplaint` with a function key. The browser never sees the
+   Functions URL or the key.
 2. `submitComplaint` validates the body against the OpenAPI contract
    ([integration/openapi.json](../integration/openapi.json)), assigns a complaint reference
    (`QC-yyyyMMdd-XXXXXXXX`) and creates the complaint in Dataverse with an upsert on the
    alternate key `mcrh_source + mcrh_idempotencykey` and `If-None-Match: *`. A second submission
-   with the same `Idempotency-Key` gets `409 DUPLICATE` instead of a second complaint.
+   with the same `Idempotency-Key`, typically a retry after a lost response, gets `202` with the
+   original reference (and `x-mcrh-idempotent-replay: true`) instead of a second complaint.
+   Field limits match the Dataverse columns, and keys are restricted to characters Dataverse
+   accepts in alternate-key URLs.
 3. The public response contains only the reference, the correlation ID and the time. Errors are
    returned as sanitised problem details; reporter data and Dataverse IDs never leave the server.
 
@@ -99,8 +103,9 @@ stateDiagram-v2
   Pending --> InProgress: dispatcher claims (attempt + 1)
   InProgress --> Complete: snapshots written and linked
   InProgress --> Pending: 429 / transient error, next attempt = now + backoff
-  InProgress --> Failed: 404 / contract error, or attempt 5 failed
+  InProgress --> Failed: 404 / contract error / unexpected error, or attempt 5 failed
   InProgress --> InProgress: claim older than stale limit, reclaimed (worker died)
+  InProgress --> Failed: reclaim would exceed the attempt limit
 ```
 
 - **Dispatcher** (`dispatchIntegrationRequests`, schedule from `MCRH_DISPATCH_SCHEDULE`): selects
@@ -115,9 +120,14 @@ stateDiagram-v2
   shorter than the `Retry-After` header. After `MCRH_INTEGRATION_MAX_ATTEMPTS` (default 5) the
   request fails. Every failed attempt is also written as an Integration Failure row with the
   category, HTTP status and a safe message.
-- **Classified failures do not throw** in the worker; retrying is the dispatcher's job. Anything
-  unexpected (for example Dataverse unreachable while recording a failure) throws, so the queue
-  retries the message, and the stale-claim rule is the last safety net.
+- **Only the current attempt may write.** Before completing or failing a request the worker
+  re-reads it and continues only if it is still InProgress at the worker's attempt number; the
+  write itself uses `If-Match` on the ETag it read. A late or duplicate queue message for an older
+  attempt changes nothing.
+- **Failures do not throw** in the worker; retrying is the dispatcher's job. Unexpected errors
+  fail the request with category Unknown rather than retrying a bug forever. If Dataverse itself
+  cannot be updated, the worker throws, the queue retries the message, and the stale-claim rule
+  is the last safety net; a row that has used all its attempts is failed at claim time.
 
 Locally, `InMemoryDataverseClient` plays Dataverse. Creating a complaint also writes the outbox
 row, using the same key function as the plug-in. It does not run the other plug-in logic (risk,
@@ -158,9 +168,9 @@ holds even when a form, a flow or an API call skips the control.
 
 ## Security
 
-- Intake is the only anonymous endpoint. Everything under `/api/fno/` and `/api/complaints/`
-  needs a function key. In Docker the keys come from `docker/functions-secrets/host.json` and are
-  local-only placeholders.
+- Every Functions endpoint needs a function key. The public form talks only to the intake site,
+  whose server holds the key. In Docker the keys come from `docker/functions-secrets/host.json`
+  and are local-only placeholders, and all ports are published on localhost only.
 - Against Dataverse, the Functions authenticate as an application user (app registration with a
   client secret, or a managed identity) with the "MCRH Azure Integration Application User" role.
 - Six security roles in the solution separate quality representatives, investigators, quality

@@ -22,8 +22,8 @@ Have the [architecture animation](media/mcrh-architecture.mp4) and
 2. **Submit a complaint.** Open <http://localhost:4321>, fill in legal entity `BE01`, item
    `PUMP-MX400`, batch `BATCH-260421`, severity Major. Note the reference on the confirmation.
    - Point out: the browser posts to the site's own endpoint; only the server knows the
-     Functions URL. A retried submission reuses its idempotency key, so a network retry cannot
-     create a second complaint.
+     Functions URL and key. A retried submission reuses its idempotency key and gets the same
+     reference back, so a network retry cannot create a second complaint.
 3. **Follow it.** `status QC-…` a few times: `pending` → `complete`, with the product and batch
    snapshot. Show the `docker compose logs -f functions` lines for the dispatcher claim and the
    worker.
@@ -68,3 +68,6 @@ status changes would arrive as business events. Show the X++ custom service in
   dependencies. In production I would add the push path and keep polling as the safety net.
 - What happens if two dispatchers run? The claim uses `If-Match` on the row's ETag; the loser
   gets 412 and skips the row.
+- What if a queue message arrives twice or late? The worker only writes if the request is still
+  InProgress at its own attempt number, again guarded by the ETag, so an old attempt cannot
+  overwrite a newer result.

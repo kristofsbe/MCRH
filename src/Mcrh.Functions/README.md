@@ -5,7 +5,7 @@ and worker, a complaint status endpoint, and the F&O API simulator.
 
 | Function | Trigger | Auth |
 |---|---|---|
-| `submitComplaint` | `POST /api/intake/complaints` | anonymous |
+| `submitComplaint` | `POST /api/intake/complaints` | function key (called by the intake site) |
 | `getComplaintStatus` | `GET /api/complaints/{reference}` | function key |
 | `getFnoProduct`, `getFnoBatch`, `getFnoSerialTraceability` | `GET /api/fno/...` | function key |
 | `createFnoQualityInvestigation`, `createFnoReplacementOrder`, `simulateFnoEvent` | `POST /api/fno/...` | function key |
