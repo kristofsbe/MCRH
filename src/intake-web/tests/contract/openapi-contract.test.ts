@@ -96,7 +96,9 @@ describe("intake contract matches integration/openapi.json", () => {
 
     expect(operation?.operationId).toBe("submitComplaint");
     // The operation inherits the document-wide function-key requirement.
-    expect(operation?.security ?? document.security).toEqual([{ functionKey: [] }]);
+    expect(operation?.security ?? document.security).toEqual([
+      { functionKey: [] },
+    ]);
     expect(
       (operation?.parameters as { $ref: string }[]).map((p) => p.$ref),
     ).toEqual([
