@@ -23,7 +23,7 @@ Alternate keys:
 | Manufacturing Investigation | `mcrh_name` |
 | Product Snapshot | `mcrh_legalentity` + `mcrh_itemnumber` |
 | Batch Snapshot | `mcrh_legalentity` + `mcrh_itemnumber` + `mcrh_batchnumber` |
-| Integration Request | `mcrh_idempotencykey` |
+| Integration Request | `mcrh_idempotencykey` (`mcrh-enrich-product-batch-<sha256 hex>`, see `Mcrh.Domain.Idempotency`) |
 | Integration Event | `mcrh_externaleventid` |
 
 **Apps.**
@@ -36,14 +36,17 @@ Alternate keys:
 **Plug-ins.** One plug-in package, `mcrh_Mcrh.Plugins`, built from `src/Mcrh.Plugins`. All steps
 are on `mcrh_qualitycomplaint`:
 
-| Plug-in class | Message | Stage | Mode | Filtering columns | Image |
+| Plug-in class | Message | Stage | Mode | Filtering columns | Images (columns) |
 |---|---|---|---|---|---|
-| ValidateComplaintTransition | Update | PreValidation (10) | Sync | `mcrh_lifecycle` | PreImage |
+| ValidateComplaintTransition | Update | PreValidation (10) | Sync | `mcrh_lifecycle` | PreImage (lifecycle, severity, customer impact) |
 | EnrichComplaintCreate | Create | PreOperation (20) | Sync | | |
-| EnrichComplaintUpdate | Update | PreOperation (20) | Sync | batch, item, legal entity, serial, severity, customer impact | PreImage |
-| InitializeInvestigation | Create | PostOperation (40) | Sync | | PostImage |
-| PublishComplaintIntegrationRequest | Create | PostOperation (40) | Async | | PostImage |
-| PublishComplaintIntegrationRequest | Update | PostOperation (40) | Async | batch, item, legal entity, serial | PostImage |
+| EnrichComplaintUpdate | Update | PreOperation (20) | Sync | every column it normalizes (reporter name and email, company, description, customer impact, root cause category and summary, legal entity, item, batch, serial) and severity | PreImage (severity, customer impact, calculated risk) |
+| InitializeInvestigation | Create | PostOperation (40) | Sync | | PostImage (reference, risk, correlation, response due, owner) |
+| PublishComplaintIntegrationRequest | Create | PostOperation (40) | Async | | PostImage (reference, correlation, integration state, legal entity, item, batch, serial) |
+| PublishComplaintIntegrationRequest | Update | PostOperation (40) | Async | legal entity, item, batch, serial | PreImage (legal entity, item, batch, serial) and PostImage as above |
+
+`tests/Mcrh.Domain.Tests/RegistrationContractTests.cs` reads these step files and the Custom API
+files and fails when they no longer match the plug-ins.
 
 **Custom API.** `mcrh_EvaluateComplaintClosure`, an action bound to `mcrh_qualitycomplaint`,
 implemented by the `EvaluateComplaintClosure` plug-in class. No request parameters. Response:
@@ -54,13 +57,13 @@ implemented by the `EvaluateComplaintClosure` plug-in class. No request paramete
 - `mcrh.Pcf.ClosureReadiness` (field control) from `src/pcf-closure-readiness`.
 - `Mcrh.BatchImpactExplorer` (dataset control) from `src/pcf-batch-impact`.
 
-**Business rules (9).**
+**Business rules (8).** Each "require … when …" rule makes the columns required when its
+condition holds and sets them back to optional otherwise.
 
 | Table | Rule |
 |---|---|
 | Quality Complaint | Complaint - require customer impact for high or critical risk |
 | Quality Complaint | Complaint - lock fields when closed or cancelled |
-| Quality Complaint | Complaint - require customer impact for high or critical risk (draft copy), inactive |
 | Manufacturing Investigation | Investigation - require findings and completion date when completed |
 | Investigation Task | Investigation task - require notes and completion date when completed |
 | Corrective Action | Corrective action - require verifier and date when verified |
@@ -71,39 +74,49 @@ implemented by the `EvaluateComplaintClosure` plug-in class. No request paramete
 **Cloud flows (2).** Both use only the Dataverse connector, through the connection reference
 `mcrh_sharedcommondataserviceforapps` ("MCRH Dataverse").
 - `mcrh_DemoComplaintAudit`: when a complaint whose reference starts with `QC-DEMO-` is created,
-  writes a Technical Audit row and an Integration Event.
+  writes a Technical Audit row and an Integration Event. The event's external ID (its alternate
+  key) is `DEMO-COMPLAINT-<complaint id>`, so each demo complaint gets its own event.
 - `mcrh_DemoOverdueActionAudit`: daily at 07:30 UTC, lists overdue, unverified corrective actions
-  named `DEMO-FLOW-*` and writes a Technical Audit row.
+  named `DEMO-FLOW-*` and writes a Technical Audit row with their count.
 
 **Other.** Form script web resource `mcrh_/scripts/quality-complaint-form.js`; three column
 security profiles for integration diagnostics; Dataverse search configuration; four charts.
 
-**Security roles (6).** MCRH Quality Representative, MCRH Investigator, MCRH Quality Manager,
-MCRH Integration Operator, MCRH Website Application User, MCRH Azure Integration Application
-User. The last two are meant for application users (the intake website and the Azure Functions).
+**Security roles (5).** The plug-ins write the rows the platform keeps on a user's behalf as
+SYSTEM: the investigation and its three tasks (owned by the complaint's owner), the integration
+request and the complaint's integration state, and the closure cache. They also read closure
+facts as SYSTEM. So no role needs privileges on those tables just to save a complaint, and the
+roles below only cover what each user does directly.
+
+| Role | For | Needs |
+|---|---|---|
+| MCRH Quality Representative | Users who record complaints and agree resolutions with customers | Create, write, assign and share their own complaints and customer resolutions; read complaints and related rows in their business unit; read snapshots |
+| MCRH Investigator | Users who run investigations | Create and write their own investigations, tasks and corrective actions; write complaints in their business unit; read related rows in their business unit; read snapshots and integration requests and events |
+| MCRH Quality Manager | Users who review and close complaints | Organization-wide create, read, write, assign and share on complaints and the work tables; delete in their business unit; read the integration tables |
+| MCRH Integration Operator | Users who watch and retry integration | Organization-wide read and write on the integration and snapshot tables (create and delete as well, to clean up); read and write complaints, read investigations |
+| MCRH Azure Integration Application User | The application user of the Azure Functions | Create, read and write complaints (intake, integration state, snapshot links); read and write integration requests; create, read and write integration failures and product and batch snapshots; the matching append and append-to privileges. Nothing on investigations, tasks, actions, resolutions, technical audits or integration events |
+
+A Custom API call reads the complaint as the caller first, so the caller needs read access to
+that complaint.
 
 **Custom connector.** "MCRH Integration API", generated from the Azure Functions OpenAPI
 contract, with an API key (`api_key`, a Functions key) as the connection parameter. The host in
-the definition is the placeholder `mcrh-functions.example`. Set the real Function App host per
+the definition is the placeholder `mcrh-functions.example`. It covers every operation in
+`integration/openapi.json`, including `getComplaintStatus` (`GET /api/complaints/{complaintReference}`).
+All operations, including `submitComplaint`, need the Functions key. Set the real Function App host per
 environment after import (edit the connector's host, or re-import the definition with the right
 host); never commit it.
 
-**Environment variables (7).** Values in the solution are defaults or placeholders only. Set the
-real values per environment, for example in a deployment settings file for `pac solution import
---settings-file`.
+**Environment variables (2).** Values in the solution are placeholders. Set the real values per
+environment, for example in a deployment settings file for `pac solution import --settings-file`.
 
 | Schema name | Type | Default | Purpose |
 |---|---|---|---|
 | `mcrh_AzureFunctionBaseUrl` | Text | `https://<function-app-host>` | Base URL of the MCRH Azure Functions app |
 | `mcrh_PublicSiteBaseUrl` | Text | `https://<pages-project-host>` | Base URL of the public complaint intake site |
-| `mcrh_DefaultLegalEntity` | Text | `BE01` | Legal entity used when none is given |
-| `mcrh_ClosureEvaluationVersion` | Text | `1.0.0` | Version of the closure rules reported by the Custom API |
-| `mcrh_IntegrationMaxAttempts` | Number | `5` | Maximum attempts for an integration request |
-| `mcrh_IntegrationBaseDelaySeconds` | Number | `30` | Base delay for integration retry backoff |
-| `mcrh_SimulationModesAllowed` | Yes/No | `yes` | Whether F&O simulator failure modes may be requested |
 
-None of the components in this solution read these variables yet; the plug-ins and Azure
-Functions use their own configuration. They are kept as the place to hold per-environment values.
+No component reads them yet. They are kept because they hold per-environment values that a flow
+or app in this solution would need, and they do not repeat any setting that lives elsewhere.
 
 ## Changes from the export
 
@@ -126,7 +139,33 @@ on purpose:
    offline profile as a missing dependency, but the profile is not part of any solution. The
    dependency was removed from `Other/Solution.xml` and the app's metadata so import into a new
    environment does not stop on it. Not tested by an import.
-5. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
+5. **Review fixes after the export.** Not tested by an import:
+   - The inactive business rule "Complaint - require customer impact for high or critical risk
+     (draft copy)" was deleted with its root component. The two investigation rules got the else
+     branch the other rules have, so their columns become optional again.
+   - The "MCRH Website Application User" role was removed: intake goes through the Azure
+     Functions, which use the integration application user. The "MCRH Azure Integration
+     Application User" role lost the privileges the Functions do not use (technical audits,
+     integration events, creating integration requests, reading investigations, tasks, actions
+     and resolutions).
+   - Five environment variables that nothing read were removed. `mcrh_ClosureEvaluationVersion`
+     contradicted the version the Custom API returns (it comes from the code);
+     `mcrh_SimulationModesAllowed` contradicted the Functions setting
+     `MCRH_ALLOW_SIMULATION_MODES`; `mcrh_DefaultLegalEntity`, `mcrh_IntegrationMaxAttempts` and
+     `mcrh_IntegrationBaseDelaySeconds` repeated Functions configuration.
+   - The export listed Contact, User and the default app icon as missing dependencies on
+     `msdynce_PortalPrivacyExtensions`, `msdyn_PowerAdminSettingsEmail` and
+     `AppModuleWebResources`. Those are the solutions that last touched these components in the
+     Developer environment, not something MCRHCore needs, and the components exist in every
+     environment, so the entries were removed from `Other/Solution.xml`.
+   - `mcrh_DemoComplaintAudit` wrote the constant `DEMO-COMPLAINT-EVENT` as the Integration
+     Event's alternate key, so every demo complaint after the first failed; the key and names now
+     come from the complaint. `mcrh_DemoOverdueActionAudit` lost an unused Compose, a variable
+     that only held a constant, and the `$top=50` that made its count wrong above 50.
+   - Plug-in step images were trimmed to the columns the plug-ins read, and the steps changed as
+     described under Plug-ins.
+   - The custom connector got `getComplaintStatus` and the function key on `submitComplaint`.
+6. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
    the `src/Mcrh.Plugins` build output. The PCF `bundle.js` files are committed, but as production
    builds of `src/pcf-*` (see below), not the bundles from the export.
 
@@ -145,7 +184,7 @@ on purpose:
 
 ## Pack and import
 
-Requirements: .NET 8 SDK, the Power Platform CLI (`dotnet tool install --global
+Requirements: .NET 10 SDK, the Power Platform CLI (`dotnet tool install --global
 Microsoft.PowerApps.CLI.Tool`), and Node 22 with pnpm for the PCFs.
 
 ```bash

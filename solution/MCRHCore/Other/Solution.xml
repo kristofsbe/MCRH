@@ -95,14 +95,12 @@
       <RootComponent type="1" schemaName="mcrh_technicalaudit" behavior="0" />
       <RootComponent type="1" schemaName="systemuser" behavior="1" />
       <RootComponent type="20" id="{0cdefb24-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
-      <RootComponent type="20" id="{4a7f18ad-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="20" id="{573333b5-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="20" id="{c45de83e-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="20" id="{e7768fcb-ee7e-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="20" id="{f1a79452-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="29" id="{152668e0-437f-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="29" id="{18e81a6c-417f-f111-ab0e-000d3adb3365}" behavior="0" />
-      <RootComponent type="29" id="{635e0cc5-407f-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="29" id="{7d1b6405-427f-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="29" id="{80ac54b6-607f-f111-ab0e-000d3adb3365}" behavior="0" />
       <RootComponent type="29" id="{9a242cb8-427f-f111-ab0e-000d3adb3365}" behavior="0" />
@@ -159,20 +157,6 @@
       <MissingDependency>
         <Required type="1" schemaName="account" displayName="Account" parentSchemaName="" solution="System (5.0)" />
         <Dependent type="1" schemaName="account" displayName="Account" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="contact" displayName="Contact" parentSchemaName="" solution="msdynce_PortalPrivacyExtensions (9.2.10.0)" />
-        <Dependent type="1" schemaName="contact" displayName="Contact" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="1" schemaName="systemuser" displayName="SystemUser" parentSchemaName="" solution="msdyn_PowerAdminSettingsEmail (2.2.3602.2)" />
-        <Dependent type="1" schemaName="systemuser" displayName="SystemUser" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)">
-          <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
-        </Required>
-        <Dependent type="80" schemaName="mcrh_QualityOperations" displayName="Quality Operations" />
       </MissingDependency>
       <MissingDependency>
         <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">

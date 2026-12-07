@@ -4,42 +4,24 @@
   <IsAutoAssigned>0</IsAutoAssigned>
   <RolePrivileges>
     <RolePrivilege name="prvAppendmcrh_batchsnapshot" level="Global" />
-    <RolePrivilege name="prvAppendmcrh_integrationevent" level="Global" />
     <RolePrivilege name="prvAppendmcrh_integrationfailure" level="Global" />
-    <RolePrivilege name="prvAppendmcrh_integrationrequest" level="Global" />
     <RolePrivilege name="prvAppendmcrh_productsnapshot" level="Global" />
     <RolePrivilege name="prvAppendmcrh_qualitycomplaint" level="Global" />
-    <RolePrivilege name="prvAppendmcrh_technicalaudit" level="Global" />
     <RolePrivilege name="prvAppendTomcrh_batchsnapshot" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_correctiveaction" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_customerresolution" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_integrationevent" level="Global" />
     <RolePrivilege name="prvAppendTomcrh_integrationfailure" level="Global" />
     <RolePrivilege name="prvAppendTomcrh_integrationrequest" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_investigationtask" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_manufacturinginvestigation" level="Global" />
     <RolePrivilege name="prvAppendTomcrh_productsnapshot" level="Global" />
     <RolePrivilege name="prvAppendTomcrh_qualitycomplaint" level="Global" />
-    <RolePrivilege name="prvAppendTomcrh_technicalaudit" level="Global" />
     <RolePrivilege name="prvCreatemcrh_batchsnapshot" level="Global" />
-    <RolePrivilege name="prvCreatemcrh_integrationevent" level="Global" />
     <RolePrivilege name="prvCreatemcrh_integrationfailure" level="Global" />
-    <RolePrivilege name="prvCreatemcrh_integrationrequest" level="Global" />
     <RolePrivilege name="prvCreatemcrh_productsnapshot" level="Global" />
     <RolePrivilege name="prvCreatemcrh_qualitycomplaint" level="Global" />
-    <RolePrivilege name="prvCreatemcrh_technicalaudit" level="Global" />
     <RolePrivilege name="prvCreateSharePointData" level="Global" />
     <RolePrivilege name="prvReadmcrh_batchsnapshot" level="Global" />
-    <RolePrivilege name="prvReadmcrh_correctiveaction" level="Global" />
-    <RolePrivilege name="prvReadmcrh_customerresolution" level="Global" />
-    <RolePrivilege name="prvReadmcrh_integrationevent" level="Global" />
     <RolePrivilege name="prvReadmcrh_integrationfailure" level="Global" />
     <RolePrivilege name="prvReadmcrh_integrationrequest" level="Global" />
-    <RolePrivilege name="prvReadmcrh_investigationtask" level="Global" />
-    <RolePrivilege name="prvReadmcrh_manufacturinginvestigation" level="Global" />
     <RolePrivilege name="prvReadmcrh_productsnapshot" level="Global" />
     <RolePrivilege name="prvReadmcrh_qualitycomplaint" level="Global" />
-    <RolePrivilege name="prvReadmcrh_technicalaudit" level="Global" />
     <RolePrivilege name="prvReadPluginAssembly" level="Global" />
     <RolePrivilege name="prvReadPluginType" level="Global" />
     <RolePrivilege name="prvReadSdkMessage" level="Global" />
@@ -48,12 +30,10 @@
     <RolePrivilege name="prvReadSharePointData" level="Global" />
     <RolePrivilege name="prvReadSharePointDocument" level="Global" />
     <RolePrivilege name="prvWritemcrh_batchsnapshot" level="Global" />
-    <RolePrivilege name="prvWritemcrh_integrationevent" level="Global" />
     <RolePrivilege name="prvWritemcrh_integrationfailure" level="Global" />
     <RolePrivilege name="prvWritemcrh_integrationrequest" level="Global" />
     <RolePrivilege name="prvWritemcrh_productsnapshot" level="Global" />
     <RolePrivilege name="prvWritemcrh_qualitycomplaint" level="Global" />
-    <RolePrivilege name="prvWritemcrh_technicalaudit" level="Global" />
     <RolePrivilege name="prvWriteSharePointData" level="Global" />
   </RolePrivileges>
 </Role>
