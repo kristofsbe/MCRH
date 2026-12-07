@@ -1,0 +1,43 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Business event: the disposition code of an inventory batch changed.
+/// MCRH would receive it as the BatchStatusChanged event of the integration contract.
+/// </summary>
+/// <remarks>
+/// Send it from the business logic that changes the disposition code, inside the same
+/// transaction, so that an aborted change sends nothing:
+/// McrhBatchDispositionChangedBusinessEvent::newFromInventBatch(inventBatch).send();
+/// </remarks>
+[BusinessEvents(classStr(McrhBatchDispositionChangedBusinessEventContract),
+    'McrhIntegration:BatchDispositionChangedBusinessEventName',
+    'McrhIntegration:BatchDispositionChangedBusinessEventDescription',
+    ModuleAxapta::Inventory)]
+public final class McrhBatchDispositionChangedBusinessEvent extends BusinessEventsBase
+{
+    private InventBatch inventBatch;
+
+    public static McrhBatchDispositionChangedBusinessEvent newFromInventBatch(InventBatch _inventBatch)
+    {
+        McrhBatchDispositionChangedBusinessEvent businessEvent = new McrhBatchDispositionChangedBusinessEvent();
+
+        businessEvent.parmInventBatch(_inventBatch);
+        return businessEvent;
+    }
+
+    private void new()
+    {
+    }
+
+    private InventBatch parmInventBatch(InventBatch _inventBatch = inventBatch)
+    {
+        inventBatch = _inventBatch;
+        return inventBatch;
+    }
+
+    [Wrappable(false), Replaceable(false)]
+    public BusinessEventsContract buildContract()
+    {
+        return McrhBatchDispositionChangedBusinessEventContract::newFromInventBatch(inventBatch);
+    }
+}

@@ -1,0 +1,75 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Payload of McrhBatchDispositionChangedBusinessEvent.
+/// </summary>
+/// <remarks>
+/// Carries keys and status only. The consumer reads anything else through the service.
+/// The business events framework adds its own envelope fields around these members.
+/// </remarks>
+[DataContract]
+public final class McrhBatchDispositionChangedBusinessEventContract extends BusinessEventsContract
+{
+    private LegalEntityDataAreaId   legalEntity;
+    private ItemId                  itemNumber;
+    private InventBatchId           batchNumber;
+    private PdsBatchDispositionCode dispositionCode;
+    private str                     qualityStatus;
+
+    public static McrhBatchDispositionChangedBusinessEventContract newFromInventBatch(InventBatch _inventBatch)
+    {
+        McrhBatchDispositionChangedBusinessEventContract contract =
+            new McrhBatchDispositionChangedBusinessEventContract();
+
+        contract.initialize(_inventBatch);
+        return contract;
+    }
+
+    protected void initialize(InventBatch _inventBatch)
+    {
+        legalEntity     = _inventBatch.DataAreaId;
+        itemNumber      = _inventBatch.itemId;
+        batchNumber     = _inventBatch.inventBatchId;
+        dispositionCode = _inventBatch.PdsDispositionCode;
+        qualityStatus   = McrhBatchQualityStatus::fromBatch(_inventBatch);
+    }
+
+    private void new()
+    {
+    }
+
+    [DataMember('LegalEntity'), BusinessEventsDataMember("@McrhIntegration:LegalEntity")]
+    public LegalEntityDataAreaId parmLegalEntity(LegalEntityDataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+    [DataMember('ItemNumber'), BusinessEventsDataMember("@McrhIntegration:ItemNumber")]
+    public ItemId parmItemNumber(ItemId _itemNumber = itemNumber)
+    {
+        itemNumber = _itemNumber;
+        return itemNumber;
+    }
+
+    [DataMember('BatchNumber'), BusinessEventsDataMember("@McrhIntegration:BatchNumber")]
+    public InventBatchId parmBatchNumber(InventBatchId _batchNumber = batchNumber)
+    {
+        batchNumber = _batchNumber;
+        return batchNumber;
+    }
+
+    [DataMember('DispositionCode'), BusinessEventsDataMember("@McrhIntegration:DispositionCode")]
+    public PdsBatchDispositionCode parmDispositionCode(PdsBatchDispositionCode _dispositionCode = dispositionCode)
+    {
+        dispositionCode = _dispositionCode;
+        return dispositionCode;
+    }
+
+    [DataMember('QualityStatus'), BusinessEventsDataMember("@McrhIntegration:QualityStatus")]
+    public str parmQualityStatus(str _qualityStatus = qualityStatus)
+    {
+        qualityStatus = _qualityStatus;
+        return qualityStatus;
+    }
+}
