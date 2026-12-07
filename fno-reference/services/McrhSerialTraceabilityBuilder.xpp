@@ -7,6 +7,7 @@
 /// </summary>
 public final class McrhSerialTraceabilityBuilder
 {
+    private str            legalEntity;
     private InventSerialId serialNumber;
     private List           nodes;
     private List           edges;
@@ -16,6 +17,9 @@ public final class McrhSerialTraceabilityBuilder
     {
         McrhSerialTraceabilityBuilder builder = new McrhSerialTraceabilityBuilder();
 
+        // Upper case, as in the contract. curExt() returns the company ID in lower case,
+        // and the legal entity is the first part of every node ID.
+        builder.legalEntity = strUpr(curExt());
         builder.serialNumber = _serialNumber;
         builder.nodes = new List(Types::Class);
         builder.edges = new List(Types::Class);
@@ -84,7 +88,7 @@ public final class McrhSerialTraceabilityBuilder
 
         McrhTraceabilityResponseContract graph = new McrhTraceabilityResponseContract();
 
-        graph.parmLegalEntity(curExt());
+        graph.parmLegalEntity(legalEntity);
         graph.parmSerialNumber(serialNumber);
         graph.parmNodes(nodes);
         graph.parmEdges(edges);
@@ -114,7 +118,7 @@ public final class McrhSerialTraceabilityBuilder
             throw error(strFmt(
                 "Serial number %1 is registered for more than one item in legal entity %2.",
                 serialNumber,
-                curExt()));
+                legalEntity));
         }
 
         return itemId;
@@ -122,7 +126,7 @@ public final class McrhSerialTraceabilityBuilder
 
     private str addNode(str _nodeType, str _idPrefix, str _label)
     {
-        str nodeId = strFmt('%1-%2-%3', curExt(), _idPrefix, _label);
+        str nodeId = strFmt('%1-%2-%3', legalEntity, _idPrefix, _label);
 
         if (added.add(nodeId))
         {

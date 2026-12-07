@@ -27,7 +27,8 @@ public final class McrhBatchDispositionChangedBusinessEventContract extends Busi
 
     protected void initialize(InventBatch _inventBatch)
     {
-        legalEntity     = _inventBatch.DataAreaId;
+        // Upper case, as in the snapshots: the receiver matches the event to a snapshot by key.
+        legalEntity     = strUpr(_inventBatch.DataAreaId);
         itemNumber      = _inventBatch.itemId;
         batchNumber     = _inventBatch.inventBatchId;
         dispositionCode = _inventBatch.PdsDispositionCode;

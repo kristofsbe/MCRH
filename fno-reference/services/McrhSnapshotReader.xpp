@@ -4,6 +4,11 @@
 /// Builds the product and batch snapshots from the standard inventory tables.
 /// All methods read the current company; McrhIntegrationService sets it.
 /// </summary>
+/// <remarks>
+/// F&O returns the company ID in lower case ('be01'). The contract uses upper case
+/// ('BE01') and MCRH builds snapshot keys from it, so every legal entity that leaves
+/// through a contract goes through strUpr().
+/// </remarks>
 public final class McrhSnapshotReader
 {
     public static McrhProductSnapshotContract product(ItemId _itemId)
@@ -17,7 +22,7 @@ public final class McrhSnapshotReader
 
         McrhProductSnapshotContract snapshot = new McrhProductSnapshotContract();
 
-        snapshot.parmLegalEntity(inventTable.DataAreaId);
+        snapshot.parmLegalEntity(strUpr(inventTable.DataAreaId));
         snapshot.parmItemNumber(inventTable.ItemId);
         snapshot.parmProductName(inventTable.defaultProductName());
         snapshot.parmProductFamily(InventItemGroup::find(inventTable.itemGroupId()).Name);
@@ -38,7 +43,7 @@ public final class McrhSnapshotReader
 
         McrhBatchSnapshotContract snapshot = new McrhBatchSnapshotContract();
 
-        snapshot.parmLegalEntity(inventBatch.DataAreaId);
+        snapshot.parmLegalEntity(strUpr(inventBatch.DataAreaId));
         snapshot.parmItemNumber(inventBatch.itemId);
         snapshot.parmBatchNumber(inventBatch.inventBatchId);
         snapshot.parmManufacturingDate(inventBatch.prodDate);
