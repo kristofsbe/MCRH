@@ -82,25 +82,6 @@
             ]
           }
         },
-        "Initialize_failure_code": {
-          "runAfter": {
-            "Initialize_flow_failed": [
-              "Succeeded"
-            ]
-          },
-          "metadata": {
-            "operationMetadataId": "99928191-2c65-4692-bdf6-8aeadd300cae"
-          },
-          "type": "InitializeVariable",
-          "inputs": {
-            "variables": [
-              {
-                "name": "failureCode",
-                "type": "string"
-              }
-            ]
-          }
-        },
         "Try": {
           "actions": {
             "List_demo_overdue_actions": {
@@ -117,10 +98,8 @@
                 },
                 "parameters": {
                   "entityName": "mcrh_correctiveactions",
-                  "$select": "mcrh_name,mcrh_dueatutc,mcrh_status,mcrh_verified",
-                  "$filter": "startswith(mcrh_name,'DEMO-FLOW-') and mcrh_dueatutc lt @{utcNow()} and mcrh_verified eq false and mcrh_status ne 100000004 and mcrh_status ne 100000005",
-                  "$orderby": "mcrh_dueatutc asc",
-                  "$top": 50
+                  "$select": "mcrh_name",
+                  "$filter": "startswith(mcrh_name,'DEMO-FLOW-') and mcrh_dueatutc lt @{utcNow()} and mcrh_verified eq false and mcrh_status ne 100000004 and mcrh_status ne 100000005"
                 },
                 "authentication": "@parameters('$authentication')",
                 "retryPolicy": {
@@ -246,7 +225,7 @@
             }
           },
           "runAfter": {
-            "Initialize_failure_code": [
+            "Initialize_flow_failed": [
               "Succeeded"
             ]
           },
@@ -267,21 +246,6 @@
                 "name": "flowFailed",
                 "value": true
               }
-            },
-            "Set_demo_overdue_failure_code": {
-              "runAfter": {
-                "Set_demo_overdue_failed": [
-                  "Succeeded"
-                ]
-              },
-              "metadata": {
-                "operationMetadataId": "092d1a03-d69f-422d-bfa6-563b8f9610cf"
-              },
-              "type": "SetVariable",
-              "inputs": {
-                "name": "failureCode",
-                "value": "MCRH_DEMO_OVERDUE_AUDIT_FAILED"
-              }
             }
           },
           "runAfter": {
@@ -297,14 +261,6 @@
         },
         "Finally": {
           "actions": {
-            "Compose_demo_overdue_run_reference": {
-              "runAfter": {},
-              "metadata": {
-                "operationMetadataId": "be94617c-dc13-4308-9bc9-4b2882a9d4f6"
-              },
-              "type": "Compose",
-              "inputs": "@concat('correlation=demo-overdue-', workflow().run.name, '; run=', workflow().run.name)"
-            },
             "Terminate_when_demo_overdue_failed": {
               "actions": {
                 "Terminate_demo_overdue_failed": {
@@ -316,17 +272,13 @@
                   "inputs": {
                     "runStatus": "Failed",
                     "runError": {
-                      "code": "@{variables('failureCode')}",
+                      "code": "MCRH_DEMO_OVERDUE_AUDIT_FAILED",
                       "message": "Use the synthetic correlation ID to inspect the secured Dataverse actions."
                     }
                   }
                 }
               },
-              "runAfter": {
-                "Compose_demo_overdue_run_reference": [
-                  "Succeeded"
-                ]
-              },
+              "runAfter": {},
               "expression": {
                 "equals": [
                   "@variables('flowFailed')",

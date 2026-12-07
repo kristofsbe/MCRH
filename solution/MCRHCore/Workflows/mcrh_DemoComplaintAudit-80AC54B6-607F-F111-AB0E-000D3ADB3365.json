@@ -62,11 +62,13 @@
             "parameters": {
               "entityName": "mcrh_technicalaudits",
               "item/mcrh_correlationid": "@triggerOutputs()?['body/mcrh_correlationid']",
-              "item/mcrh_name": "AUD-DEMO-COMPLAINT",
+              "item/mcrh_name": "AUD-DEMO-@{triggerOutputs()?['body/mcrh_name']}",
               "item/mcrh_occurredatutc": "@utcNow()",
               "item/mcrh_operation": "DemoComplaintAudit",
               "item/mcrh_outcome": 100000000,
-              "item/mcrh_sourcecomponent": "mcrh_DemoComplaintAudit"
+              "item/mcrh_sourcecomponent": "mcrh_DemoComplaintAudit",
+              "item/mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+              "item/mcrh_entityreference": "@triggerOutputs()?['body/mcrh_qualitycomplaintid']"
             },
             "authentication": "@parameters('$authentication')"
           }
@@ -92,8 +94,8 @@
               "item/mcrh_correlationid": "@triggerOutputs()?['body/mcrh_correlationid']",
               "item/mcrh_direction": 100000001,
               "item/mcrh_eventtype": "MCRH.Demo.ComplaintAudited",
-              "item/mcrh_externaleventid": "DEMO-COMPLAINT-EVENT",
-              "item/mcrh_name": "Demo complaint audit",
+              "item/mcrh_externaleventid": "DEMO-COMPLAINT-@{triggerOutputs()?['body/mcrh_qualitycomplaintid']}",
+              "item/mcrh_name": "Demo complaint audit @{triggerOutputs()?['body/mcrh_name']}",
               "item/mcrh_occurredatutc": "@utcNow()",
               "item/mcrh_payloadhash": "8a1a592769d0106231f20058a69c7bbf8ca97d70c495e3579a580bc6a9de93b9",
               "item/mcrh_state": 100000001,
