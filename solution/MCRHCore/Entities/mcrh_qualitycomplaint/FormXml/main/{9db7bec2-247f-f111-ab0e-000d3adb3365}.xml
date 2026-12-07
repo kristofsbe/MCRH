@@ -209,7 +209,7 @@
                     <row>
                       <cell id="{ddab3477-02c6-4d61-adf2-25a5c957ba03}" locklevel="0" colspan="1" rowspan="1" labelid="{0777d0db-4357-4e94-b917-4524dffa755f}">
                         <labels>
-                          <label description="Response Due At UTC" languagecode="1033" />
+                          <label description="Response Due At" languagecode="1033" />
                         </labels>
                         <control id="mcrh_responsedueatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_responsedueatutc" disabled="false" />
                       </cell>
@@ -233,7 +233,7 @@
                     <row>
                       <cell id="{81db9044-5280-4397-ac07-042569f6a2ba}" locklevel="0" colspan="1" rowspan="1" labelid="{91d279ab-f605-4693-bafb-282e192124ef}">
                         <labels>
-                          <label description="Last Customer Communication At UTC" languagecode="1033" />
+                          <label description="Last Customer Communication At" languagecode="1033" />
                         </labels>
                         <control id="mcrh_lastcustomercommunicationatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_lastcustomercommunicationatutc" disabled="false" />
                       </cell>
@@ -399,7 +399,7 @@
                     <row>
                       <cell id="{c008efa3-00be-466d-941c-3165d8aec313}" locklevel="0" colspan="1" rowspan="1" labelid="{c70fa8c2-70df-400d-9bff-1df04e54ccad}">
                         <labels>
-                          <label description="Closure Evaluated At UTC" languagecode="1033" />
+                          <label description="Closure Evaluated At" languagecode="1033" />
                         </labels>
                         <control id="mcrh_closureevaluatedatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_closureevaluatedatutc" disabled="false" />
                       </cell>
