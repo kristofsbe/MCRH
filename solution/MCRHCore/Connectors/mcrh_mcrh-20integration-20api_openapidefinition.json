@@ -24,7 +24,7 @@
     "/api/intake/complaints": {
       "post": {
         "operationId": "submitComplaint",
-        "summary": "Submit a public quality complaint",
+        "summary": "Submit a quality complaint (called by the intake site server)",
         "produces": [
           "application/json"
         ],
@@ -49,10 +49,14 @@
         ],
         "responses": {
           "202": {
-            "description": "Accepted",
+            "description": "Accepted. A resubmission with the same Idempotency-Key returns the original complaint reference.",
             "headers": {
               "x-correlation-id": {
                 "description": "The effective correlation identifier.",
+                "type": "string"
+              },
+              "x-mcrh-idempotent-replay": {
+                "description": "true when the response repeats an earlier submission with the same Idempotency-Key.",
                 "type": "string"
               }
             },
@@ -72,8 +76,38 @@
           "500": {
             "$ref": "#/responses/Problem"
           }
-        },
-        "security": []
+        }
+      }
+    },
+    "/api/complaints/{complaintReference}": {
+      "get": {
+        "operationId": "getComplaintStatus",
+        "summary": "Get the integration status and F&O snapshots of a complaint",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ComplaintReference"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complaint found",
+            "schema": {
+              "$ref": "#/definitions/ComplaintIntegrationStatus"
+            }
+          },
+          "404": {
+            "$ref": "#/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/responses/Problem"
+          }
+        }
       }
     },
     "/api/fno/{legalEntity}/products/{itemNumber}": {
@@ -798,6 +832,62 @@
         }
       }
     },
+    "ComplaintIntegrationStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "complaintReference",
+        "legalEntity",
+        "itemNumber",
+        "integrationState",
+        "attempts"
+      ],
+      "properties": {
+        "complaintReference": {
+          "type": "string"
+        },
+        "legalEntity": {
+          "type": "string"
+        },
+        "itemNumber": {
+          "type": "string"
+        },
+        "batchNumber": {
+          "type": "string"
+        },
+        "integrationState": {
+          "type": "string",
+          "enum": [
+            "notRequired",
+            "pending",
+            "inProgress",
+            "complete",
+            "failed"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastError": {
+          "type": "string"
+        },
+        "nextAttemptAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "product": {
+          "$ref": "#/definitions/ProductSnapshot"
+        },
+        "batch": {
+          "$ref": "#/definitions/BatchSnapshot"
+        },
+        "snapshotRetrievedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
     "ProblemDetails": {
       "type": "object",
       "additionalProperties": false,
@@ -856,7 +946,8 @@
       "description": "Caller-generated opaque correlation identifier.",
       "type": "string",
       "minLength": 1,
-      "maxLength": 100
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9._-]{1,100}$"
     },
     "IdempotencyKey": {
       "name": "Idempotency-Key",
@@ -865,7 +956,8 @@
       "description": "Caller-generated opaque idempotency key.",
       "type": "string",
       "minLength": 1,
-      "maxLength": 100
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9._-]{1,100}$"
     },
     "SimulationMode": {
       "name": "x-mcrh-simulation-mode",
@@ -913,6 +1005,13 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 50
+    },
+    "ComplaintReference": {
+      "name": "complaintReference",
+      "in": "path",
+      "required": true,
+      "type": "string",
+      "maxLength": 40
     }
   },
   "responses": {
