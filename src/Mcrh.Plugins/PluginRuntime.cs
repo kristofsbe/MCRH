@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Mcrh.Domain;
 using Microsoft.Xrm.Sdk;
 
@@ -6,15 +7,18 @@ namespace Mcrh.Plugins;
 
 internal sealed class PluginRuntime
 {
+  private readonly IOrganizationServiceFactory factory;
+  private IOrganizationService? service;
+  private IOrganizationService? systemService;
+
   private PluginRuntime(IServiceProvider serviceProvider, string operation)
   {
     Context = (IPluginExecutionContext?)serviceProvider.GetService(typeof(IPluginExecutionContext))
         ?? throw new InvalidPluginExecutionException($"{operation} requires an IPluginExecutionContext.");
     Tracing = (ITracingService?)serviceProvider.GetService(typeof(ITracingService))
         ?? throw new InvalidPluginExecutionException($"{operation} requires an ITracingService.");
-    var factory = (IOrganizationServiceFactory?)serviceProvider.GetService(typeof(IOrganizationServiceFactory))
+    factory = (IOrganizationServiceFactory?)serviceProvider.GetService(typeof(IOrganizationServiceFactory))
         ?? throw new InvalidPluginExecutionException($"{operation} requires an IOrganizationServiceFactory.");
-    Service = factory.CreateOrganizationService(Context.UserId);
     Operation = operation;
   }
 
@@ -22,7 +26,15 @@ internal sealed class PluginRuntime
 
   internal ITracingService Tracing { get; }
 
-  internal IOrganizationService Service { get; }
+  /// <summary>Runs as the calling user, so the user's own privileges apply.</summary>
+  internal IOrganizationService Service => service ??= factory.CreateOrganizationService(Context.UserId);
+
+  /// <summary>
+  /// Runs as SYSTEM. Used for rows the platform maintains on the user's behalf (investigation and
+  /// tasks, outbox rows, the closure cache) and for closure facts, which must not depend on what
+  /// the caller can see.
+  /// </summary>
+  internal IOrganizationService SystemService => systemService ??= factory.CreateOrganizationService(null);
 
   internal string Operation { get; }
 
@@ -38,25 +50,14 @@ internal sealed class PluginRuntime
     return runtime;
   }
 
-  internal bool SkipRecursion()
+  internal void RequirePipeline(int stage, int mode, params string[] messages)
   {
-    if (Context.Depth <= 1)
-    {
-      return false;
-    }
-
-    Trace("skipped because pipeline depth is greater than one");
-    return true;
-  }
-
-  internal void RequirePipeline(string message, int stage, int mode)
-  {
-    if (!string.Equals(Context.MessageName, message, StringComparison.OrdinalIgnoreCase) ||
+    if (!messages.Any(message => string.Equals(Context.MessageName, message, StringComparison.OrdinalIgnoreCase)) ||
         !string.Equals(Context.PrimaryEntityName, Tables.Complaint, StringComparison.OrdinalIgnoreCase) ||
         Context.Stage != stage || Context.Mode != mode)
     {
       throw new InvalidPluginExecutionException(
-          $"{Operation} is registered for {message}/{Tables.Complaint}/stage {stage}/mode {mode}; " +
+          $"{Operation} is registered for {string.Join("|", messages)}/{Tables.Complaint}/stage {stage}/mode {mode}; " +
           $"received {Context.MessageName}/{Context.PrimaryEntityName}/stage {Context.Stage}/mode {Context.Mode}.");
     }
   }
@@ -82,6 +83,12 @@ internal sealed class PluginRuntime
     return images[alias];
   }
 
+  internal Guid ComplaintId(Entity fallback)
+  {
+    var id = Context.PrimaryEntityId != Guid.Empty ? Context.PrimaryEntityId : fallback.Id;
+    return id != Guid.Empty ? id : throw new InvalidPluginExecutionException($"{Operation} requires the complaint identifier.");
+  }
+
   internal void Trace(string message)
   {
     Tracing.Trace(
@@ -100,24 +107,21 @@ internal sealed class PluginRuntime
       return pluginException;
     }
 
-    Trace($"failed with {exception.GetType().Name}");
-    var message = exception is DomainRuleException
-        ? exception.Message
-        : $"{Operation} failed. Use correlation {Context.CorrelationId:D} to locate the trace.";
-    return new InvalidPluginExecutionException(message, exception);
+    if (exception is DomainRuleException)
+    {
+      Trace($"rule failed: {exception.Message}");
+      return new InvalidPluginExecutionException(exception.Message, exception);
+    }
+
+    Trace($"failed: {exception}");
+    return new InvalidPluginExecutionException(
+        $"{Operation} failed. Use correlation {Context.CorrelationId:D} to locate the trace.", exception);
   }
 }
 
 internal static class EntityValues
 {
-  internal static TEnum RequiredChoice<TEnum>(Entity primary, Entity? fallback, string column)
-      where TEnum : struct
-  {
-    var option = Value<OptionSetValue>(primary, fallback, column)
-        ?? throw new DomainRuleException($"{column} is required.");
-    return (TEnum)Enum.ToObject(typeof(TEnum), option.Value);
-  }
-
+  /// <summary>Reads a column from <paramref name="primary"/>, or from <paramref name="fallback"/> when the primary entity does not contain it.</summary>
   internal static T? Value<T>(Entity primary, Entity? fallback, string column)
       where T : class
   {
@@ -129,19 +133,11 @@ internal static class EntityValues
     return fallback?.GetAttributeValue<T>(column);
   }
 
-  internal static T? NullableValue<T>(Entity primary, Entity? fallback, string column)
-      where T : struct
+  internal static TEnum RequiredChoice<TEnum>(Entity primary, Entity? fallback, string column)
+      where TEnum : struct
   {
-    if (primary.Contains(column))
-    {
-      return primary.GetAttributeValue<T?>(column);
-    }
-
-    return fallback?.GetAttributeValue<T?>(column);
-  }
-
-  internal static string? Text(Entity primary, Entity? fallback, string column)
-  {
-    return Value<string>(primary, fallback, column);
+    var option = Value<OptionSetValue>(primary, fallback, column)
+        ?? throw new DomainRuleException($"{column} is required.");
+    return (TEnum)Enum.ToObject(typeof(TEnum), option.Value);
   }
 }

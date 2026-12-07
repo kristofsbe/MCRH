@@ -19,7 +19,7 @@
   <SdkMessageProcessingStepImages>
     <SdkMessageProcessingStepImage Name="PostImage">
       <SdkMessageProcessingStepImageId>{dde247b0-1c7f-f111-ab0e-000d3adb3365}</SdkMessageProcessingStepImageId>
-      <Attributes>mcrh_calculatedrisk,mcrh_name,mcrh_correlationid,mcrh_responsedueatutc</Attributes>
+      <Attributes>mcrh_calculatedrisk,mcrh_name,mcrh_correlationid,mcrh_responsedueatutc,ownerid</Attributes>
       <EntityAlias>PostImage</EntityAlias>
       <ImageType>1</ImageType>
       <MessagePropertyName>id</MessagePropertyName>

@@ -11,29 +11,31 @@ public sealed class EnrichComplaintUpdate : IPlugin
     var runtime = PluginRuntime.Create(serviceProvider, nameof(EnrichComplaintUpdate));
     try
     {
-      runtime.RequirePipeline("Update", 20, 0);
-      if (runtime.SkipRecursion())
+      runtime.RequirePipeline(20, 0, "Update");
+      var target = runtime.TargetEntity();
+      var preImage = runtime.Image("PreImage", false);
+      ComplaintNormalizer.Normalize(target);
+      ComplaintNormalizer.RequireProductIdentifiers(target, onlyWhenPresent: true);
+
+      if (!target.Contains(Columns.PerceivedSeverity) && !target.Contains(Columns.CustomerImpact))
       {
+        runtime.Trace("normalized update; risk inputs not in target");
         return;
       }
 
-      var target = runtime.TargetEntity();
-      var preImage = runtime.Image("PreImage", false);
-      EnrichComplaintCreate.NormalizeChanged(target);
-
-      if (target.Contains(Columns.PerceivedSeverity) || target.Contains(Columns.CustomerImpact))
-      {
-        var severity = EntityValues.RequiredChoice<PerceivedSeverity>(target, preImage, Columns.PerceivedSeverity);
-        var impact = EntityValues.Text(target, preImage, Columns.CustomerImpact);
-        var risk = ComplaintRules.CalculateRisk(severity, impact);
-        target[Columns.CalculatedRisk] = new OptionSetValue((int)risk);
-        target[Columns.ResponseDueAtUtc] = ComplaintRules.CalculateResponseDueAtUtc(runtime.Context.OperationCreatedOn, risk);
-        runtime.Trace($"recalculated update; risk={(int)risk}");
-      }
-      else
+      // Clients may send risk inputs unchanged, so the due date only restarts when risk changes.
+      var risk = ComplaintRules.CalculateRisk(
+          EntityValues.RequiredChoice<PerceivedSeverity>(target, preImage, Columns.PerceivedSeverity),
+          EntityValues.Value<string>(target, preImage, Columns.CustomerImpact));
+      if (preImage.GetAttributeValue<OptionSetValue>(Columns.CalculatedRisk)?.Value == (int)risk)
       {
         runtime.Trace("normalized update; risk unchanged");
+        return;
       }
+
+      target[Columns.CalculatedRisk] = new OptionSetValue((int)risk);
+      target[Columns.ResponseDueAtUtc] = ComplaintRules.CalculateResponseDueAtUtc(runtime.Context.OperationCreatedOn, risk);
+      runtime.Trace($"recalculated update; risk={(int)risk}");
     }
     catch (Exception exception)
     {

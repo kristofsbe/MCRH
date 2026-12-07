@@ -22,17 +22,16 @@ internal static class ClosureFactsLoader
         Columns.BatchSnapshotId,
     };
 
-  internal static ComplaintClosureFacts Load(IOrganizationService service, Guid complaintId, params Entity[] overlays)
+  /// <summary>
+  /// Loads the closure facts for a complaint. <paramref name="pending"/> holds values an update is
+  /// about to write; they replace the stored ones.
+  /// </summary>
+  internal static ComplaintClosureFacts Load(IOrganizationService service, Guid complaintId, Entity? pending = null)
   {
-    if (complaintId == Guid.Empty)
-    {
-      throw new DomainRuleException("A complaint identifier is required for closure evaluation.");
-    }
-
     var complaint = service.Retrieve(Tables.Complaint, complaintId, new ColumnSet(ComplaintColumns));
-    foreach (var overlay in overlays.Where(item => item != null))
+    if (pending != null)
     {
-      foreach (var attribute in overlay.Attributes)
+      foreach (var attribute in pending.Attributes)
       {
         complaint[attribute.Key] = attribute.Value;
       }

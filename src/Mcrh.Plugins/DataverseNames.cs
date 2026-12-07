@@ -15,6 +15,7 @@ internal static class Tables
 internal static class Columns
 {
   internal const string Name = "mcrh_name";
+  internal const string Owner = "ownerid";
   internal const string ReporterName = "mcrh_reportername";
   internal const string ReporterEmail = "mcrh_reporteremail";
   internal const string Company = "mcrh_company";

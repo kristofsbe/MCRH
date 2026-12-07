@@ -17,6 +17,14 @@
   <SupportedDeployment>0</SupportedDeployment>
   <IntroducedVersion>1.0</IntroducedVersion>
   <SdkMessageProcessingStepImages>
+    <SdkMessageProcessingStepImage Name="PreImage">
+      <SdkMessageProcessingStepImageId>{e8185eba-c839-4f2d-b117-def1cf8a6bb4}</SdkMessageProcessingStepImageId>
+      <Attributes>mcrh_batchnumber,mcrh_itemnumber,mcrh_legalentity,mcrh_serialnumber</Attributes>
+      <EntityAlias>PreImage</EntityAlias>
+      <ImageType>0</ImageType>
+      <MessagePropertyName>Target</MessagePropertyName>
+      <IsCustomizable>1</IsCustomizable>
+    </SdkMessageProcessingStepImage>
     <SdkMessageProcessingStepImage Name="PostImage">
       <SdkMessageProcessingStepImageId>{3615d846-1d7f-f111-ab0e-000d3adb3365}</SdkMessageProcessingStepImageId>
       <Attributes>mcrh_batchnumber,mcrh_name,mcrh_correlationid,mcrh_integrationstate,mcrh_itemnumber,mcrh_legalentity,mcrh_serialnumber</Attributes>

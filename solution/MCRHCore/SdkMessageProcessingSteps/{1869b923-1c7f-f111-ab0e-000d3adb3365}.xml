@@ -5,7 +5,7 @@
   <PrimaryEntity>mcrh_qualitycomplaint</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>
   <Description>Mcrh.Plugins.EnrichComplaintUpdate: Update of mcrh_qualitycomplaint</Description>
-  <FilteringAttributes>mcrh_batchnumber,mcrh_customerimpact,mcrh_itemnumber,mcrh_legalentity,mcrh_perceivedseverity,mcrh_serialnumber</FilteringAttributes>
+  <FilteringAttributes>mcrh_batchnumber,mcrh_company,mcrh_customerimpact,mcrh_description,mcrh_itemnumber,mcrh_legalentity,mcrh_perceivedseverity,mcrh_reporteremail,mcrh_reportername,mcrh_rootcausecategory,mcrh_rootcausesummary,mcrh_serialnumber</FilteringAttributes>
   <ImpersonatingUserIdName></ImpersonatingUserIdName>
   <InvocationSource>1</InvocationSource>
   <Mode>0</Mode>
@@ -19,7 +19,7 @@
   <SdkMessageProcessingStepImages>
     <SdkMessageProcessingStepImage Name="PreImage">
       <SdkMessageProcessingStepImageId>{1a52e355-1c7f-f111-ab0e-000d3adb3365}</SdkMessageProcessingStepImageId>
-      <Attributes>mcrh_batchnumber,mcrh_calculatedrisk,mcrh_customerimpact,mcrh_itemnumber,mcrh_legalentity,mcrh_perceivedseverity,mcrh_responsedueatutc</Attributes>
+      <Attributes>mcrh_calculatedrisk,mcrh_customerimpact,mcrh_perceivedseverity</Attributes>
       <EntityAlias>PreImage</EntityAlias>
       <ImageType>0</ImageType>
       <MessagePropertyName>Target</MessagePropertyName>
