@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{7d1b6405-427f-f111-ab0e-000d3adb3365}" Name="Copy of Copy of New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/CopyofCopyofNewbusinessrule-7D1B6405-427F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{152668e0-437f-f111-ab0e-000d3adb3365}" Name="Corrective action - require verifier and date when verified" Description="Makes Verified By and Verified At required when Verified is Yes." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Correctiveaction-requireverifieranddatewhenverified-152668E0-437F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_customerresolution</PrimaryEntity>
+  <PrimaryEntity>mcrh_correctiveaction</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="Copy of Copy of New business rule" />
+    <LocalizedName languagecode="1033" description="Corrective action - require verifier and date when verified" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes Verified By and Verified At required when Verified is Yes." />
   </Descriptions>
 </Workflow>

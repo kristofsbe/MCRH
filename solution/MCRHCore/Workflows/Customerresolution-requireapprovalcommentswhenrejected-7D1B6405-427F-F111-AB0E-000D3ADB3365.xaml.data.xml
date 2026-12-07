@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{9a242cb8-427f-f111-ab0e-000d3adb3365}" Name="New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/Newbusinessrule-9A242CB8-427F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{7d1b6405-427f-f111-ab0e-000d3adb3365}" Name="Customer resolution - require approval comments when rejected" Description="Makes Approval Comments required when Approval Status is Rejected." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Customerresolution-requireapprovalcommentswhenrejected-7D1B6405-427F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_manufacturinginvestigation</PrimaryEntity>
+  <PrimaryEntity>mcrh_customerresolution</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="New business rule" />
+    <LocalizedName languagecode="1033" description="Customer resolution - require approval comments when rejected" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes Approval Comments required when Approval Status is Rejected." />
   </Descriptions>
 </Workflow>

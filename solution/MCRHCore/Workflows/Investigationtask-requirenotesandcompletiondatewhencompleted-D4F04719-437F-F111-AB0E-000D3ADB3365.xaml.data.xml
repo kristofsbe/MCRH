@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{9d6960e9-3f7f-f111-ab0e-000d3adb3365}" Name="New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/Newbusinessrule-9D6960E9-3F7F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{d4f04719-437f-f111-ab0e-000d3adb3365}" Name="Investigation task - require notes and completion date when completed" Description="Makes Completion Notes and Completed At required when Status is Completed." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Investigationtask-requirenotesandcompletiondatewhencompleted-D4F04719-437F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_qualitycomplaint</PrimaryEntity>
+  <PrimaryEntity>mcrh_investigationtask</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="New business rule" />
+    <LocalizedName languagecode="1033" description="Investigation task - require notes and completion date when completed" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes Completion Notes and Completed At required when Status is Completed." />
   </Descriptions>
 </Workflow>

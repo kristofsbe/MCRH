@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{152668e0-437f-f111-ab0e-000d3adb3365}" Name="New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/Newbusinessrule-152668E0-437F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{18e81a6c-417f-f111-ab0e-000d3adb3365}" Name="Customer resolution - require replacement reference for approved replacement" Description="Makes Replacement Reference required when Resolution Type is Replacement and Approval Status is Approved." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Customerresolution-requirereplacementreferenceforapprovedreplacement-18E81A6C-417F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_correctiveaction</PrimaryEntity>
+  <PrimaryEntity>mcrh_customerresolution</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="New business rule" />
+    <LocalizedName languagecode="1033" description="Customer resolution - require replacement reference for approved replacement" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes Replacement Reference required when Resolution Type is Replacement and Approval Status is Approved." />
   </Descriptions>
 </Workflow>

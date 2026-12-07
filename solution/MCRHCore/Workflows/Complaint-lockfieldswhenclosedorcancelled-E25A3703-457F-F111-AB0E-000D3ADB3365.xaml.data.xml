@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{18e81a6c-417f-f111-ab0e-000d3adb3365}" Name="New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/Newbusinessrule-18E81A6C-417F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{e25a3703-457f-f111-ab0e-000d3adb3365}" Name="Complaint - lock fields when closed or cancelled" Description="Makes the complaint fields read-only when Lifecycle is Closed or Cancelled." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Complaint-lockfieldswhenclosedorcancelled-E25A3703-457F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_customerresolution</PrimaryEntity>
+  <PrimaryEntity>mcrh_qualitycomplaint</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="New business rule" />
+    <LocalizedName languagecode="1033" description="Complaint - lock fields when closed or cancelled" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes the complaint fields read-only when Lifecycle is Closed or Cancelled." />
   </Descriptions>
 </Workflow>

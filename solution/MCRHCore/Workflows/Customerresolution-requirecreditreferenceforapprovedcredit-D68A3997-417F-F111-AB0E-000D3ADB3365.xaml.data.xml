@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Workflow WorkflowId="{d4f04719-437f-f111-ab0e-000d3adb3365}" Name="New business rule" Description="Click to add description" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <XamlFileName>/Workflows/Newbusinessrule-D4F04719-437F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
+<Workflow WorkflowId="{d68a3997-417f-f111-ab0e-000d3adb3365}" Name="Customer resolution - require credit reference for approved credit" Description="Makes Credit Reference required when Resolution Type is Credit and Approval Status is Approved." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <XamlFileName>/Workflows/Customerresolution-requirecreditreferenceforapprovedcredit-D68A3997-417F-F111-AB0E-000D3ADB3365.xaml</XamlFileName>
   <Type>1</Type>
   <Subprocess>0</Subprocess>
   <Category>2</Category>
@@ -21,11 +21,11 @@
   <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
   <ProcessTriggerScope>1</ProcessTriggerScope>
   <ModernFlowType>0</ModernFlowType>
-  <PrimaryEntity>mcrh_investigationtask</PrimaryEntity>
+  <PrimaryEntity>mcrh_customerresolution</PrimaryEntity>
   <LocalizedNames>
-    <LocalizedName languagecode="1033" description="New business rule" />
+    <LocalizedName languagecode="1033" description="Customer resolution - require credit reference for approved credit" />
   </LocalizedNames>
   <Descriptions>
-    <Description languagecode="1033" description="Click to add description" />
+    <Description languagecode="1033" description="Makes Credit Reference required when Resolution Type is Credit and Approval Status is Approved." />
   </Descriptions>
 </Workflow>
