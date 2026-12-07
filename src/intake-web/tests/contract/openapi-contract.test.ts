@@ -32,6 +32,7 @@ const openApiPath = fileURLToPath(
 // Read at test time: integration/openapi.json is the shared contract with the
 // Functions host, so any drift in names or limits fails here.
 async function openApi(): Promise<{
+  security?: unknown;
   paths: Record<string, Record<string, Record<string, unknown>>>;
   components: {
     schemas: Record<string, Schema>;
@@ -90,10 +91,12 @@ describe("intake contract matches integration/openapi.json", () => {
   });
 
   it("posts to the function-key protected operation with correlation and idempotency headers", async () => {
-    const operation = (await openApi()).paths["/api/intake/complaints"]?.post;
+    const document = await openApi();
+    const operation = document.paths["/api/intake/complaints"]?.post;
 
     expect(operation?.operationId).toBe("submitComplaint");
-    expect(operation?.security).toEqual([{ functionKey: [] }]);
+    // The operation inherits the document-wide function-key requirement.
+    expect(operation?.security ?? document.security).toEqual([{ functionKey: [] }]);
     expect(
       (operation?.parameters as { $ref: string }[]).map((p) => p.$ref),
     ).toEqual([

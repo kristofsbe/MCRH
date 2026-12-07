@@ -67,9 +67,6 @@
           "400": {
             "$ref": "#/responses/Problem"
           },
-          "409": {
-            "$ref": "#/responses/Problem"
-          },
           "429": {
             "$ref": "#/responses/Problem"
           },

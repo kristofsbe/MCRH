@@ -72,7 +72,7 @@ export const S6BatchImpact: React.FC = () => {
     <SceneFrame
       step="05"
       headline="The Batch Impact control shows related complaints"
-      sub="A PCF control on the complaint form groups complaints by legal entity, item and batch."
+      sub="A PCF control on the Batch Cluster Complaints view groups complaints by legal entity, item and batch."
     >
       <Box x={96} y={300} w={520} kicker="PCF control" title="BatchImpactExplorer" tone="accent" delay={6}>
         <div style={{ marginTop: 14, fontSize: type.small, color: colors.muted, lineHeight: 1.4 }}>

@@ -15,5 +15,5 @@ export const example = {
   productionOrder: "BE-PROD-260421",
   manufacturingDate: "2026-04-21",
   batchQualityStatus: "InvestigationRequired",
-  idempotencyKey: "mcrh:enrich-product-batch:7c1e…a94d",
+  idempotencyKey: "mcrh-enrich-product-batch-7c1e…a94d",
 } as const;

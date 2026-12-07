@@ -74,7 +74,7 @@ export const S2Intake: React.FC = () => (
 
     <div style={{ position: "absolute", left: 600, top: 760, display: "flex", gap: 16 }}>
       <Tag tone="neutral" delay={165}>
-        Idempotency-Key header — a repeated submit returns 409, not a second row
+        Idempotency-Key header — a repeated submit gets the same reference, not a second row
       </Tag>
     </div>
   </SceneFrame>

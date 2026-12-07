@@ -47,7 +47,7 @@ flowchart LR
 | Plug-ins and the closure Custom API | `src/Mcrh.Plugins` (net462) | Dataverse sandbox |
 | Tables, forms, views, apps, roles, business rules, flows | `solution/MCRHCore` | Dataverse |
 | Closure Readiness PCF (field) | `src/pcf-closure-readiness` | Complaint form |
-| Batch Impact PCF (dataset) | `src/pcf-batch-impact` | Complaint form |
+| Batch Impact PCF (dataset) | `src/pcf-batch-impact` | Batch Cluster Complaints view (web, tablet, phone) |
 | Traceability Workbench (Power Apps code app) | `src/traceability-app` | Power Apps; synthetic demo mode locally |
 | Intake, outbox dispatcher and worker, F&O simulator | `src/Mcrh.Functions` | Azure Functions host (locally in Docker) |
 | Public intake site | `src/intake-web` | Node server (locally in Docker) |
@@ -78,13 +78,15 @@ All steps are on `mcrh_qualitycomplaint`. Each plug-in checks its own message, s
 |---|---|---|---|
 | PreValidation (10), Update | Sync | `ValidateComplaintTransition` | Rejects lifecycle transitions that are not allowed, and ClosureReview → Closed while closure blockers exist |
 | PreOperation (20), Create | Sync | `EnrichComplaintCreate` | Normalises identifiers, calculates risk and the response due date, sets defaults |
-| PreOperation (20), Update | Sync | `EnrichComplaintUpdate` | Recalculates risk and due date when severity or customer impact change |
+| PreOperation (20), Update | Sync | `EnrichComplaintUpdate` | Normalises changed identifiers and text; recalculates risk, and restarts the due date only if the risk changes |
 | PostOperation (40), Create | Sync | `InitializeInvestigation` | Creates the investigation (level based on risk) and three mandatory tasks: containment, traceability, root cause |
 | PostOperation (40), Create/Update | Async | `PublishComplaintIntegrationRequest` | Writes a Pending integration request (the outbox row) |
 | Custom API (main operation) | Sync | `EvaluateComplaintClosure` | Evaluates closure blockers and warnings and caches the result on the complaint |
 
 The plug-ins make no HTTP calls. The only way out of Dataverse is the outbox row, which the
-Functions pick up.
+Functions pick up. Writes the system owns (investigation and tasks, the outbox row, the cached
+closure result) and the facts the closure rules read run as SYSTEM, so the outcome does not
+depend on the caller's security role; the caller's own update still needs the caller's privileges.
 
 Risk is the perceived severity mapped Minor/Moderate/Major/Severe → Low/Medium/High/Critical,
 raised one level when a customer impact is given. Response targets are 5 days, 3 days, 24 hours
@@ -93,9 +95,10 @@ and 4 hours.
 ## Integration: the outbox
 
 The Integration Request table (`mcrh_integrationrequest`) is an outbox. The async plug-in writes
-a row with an idempotency key derived from the complaint and its legal entity, item, batch and
-serial (`Mcrh.Domain.Idempotency`); the key is also the table's alternate key, so a retried
-plug-in run does not create a second row.
+a row with the key `mcrh-enrich-product-batch-<SHA-256>` of the complaint, its legal entity,
+item, batch and serial and, on Update, the async operation id (`Mcrh.Domain.Idempotency`). The key
+is the table's alternate key, so a platform retry of the same job does not create a second row,
+while changing the batch and changing it back does start a new request.
 
 ```mermaid
 stateDiagram-v2
@@ -147,7 +150,8 @@ a different URL. See [fno-integration/xpp-notes.md](fno-integration/xpp-notes.md
 `x-mcrh-simulation-mode` header (development only), and the fixture `throttledOnce` makes the
 first lookup of `BE01 / SENSOR-S200` per correlation ID return `429` with `Retry-After: 2`, which
 the end-to-end test uses. Commands (quality investigation, replacement order) and simulated
-business events are idempotent through an Azure Table keyed on the `Idempotency-Key` header.
+business events are idempotent through an Azure Table, keyed on the `Idempotency-Key` header for
+commands and on the event id for events.
 
 ## Closing a complaint
 
@@ -156,11 +160,14 @@ The Custom API `mcrh_EvaluateComplaintClosure` loads the complaint and its relat
 
 | Blockers (closing is refused) | Warnings (closing is allowed) |
 |---|---|
-| `INVESTIGATION_INCOMPLETE`: an investigation is not completed | `CUSTOMER_COMMUNICATION_STALE`: last customer contact older than 7 days |
+| `INVESTIGATION_INCOMPLETE`: no completed investigation, or one is still open | `CUSTOMER_COMMUNICATION_STALE`: last customer contact older than 7 days |
 | `MANDATORY_TASK_OPEN`: a mandatory task is open | `RELATED_BATCH_THRESHOLD_EXCEEDED`: more than 3 open complaints on the same legal entity, item and batch |
-| `CRITICAL_ACTION_UNVERIFIED`: a critical corrective action is not verified | `ERP_SNAPSHOT_STALE`: a product or batch snapshot is older than 24 hours |
+| `CRITICAL_ACTION_UNVERIFIED`: a critical corrective action is neither verified nor cancelled | `ERP_SNAPSHOT_STALE`: a product or batch snapshot is older than 24 hours |
 | `ROOT_CAUSE_MISSING`: root cause category or summary is empty | |
 | `RESOLUTION_NOT_APPROVED`: high/critical risk without an approved customer resolution | |
+
+Cancelled investigations, tasks and actions never block closure, but at least one completed
+investigation is required.
 
 The Closure Readiness PCF shows the cached result and can refresh it by calling the Custom API.
 `ValidateComplaintTransition` runs the same evaluation on ClosureReview → Closed, so the rule
@@ -173,7 +180,7 @@ holds even when a form, a flow or an API call skips the control.
   and are local-only placeholders, and all ports are published on localhost only.
 - Against Dataverse, the Functions authenticate as an application user (app registration with a
   client secret, or a managed identity) with the "MCRH Azure Integration Application User" role.
-- Six security roles in the solution separate quality representatives, investigators, quality
+- Five security roles in the solution separate quality representatives, investigators, quality
   managers and integration operators. Integration diagnostics columns are behind column security
   profiles.
 - Logs carry correlation IDs and categories, not request bodies or reporter data.

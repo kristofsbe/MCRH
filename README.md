@@ -16,7 +16,7 @@ complaint until the investigation work is done.
 | [Dataverse solution](solution/) | 11 tables, Quality Operations model-driven app, Mobile Quality Capture canvas app, business rules, 6 security roles, 2 Dataverse-only cloud flows, custom connector | Built in and exported from a Power Platform Developer environment; packs with `pac` in CI |
 | [Plug-ins](src/Mcrh.Plugins) | 6 steps across PreValidation, PreOperation and PostOperation (sync and async), plus the closure Custom API | Dataverse sandbox; unit-tested on Linux |
 | [Domain rules](src/Mcrh.Domain) | Risk, response due date, lifecycle, closure rules, idempotency keys; no Dataverse dependency | Shared by the plug-ins and the Functions |
-| [PCF controls](src/pcf-closure-readiness) | Closure Readiness (field) and [Batch Impact](src/pcf-batch-impact) (dataset) | Complaint form in the model-driven app |
+| [PCF controls](src/pcf-closure-readiness) | Closure Readiness (field, on the complaint form) and [Batch Impact](src/pcf-batch-impact) (dataset, on the Batch Cluster Complaints view) | Model-driven app |
 | [Traceability Workbench](src/traceability-app) | React Power Apps code app: complaint → batch → serial graph, timeline, closure status | Power Apps; synthetic demo mode runs locally |
 | [Azure Functions](src/Mcrh.Functions) | Complaint intake, integration outbox dispatcher and worker, F&O API simulator | Locally in Docker, with an in-memory Dataverse or a real one |
 | [Intake site](src/intake-web) | Public complaint form (Astro) | Locally in Docker |
@@ -47,7 +47,8 @@ flowchart LR
 3. A timer Function claims due integration requests and queues them. The worker calls the F&O
    API for the product and batch, retries throttling and transient errors with backoff, and
    writes the snapshots back to the complaint. Permanent errors end in a visible Failed state.
-4. The Batch Impact control shows other complaints on the same legal entity, item and batch.
+4. The Batch Impact control groups complaints by legal entity, item and batch, so a batch with
+   several complaints stands out.
 5. Closing a complaint is refused while the Custom API reports blockers: open investigation,
    open mandatory task, unverified critical action, missing root cause, or an unapproved
    resolution on a high-risk complaint.

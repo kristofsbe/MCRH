@@ -43,8 +43,9 @@ Have the [architecture animation](media/mcrh-architecture.mp4) and
 1. **Quality Operations app.** Open a sample complaint (for example `QC-DEMO-CRITICAL`). Show
    the calculated risk and response due date set by the PreOperation plug-in, and the
    investigation with its three mandatory tasks created by the PostOperation plug-in.
-2. **Batch Impact control.** On the complaint form, the control lists the other complaints on
-   the same legal entity, item and batch, and leaves out the NL01 batch with the same number.
+2. **Batch Impact control.** Open the Batch Cluster Complaints view. The control groups the
+   complaints by legal entity, item and batch, ranks the batches, and keeps the NL01 batch with
+   the same number apart from the BE01 one.
 3. **Closure Readiness control.** Press refresh: it calls `mcrh_EvaluateComplaintClosure` and
    lists the blockers. Try to move the complaint to Closed: the PreValidation plug-in refuses.
 4. **Resolve.** Complete the investigation and tasks, verify the critical action, enter the root
