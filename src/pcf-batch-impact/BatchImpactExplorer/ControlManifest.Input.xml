@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="Mcrh" constructor="BatchImpactExplorer" version="1.0.0" display-name-key="Control_DisplayName" description-key="Control_Description" control-type="standard">
+    <external-service-usage enabled="false" />
+    <data-set name="complaints" display-name-key="Dataset_DisplayName">
+      <property-set name="mcrh_name" display-name-key="Column_ComplaintReference" description-key="Column_ComplaintReference_Description" of-type="SingleLine.Text" usage="input" required="true" />
+      <property-set name="mcrh_legalentity" display-name-key="Column_LegalEntity" description-key="Column_LegalEntity_Description" of-type="SingleLine.Text" usage="input" required="true" />
+      <property-set name="mcrh_itemnumber" display-name-key="Column_ItemNumber" description-key="Column_ItemNumber_Description" of-type="SingleLine.Text" usage="input" required="true" />
+      <property-set name="mcrh_productname" display-name-key="Column_ProductName" description-key="Column_ProductName_Description" of-type="SingleLine.Text" usage="input" required="false" />
+      <property-set name="mcrh_batchnumber" display-name-key="Column_BatchNumber" description-key="Column_BatchNumber_Description" of-type="SingleLine.Text" usage="input" required="true" />
+      <property-set name="mcrh_qualitystatus" display-name-key="Column_BatchQualityStatus" description-key="Column_BatchQualityStatus_Description" of-type="OptionSet" usage="input" required="false" />
+      <property-set name="mcrh_calculatedrisk" display-name-key="Column_CalculatedRisk" description-key="Column_CalculatedRisk_Description" of-type="OptionSet" usage="input" required="true" />
+      <property-set name="mcrh_lifecycle" display-name-key="Column_Lifecycle" description-key="Column_Lifecycle_Description" of-type="OptionSet" usage="input" required="true" />
+      <property-set name="mcrh_customerimpact" display-name-key="Column_CustomerImpact" description-key="Column_CustomerImpact_Description" of-type="Multiple" usage="input" required="false" />
+      <property-set name="mcrh_status" display-name-key="Column_InvestigationStatus" description-key="Column_InvestigationStatus_Description" of-type="OptionSet" usage="input" required="false" />
+    </data-set>
+    <resources>
+      <code path="index.ts" order="1" />
+      <css path="css/BatchImpactExplorer.css" order="1" />
+      <resx path="strings/BatchImpactExplorer.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>
