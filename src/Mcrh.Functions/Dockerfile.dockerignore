@@ -1,0 +1,9 @@
+**
+!global.json
+!Directory.Build.props
+!src/Mcrh.Domain/**
+!src/Mcrh.Functions/**
+!integration/simulator-fixtures/simulator-fixtures.json
+**/bin
+**/obj
+**/local.settings.json
