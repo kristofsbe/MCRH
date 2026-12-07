@@ -1,0 +1,23 @@
+meta {
+  name: Throttled mode
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/products/SENSOR-S200
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-mode-throttled
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: throttled
+}
+
+assert {
+  res.status: eq 429
+  res.body.code: eq THROTTLED
+  res.body.retryAfterSeconds: isNumber
+}

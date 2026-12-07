@@ -1,0 +1,38 @@
+meta {
+  name: Simulate batch status event
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/fno/events/simulate
+  body: json
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-event-correlation-001
+  Idempotency-Key: demo-event-idempotency-001
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: success
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "externalEventId": "EVT-DEMO-BE01-0001",
+    "eventType": "BatchStatusChanged",
+    "legalEntity": "BE01",
+    "occurredAtUtc": "2026-07-13T20:10:00Z",
+    "payload": {
+      "itemNumber": "PUMP-MX400",
+      "batchNumber": "BATCH-260421",
+      "qualityStatus": "InvestigationRequired"
+    }
+  }
+}
+
+assert {
+  res.status: eq 202
+  res.body.externalEventId: eq EVT-DEMO-BE01-0001
+}

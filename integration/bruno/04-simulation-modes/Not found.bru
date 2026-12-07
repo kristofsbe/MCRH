@@ -1,0 +1,22 @@
+meta {
+  name: Not-found mode
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/products/PUMP-MX400
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-mode-not-found
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: not-found
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq NOT_FOUND
+}

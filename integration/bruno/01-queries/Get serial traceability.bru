@@ -1,0 +1,23 @@
+meta {
+  name: Get serial traceability
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/serials/SN-MX400-BE-001/traceability
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-trace-correlation-001
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: success
+}
+
+assert {
+  res.status: eq 200
+  res.body.legalEntity: eq BE01
+  res.body.serialNumber: eq SN-MX400-BE-001
+}

@@ -1,0 +1,41 @@
+meta {
+  name: Submit complaint
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/intake/complaints
+  body: json
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-intake-correlation-001
+  Idempotency-Key: demo-intake-idempotency-001
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "reporterName": "Demo Reporter",
+    "reporterEmail": "demo.reporter@example.invalid",
+    "company": "Contoso Components Demo",
+    "legalEntity": "BE01",
+    "itemNumber": "PUMP-MX400",
+    "serialNumber": "SN-MX400-BE-001",
+    "batchNumber": "BATCH-260421",
+    "description": "Synthetic report: pump vibration exceeded the demo acceptance threshold.",
+    "perceivedSeverity": "Severe",
+    "customerImpact": "Synthetic assembly line paused for inspection.",
+    "consentAccepted": true,
+    "sourcePage": "/support/demo-intake"
+  }
+}
+
+assert {
+  res.status: eq 202
+  res.body.complaintReference: isString
+  res.body.correlationId: isString
+  res.body.acceptedAtUtc: isString
+}

@@ -1,0 +1,100 @@
+{
+  "products": [
+    {"legalEntity":"BE01","itemNumber":"PUMP-MX400","productName":"MX400 Process Pump","productFamily":"Industrial Pumps","lifecycleState":"Active","modifiedAtUtc":"2026-07-10T08:00:00Z"},
+    {"legalEntity":"BE01","itemNumber":"VALVE-V100","productName":"V100 Isolation Valve","productFamily":"Valves","lifecycleState":"Active","modifiedAtUtc":"2026-07-09T09:10:00Z"},
+    {"legalEntity":"BE01","itemNumber":"SENSOR-S200","productName":"S200 Pressure Sensor","productFamily":"Sensors","lifecycleState":"Active","modifiedAtUtc":"2026-07-08T10:20:00Z"},
+    {"legalEntity":"BE01","itemNumber":"MOTOR-M300","productName":"M300 Drive Motor","productFamily":"Motors","lifecycleState":"Active","modifiedAtUtc":"2026-07-07T11:30:00Z"},
+    {"legalEntity":"BE01","itemNumber":"FILTER-F500","productName":"F500 Inline Filter","productFamily":"Filtration","lifecycleState":"Active","modifiedAtUtc":"2026-07-06T12:40:00Z"},
+    {"legalEntity":"BE01","itemNumber":"SEAL-S600","productName":"S600 Mechanical Seal","productFamily":"Sealing","lifecycleState":"Blocked","modifiedAtUtc":"2026-07-05T13:50:00Z"},
+    {"legalEntity":"BE01","itemNumber":"CONTROL-C700","productName":"C700 Pump Controller","productFamily":"Controls","lifecycleState":"Active","modifiedAtUtc":"2026-07-04T14:00:00Z"},
+    {"legalEntity":"BE01","itemNumber":"PIPE-P800","productName":"P800 Process Pipe Kit","productFamily":"Piping","lifecycleState":"Discontinued","modifiedAtUtc":"2026-07-03T15:10:00Z"},
+    {"legalEntity":"NL01","itemNumber":"PUMP-MX400","productName":"MX400 Process Pump NL","productFamily":"Industrial Pumps","lifecycleState":"Active","modifiedAtUtc":"2026-07-10T08:30:00Z"},
+    {"legalEntity":"NL01","itemNumber":"MOTOR-M300","productName":"M300 Drive Motor NL","productFamily":"Motors","lifecycleState":"Active","modifiedAtUtc":"2026-07-09T09:40:00Z"},
+    {"legalEntity":"NL01","itemNumber":"SENSOR-S200","productName":"S200 Pressure Sensor NL","productFamily":"Sensors","lifecycleState":"Active","modifiedAtUtc":"2026-07-08T10:50:00Z"},
+    {"legalEntity":"NL01","itemNumber":"VALVE-V100","productName":"V100 Isolation Valve NL","productFamily":"Valves","lifecycleState":"Active","modifiedAtUtc":"2026-07-07T12:00:00Z"},
+    {"legalEntity":"NL01","itemNumber":"ACTUATOR-A900","productName":"A900 Electric Actuator","productFamily":"Actuators","lifecycleState":"Blocked","modifiedAtUtc":"2026-07-06T13:10:00Z"},
+    {"legalEntity":"NL01","itemNumber":"GAUGE-G100","productName":"G100 Pressure Gauge","productFamily":"Instrumentation","lifecycleState":"Active","modifiedAtUtc":"2026-07-05T14:20:00Z"},
+    {"legalEntity":"NL01","itemNumber":"COUPLING-C200","productName":"C200 Flexible Coupling","productFamily":"Drive Components","lifecycleState":"Discontinued","modifiedAtUtc":"2026-07-04T15:30:00Z"}
+  ],
+  "batches": [
+    {"legalEntity":"BE01","itemNumber":"PUMP-MX400","batchNumber":"BATCH-260421","productionOrderNumber":"BE-PROD-260421","manufacturingDate":"2026-04-21","qualityStatus":"InvestigationRequired","salesOrderNumber":"BE-SO-1001","customerAccountNumber":"BE-DEMO-001"},
+    {"legalEntity":"BE01","itemNumber":"PUMP-MX400","batchNumber":"BATCH-260422","productionOrderNumber":"BE-PROD-260422","manufacturingDate":"2026-04-22","qualityStatus":"Released","salesOrderNumber":"BE-SO-1002","customerAccountNumber":"BE-DEMO-002"},
+    {"legalEntity":"BE01","itemNumber":"VALVE-V100","batchNumber":"BATCH-260510","productionOrderNumber":"BE-PROD-260510","manufacturingDate":"2026-05-10","qualityStatus":"Available","salesOrderNumber":"BE-SO-1003","customerAccountNumber":"BE-DEMO-003"},
+    {"legalEntity":"BE01","itemNumber":"SENSOR-S200","batchNumber":"BATCH-260601","productionOrderNumber":"BE-PROD-260601","manufacturingDate":"2026-06-01","qualityStatus":"Available","salesOrderNumber":"BE-SO-1004","customerAccountNumber":"BE-DEMO-004"},
+    {"legalEntity":"BE01","itemNumber":"MOTOR-M300","batchNumber":"BATCH-260603","productionOrderNumber":"BE-PROD-260603","manufacturingDate":"2026-06-03","qualityStatus":"Released","salesOrderNumber":"BE-SO-1005","customerAccountNumber":"BE-DEMO-005"},
+    {"legalEntity":"BE01","itemNumber":"FILTER-F500","batchNumber":"BATCH-260604","productionOrderNumber":"BE-PROD-260604","manufacturingDate":"2026-06-04","qualityStatus":"Available","salesOrderNumber":"BE-SO-1006","customerAccountNumber":"BE-DEMO-006"},
+    {"legalEntity":"BE01","itemNumber":"SEAL-S600","batchNumber":"BATCH-260605","productionOrderNumber":"BE-PROD-260605","manufacturingDate":"2026-06-05","qualityStatus":"OnHold","salesOrderNumber":"BE-SO-1007","customerAccountNumber":"BE-DEMO-007"},
+    {"legalEntity":"BE01","itemNumber":"CONTROL-C700","batchNumber":"BATCH-260606","productionOrderNumber":"BE-PROD-260606","manufacturingDate":"2026-06-06","qualityStatus":"Available","salesOrderNumber":"BE-SO-1008","customerAccountNumber":"BE-DEMO-008"},
+    {"legalEntity":"BE01","itemNumber":"PIPE-P800","batchNumber":"BATCH-260607","productionOrderNumber":"BE-PROD-260607","manufacturingDate":"2026-06-07","qualityStatus":"Released","salesOrderNumber":"BE-SO-1009","customerAccountNumber":"BE-DEMO-001"},
+    {"legalEntity":"BE01","itemNumber":"VALVE-V100","batchNumber":"BATCH-260608","productionOrderNumber":"BE-PROD-260608","manufacturingDate":"2026-06-08","qualityStatus":"Released","salesOrderNumber":"BE-SO-1010","customerAccountNumber":"BE-DEMO-002"},
+    {"legalEntity":"NL01","itemNumber":"PUMP-MX400","batchNumber":"BATCH-260421","productionOrderNumber":"NL-PROD-260421","manufacturingDate":"2026-04-21","qualityStatus":"OnHold","salesOrderNumber":"NL-SO-2001","customerAccountNumber":"NL-DEMO-001"},
+    {"legalEntity":"NL01","itemNumber":"PUMP-MX400","batchNumber":"BATCH-260423","productionOrderNumber":"NL-PROD-260423","manufacturingDate":"2026-04-23","qualityStatus":"Released","salesOrderNumber":"NL-SO-2002","customerAccountNumber":"NL-DEMO-002"},
+    {"legalEntity":"NL01","itemNumber":"MOTOR-M300","batchNumber":"BATCH-260602","productionOrderNumber":"NL-PROD-260602","manufacturingDate":"2026-06-02","qualityStatus":"Available","salesOrderNumber":"NL-SO-2003","customerAccountNumber":"NL-DEMO-004"},
+    {"legalEntity":"NL01","itemNumber":"SENSOR-S200","batchNumber":"BATCH-260609","productionOrderNumber":"NL-PROD-260609","manufacturingDate":"2026-06-09","qualityStatus":"Available","salesOrderNumber":"NL-SO-2004","customerAccountNumber":"NL-DEMO-003"},
+    {"legalEntity":"NL01","itemNumber":"VALVE-V100","batchNumber":"BATCH-260610","productionOrderNumber":"NL-PROD-260610","manufacturingDate":"2026-06-10","qualityStatus":"Released","salesOrderNumber":"NL-SO-2005","customerAccountNumber":"NL-DEMO-005"},
+    {"legalEntity":"NL01","itemNumber":"ACTUATOR-A900","batchNumber":"BATCH-260611","productionOrderNumber":"NL-PROD-260611","manufacturingDate":"2026-06-11","qualityStatus":"OnHold","salesOrderNumber":"NL-SO-2006","customerAccountNumber":"NL-DEMO-006"},
+    {"legalEntity":"NL01","itemNumber":"GAUGE-G100","batchNumber":"BATCH-260612","productionOrderNumber":"NL-PROD-260612","manufacturingDate":"2026-06-12","qualityStatus":"Available","salesOrderNumber":"NL-SO-2007","customerAccountNumber":"NL-DEMO-007"},
+    {"legalEntity":"NL01","itemNumber":"COUPLING-C200","batchNumber":"BATCH-260613","productionOrderNumber":"NL-PROD-260613","manufacturingDate":"2026-06-13","qualityStatus":"Released","salesOrderNumber":"NL-SO-2008","customerAccountNumber":"NL-DEMO-008"},
+    {"legalEntity":"NL01","itemNumber":"PUMP-MX400","batchNumber":"BATCH-260614","productionOrderNumber":"NL-PROD-260614","manufacturingDate":"2026-06-14","qualityStatus":"InvestigationRequired","salesOrderNumber":"NL-SO-2009","customerAccountNumber":"NL-DEMO-001"},
+    {"legalEntity":"NL01","itemNumber":"MOTOR-M300","batchNumber":"BATCH-260615","productionOrderNumber":"NL-PROD-260615","manufacturingDate":"2026-06-15","qualityStatus":"Released","salesOrderNumber":"NL-SO-2010","customerAccountNumber":"NL-DEMO-002"}
+  ],
+  "traceability": [
+    {
+      "legalEntity":"BE01",
+      "serialNumber":"SN-MX400-BE-001",
+      "nodes":[
+        {"nodeId":"BE01-SERIAL-SN-MX400-BE-001","nodeType":"Serial","label":"SN-MX400-BE-001"},
+        {"nodeId":"BE01-BATCH-BATCH-260421","nodeType":"Batch","label":"BATCH-260421"},
+        {"nodeId":"BE01-ITEM-PUMP-MX400","nodeType":"Item","label":"PUMP-MX400"},
+        {"nodeId":"BE01-PROD-BE-PROD-260421","nodeType":"ProductionOrder","label":"BE-PROD-260421"},
+        {"nodeId":"BE01-SALES-BE-SO-1001","nodeType":"SalesOrder","label":"BE-SO-1001"},
+        {"nodeId":"BE01-CUSTOMER-BE-DEMO-001","nodeType":"CustomerAccount","label":"BE-DEMO-001"}
+      ],
+      "edges":[
+        {"sourceNodeId":"BE01-SERIAL-SN-MX400-BE-001","targetNodeId":"BE01-BATCH-BATCH-260421","relationship":"ProducedFromBatch"},
+        {"sourceNodeId":"BE01-BATCH-BATCH-260421","targetNodeId":"BE01-ITEM-PUMP-MX400","relationship":"BatchOfItem"},
+        {"sourceNodeId":"BE01-BATCH-BATCH-260421","targetNodeId":"BE01-PROD-BE-PROD-260421","relationship":"ProducedBy"},
+        {"sourceNodeId":"BE01-SERIAL-SN-MX400-BE-001","targetNodeId":"BE01-SALES-BE-SO-1001","relationship":"ShippedOn"},
+        {"sourceNodeId":"BE01-SALES-BE-SO-1001","targetNodeId":"BE01-CUSTOMER-BE-DEMO-001","relationship":"SoldTo"}
+      ]
+    },
+    {
+      "legalEntity":"NL01",
+      "serialNumber":"SN-MX400-NL-001",
+      "nodes":[
+        {"nodeId":"NL01-SERIAL-SN-MX400-NL-001","nodeType":"Serial","label":"SN-MX400-NL-001"},
+        {"nodeId":"NL01-BATCH-BATCH-260421","nodeType":"Batch","label":"BATCH-260421"},
+        {"nodeId":"NL01-ITEM-PUMP-MX400","nodeType":"Item","label":"PUMP-MX400"},
+        {"nodeId":"NL01-PROD-NL-PROD-260421","nodeType":"ProductionOrder","label":"NL-PROD-260421"},
+        {"nodeId":"NL01-SALES-NL-SO-2001","nodeType":"SalesOrder","label":"NL-SO-2001"},
+        {"nodeId":"NL01-CUSTOMER-NL-DEMO-001","nodeType":"CustomerAccount","label":"NL-DEMO-001"}
+      ],
+      "edges":[
+        {"sourceNodeId":"NL01-SERIAL-SN-MX400-NL-001","targetNodeId":"NL01-BATCH-BATCH-260421","relationship":"ProducedFromBatch"},
+        {"sourceNodeId":"NL01-BATCH-BATCH-260421","targetNodeId":"NL01-ITEM-PUMP-MX400","relationship":"BatchOfItem"},
+        {"sourceNodeId":"NL01-BATCH-BATCH-260421","targetNodeId":"NL01-PROD-NL-PROD-260421","relationship":"ProducedBy"},
+        {"sourceNodeId":"NL01-SERIAL-SN-MX400-NL-001","targetNodeId":"NL01-SALES-NL-SO-2001","relationship":"ShippedOn"},
+        {"sourceNodeId":"NL01-SALES-NL-SO-2001","targetNodeId":"NL01-CUSTOMER-NL-DEMO-001","relationship":"SoldTo"}
+      ]
+    },
+    {
+      "legalEntity":"NL01",
+      "serialNumber":"SN-M300-NL-002",
+      "nodes":[
+        {"nodeId":"NL01-SERIAL-SN-M300-NL-002","nodeType":"Serial","label":"SN-M300-NL-002"},
+        {"nodeId":"NL01-BATCH-BATCH-260602","nodeType":"Batch","label":"BATCH-260602"},
+        {"nodeId":"NL01-ITEM-MOTOR-M300","nodeType":"Item","label":"MOTOR-M300"},
+        {"nodeId":"NL01-PROD-NL-PROD-260602","nodeType":"ProductionOrder","label":"NL-PROD-260602"},
+        {"nodeId":"NL01-SALES-NL-SO-2003","nodeType":"SalesOrder","label":"NL-SO-2003"},
+        {"nodeId":"NL01-CUSTOMER-NL-DEMO-004","nodeType":"CustomerAccount","label":"NL-DEMO-004"}
+      ],
+      "edges":[
+        {"sourceNodeId":"NL01-SERIAL-SN-M300-NL-002","targetNodeId":"NL01-BATCH-BATCH-260602","relationship":"ProducedFromBatch"},
+        {"sourceNodeId":"NL01-BATCH-BATCH-260602","targetNodeId":"NL01-ITEM-MOTOR-M300","relationship":"BatchOfItem"},
+        {"sourceNodeId":"NL01-BATCH-BATCH-260602","targetNodeId":"NL01-PROD-NL-PROD-260602","relationship":"ProducedBy"},
+        {"sourceNodeId":"NL01-SERIAL-SN-M300-NL-002","targetNodeId":"NL01-SALES-NL-SO-2003","relationship":"ShippedOn"},
+        {"sourceNodeId":"NL01-SALES-NL-SO-2003","targetNodeId":"NL01-CUSTOMER-NL-DEMO-004","relationship":"SoldTo"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "contractVersion": "1.0.0",
+  "developmentOnly": true,
+  "scope": "Internal F&O simulator operations only; public intake has no SimulationMode parameter.",
+  "defaultDelayMilliseconds": 750,
+  "modes": [
+    {"mode":"success","problemCode":null,"retryable":false,"queryStatus":200,"commandStatus":201,"eventStatus":202,"description":"Return the deterministic fixture or accept the command/event."},
+    {"mode":"not-found","problemCode":"NOT_FOUND","retryable":false,"queryStatus":404,"commandStatus":400,"eventStatus":400,"description":"Return sanitized not-found Problem Details; command/event operations use their frozen declared 400 response because those operations do not declare 404."},
+    {"mode":"throttled","problemCode":"THROTTLED","retryable":true,"queryStatus":429,"commandStatus":429,"eventStatus":429,"retryAfterSeconds":2,"description":"Return sanitized throttling Problem Details and an observable retry delay."},
+    {"mode":"delayed","problemCode":null,"retryable":false,"queryStatus":200,"commandStatus":201,"eventStatus":202,"delayMilliseconds":750,"description":"Wait a bounded deterministic delay, then return the same result as success."},
+    {"mode":"transient-failure","problemCode":"TRANSIENT_PLATFORM","retryable":true,"queryStatus":500,"commandStatus":500,"eventStatus":500,"description":"Return a retryable sanitized platform failure."},
+    {"mode":"permanent-failure","problemCode":"PERMANENT_CONTRACT","retryable":false,"queryStatus":500,"commandStatus":500,"eventStatus":500,"description":"Return a non-retryable sanitized contract failure."},
+    {"mode":"duplicate","problemCode":"DUPLICATE","retryable":false,"queryStatus":200,"commandStatus":200,"eventStatus":409,"description":"Queries remain idempotent; commands return their existing result with Duplicate state; events return sanitized duplicate Problem Details."}
+  ]
+}

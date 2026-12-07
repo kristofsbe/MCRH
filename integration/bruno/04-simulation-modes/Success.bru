@@ -1,0 +1,21 @@
+meta {
+  name: Success mode
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/products/PUMP-MX400
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-mode-success
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: success
+}
+
+assert {
+  res.status: eq 200
+}

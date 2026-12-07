@@ -1,0 +1,23 @@
+meta {
+  name: Get batch
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/products/PUMP-MX400/batches/BATCH-260421
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-batch-correlation-001
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: success
+}
+
+assert {
+  res.status: eq 200
+  res.body.legalEntity: eq BE01
+  res.body.batchNumber: eq BATCH-260421
+}

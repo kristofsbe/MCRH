@@ -1,0 +1,35 @@
+meta {
+  name: Create quality investigation duplicate
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/fno/BE01/quality-investigations
+  body: json
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-investigation-correlation-002
+  Idempotency-Key: demo-investigation-idempotency-001
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: duplicate
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "complaintReference": "QC-DEMO-CRITICAL",
+    "itemNumber": "PUMP-MX400",
+    "batchNumber": "BATCH-260421",
+    "serialNumber": "SN-MX400-BE-001",
+    "reason": "Synthetic quality investigation for the critical blocked scenario.",
+    "requestedAtUtc": "2026-07-13T20:00:00Z"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.state: eq Duplicate
+}

@@ -1,0 +1,35 @@
+meta {
+  name: Create replacement order duplicate
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/fno/NL01/replacement-orders
+  body: json
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-replacement-correlation-002
+  Idempotency-Key: demo-replacement-idempotency-001
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: duplicate
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "complaintReference": "QC-DEMO-DUPLICATE",
+    "itemNumber": "MOTOR-M300",
+    "quantity": 1,
+    "customerAccountNumber": "NL-DEMO-004",
+    "shipToCountryCode": "NL",
+    "requestedAtUtc": "2026-07-13T20:05:00Z"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.state: eq Duplicate
+}

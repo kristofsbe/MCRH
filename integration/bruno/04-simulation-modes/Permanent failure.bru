@@ -1,0 +1,22 @@
+meta {
+  name: Permanent-failure mode
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/fno/BE01/products/PUMP-MX400
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-mode-permanent
+  x-functions-key: {{functionKey}}
+  x-mcrh-simulation-mode: permanent-failure
+}
+
+assert {
+  res.status: eq 500
+  res.body.code: eq PERMANENT_CONTRACT
+}
