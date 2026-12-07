@@ -16,17 +16,40 @@
           <cell name="mcrh_batchnumber" width="150" />
           <cell name="mcrh_calculatedrisk" width="150" />
           <cell name="mcrh_lifecycle" width="150" />
+          <cell name="mcrh_customerimpact" width="300" />
         </row>
         <controlDescriptions>
           <controlDescription>
             <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
               <parameters />
             </customControl>
-            <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}" formFactor="0">
-              <parameters />
+            <customControl formFactor="0" name="mcrh_Mcrh.BatchImpactExplorer">
+              <parameters>
+                <data-set name="complaints">
+                  <ViewId>00000000-0000-0000-0000-000000000000</ViewId>
+                  <mcrh_name>mcrh_name</mcrh_name>
+                  <mcrh_legalentity>mcrh_legalentity</mcrh_legalentity>
+                  <mcrh_itemnumber>mcrh_itemnumber</mcrh_itemnumber>
+                  <mcrh_batchnumber>mcrh_batchnumber</mcrh_batchnumber>
+                  <mcrh_calculatedrisk>mcrh_calculatedrisk</mcrh_calculatedrisk>
+                  <mcrh_lifecycle>mcrh_lifecycle</mcrh_lifecycle>
+                  <mcrh_customerimpact>mcrh_customerimpact</mcrh_customerimpact>
+                </data-set>
+              </parameters>
             </customControl>
-            <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}" formFactor="1">
-              <parameters />
+            <customControl formFactor="1" name="mcrh_Mcrh.BatchImpactExplorer">
+              <parameters>
+                <data-set name="complaints">
+                  <ViewId>00000000-0000-0000-0000-000000000000</ViewId>
+                  <mcrh_name>mcrh_name</mcrh_name>
+                  <mcrh_legalentity>mcrh_legalentity</mcrh_legalentity>
+                  <mcrh_itemnumber>mcrh_itemnumber</mcrh_itemnumber>
+                  <mcrh_batchnumber>mcrh_batchnumber</mcrh_batchnumber>
+                  <mcrh_calculatedrisk>mcrh_calculatedrisk</mcrh_calculatedrisk>
+                  <mcrh_lifecycle>mcrh_lifecycle</mcrh_lifecycle>
+                  <mcrh_customerimpact>mcrh_customerimpact</mcrh_customerimpact>
+                </data-set>
+              </parameters>
             </customControl>
             <customControl formFactor="2" name="mcrh_Mcrh.BatchImpactExplorer">
               <parameters>
@@ -38,6 +61,7 @@
                   <mcrh_batchnumber>mcrh_batchnumber</mcrh_batchnumber>
                   <mcrh_calculatedrisk>mcrh_calculatedrisk</mcrh_calculatedrisk>
                   <mcrh_lifecycle>mcrh_lifecycle</mcrh_lifecycle>
+                  <mcrh_customerimpact>mcrh_customerimpact</mcrh_customerimpact>
                 </data-set>
               </parameters>
             </customControl>
@@ -56,6 +80,7 @@
           <attribute name="mcrh_batchnumber" />
           <attribute name="mcrh_calculatedrisk" />
           <attribute name="mcrh_lifecycle" />
+          <attribute name="mcrh_customerimpact" />
           <order attribute="mcrh_batchnumber" descending="false" />
           <filter type="and">
             <condition attribute="mcrh_batchnumber" operator="not-null" />

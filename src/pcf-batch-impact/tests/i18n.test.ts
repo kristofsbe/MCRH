@@ -1,19 +1,39 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_STRINGS,
   interpolateResource,
+  RESOURCE_KEYS,
   resolveStrings,
 } from "../BatchImpactExplorer/i18n";
+import { readResx } from "./resources";
 
 describe("localization resources", () => {
-  it("resolves translated values and falls back when a key is unavailable", () => {
-    const service = {
-      getString: (key: string) =>
-        key === "Explorer_Title" ? "Batchimpact" : key,
-    } as ComponentFramework.Resources;
-    const strings = resolveStrings(service);
-    expect(strings.title).toBe("Batchimpact");
-    expect(strings.errorTitle).toBe(DEFAULT_STRINGS.errorTitle);
+  it("finds every string the control uses in the resx file", () => {
+    const resx = readResx();
+    const missing = Object.values(RESOURCE_KEYS).filter(
+      (key) => !resx.has(key),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("finds every manifest display and description key in the resx file", () => {
+    const resx = readResx();
+    const manifest = readFileSync(
+      resolve(__dirname, "../BatchImpactExplorer/ControlManifest.Input.xml"),
+      "utf8",
+    );
+    const keys = [
+      ...manifest.matchAll(/(?:display-name-key|description-key)="([^"]+)"/g),
+    ].map((match) => match[1]!);
+    expect(keys.filter((key) => !resx.has(key))).toEqual([]);
+  });
+
+  it("takes each string from the platform resource service", () => {
+    const strings = resolveStrings({
+      getString: (key: string) => `translated:${key}`,
+    } as ComponentFramework.Resources);
+    expect(strings.title).toBe("translated:Explorer_Title");
   });
 
   it("interpolates repeated resource placeholders", () => {

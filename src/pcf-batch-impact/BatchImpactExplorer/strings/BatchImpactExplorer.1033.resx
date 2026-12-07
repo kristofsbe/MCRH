@@ -13,20 +13,14 @@
   <data name="Column_LegalEntity_Description" xml:space="preserve"><value>Canonical mcrh_legalentity value.</value></data>
   <data name="Column_ItemNumber" xml:space="preserve"><value>Item number</value></data>
   <data name="Column_ItemNumber_Description" xml:space="preserve"><value>Canonical mcrh_itemnumber product key.</value></data>
-  <data name="Column_ProductName" xml:space="preserve"><value>Product name</value></data>
-  <data name="Column_ProductName_Description" xml:space="preserve"><value>Optional canonical mcrh_productname from Product Snapshot.</value></data>
   <data name="Column_BatchNumber" xml:space="preserve"><value>Batch number</value></data>
   <data name="Column_BatchNumber_Description" xml:space="preserve"><value>Canonical mcrh_batchnumber value.</value></data>
-  <data name="Column_BatchQualityStatus" xml:space="preserve"><value>Batch quality status</value></data>
-  <data name="Column_BatchQualityStatus_Description" xml:space="preserve"><value>Optional canonical mcrh_qualitystatus from Batch Snapshot.</value></data>
   <data name="Column_CalculatedRisk" xml:space="preserve"><value>Calculated risk</value></data>
   <data name="Column_CalculatedRisk_Description" xml:space="preserve"><value>Canonical mcrh_calculatedrisk choice.</value></data>
   <data name="Column_Lifecycle" xml:space="preserve"><value>Lifecycle</value></data>
   <data name="Column_Lifecycle_Description" xml:space="preserve"><value>Canonical mcrh_lifecycle choice.</value></data>
   <data name="Column_CustomerImpact" xml:space="preserve"><value>Customer impact</value></data>
-  <data name="Column_CustomerImpact_Description" xml:space="preserve"><value>Optional canonical mcrh_customerimpact text.</value></data>
-  <data name="Column_InvestigationStatus" xml:space="preserve"><value>Investigation status</value></data>
-  <data name="Column_InvestigationStatus_Description" xml:space="preserve"><value>Optional canonical mcrh_status from Manufacturing Investigation.</value></data>
+  <data name="Column_CustomerImpact_Description" xml:space="preserve"><value>Optional mcrh_customerimpact text.</value></data>
   <data name="Explorer_Title" xml:space="preserve"><value>Batch impact</value></data>
   <data name="Explorer_Description" xml:space="preserve"><value>Quality Complaints grouped by legal entity, product and batch.</value></data>
   <data name="Loading_Title" xml:space="preserve"><value>Loading batch impact</value></data>
@@ -39,7 +33,6 @@
   <data name="Error_Description" xml:space="preserve"><value>The complaint dataset could not be loaded. Refresh the view or contact an administrator.</value></data>
   <data name="Permission_Title" xml:space="preserve"><value>Access is required</value></data>
   <data name="Permission_Description" xml:space="preserve"><value>You do not have permission to read the complaint data used by this control.</value></data>
-  <data name="Navigation_Error" xml:space="preserve"><value>The complaint form could not be opened. Try again or use the standard view.</value></data>
   <data name="Metric_Total" xml:space="preserve"><value>Total complaints</value></data>
   <data name="Metric_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Metric_Critical" xml:space="preserve"><value>Critical</value></data>
@@ -70,7 +63,7 @@
   <data name="Visualization_BatchSummary" xml:space="preserve"><value>{0}: {1} total, {2} open, {3} critical</value></data>
   <data name="Visualization_RiskSummary" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Results_Summary" xml:space="preserve"><value>{0} of {1} complaints shown.</value></data>
-  <data name="Table_Caption" xml:space="preserve"><value>Filtered Quality Complaints. Activate a row or complaint reference to open the standard form.</value></data>
+  <data name="Table_Caption" xml:space="preserve"><value>Filtered Quality Complaints. Select a complaint reference to open the standard form.</value></data>
   <data name="Column_ProductBatch" xml:space="preserve"><value>Product and batch</value></data>
   <data name="Column_Risk" xml:space="preserve"><value>Risk</value></data>
   <data name="Column_Status" xml:space="preserve"><value>Status</value></data>
@@ -83,5 +76,6 @@
   <data name="Risk_Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk_High" xml:space="preserve"><value>High</value></data>
   <data name="Risk_Critical" xml:space="preserve"><value>Critical</value></data>
-  <data name="Partial_Data" xml:space="preserve"><value>Metrics cover the records currently loaded by the platform.</value></data>
+  <data name="Paging_Loading" xml:space="preserve"><value>Loading more complaints. The metrics update when every page is loaded.</value></data>
+  <data name="Paging_Capped" xml:space="preserve"><value>The metrics cover the first {0} complaints of this view. Filter the view to include the rest.</value></data>
 </root>

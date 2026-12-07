@@ -7,35 +7,13 @@ import {
   isComplaintOpen,
   isCritical,
   restoreState,
+  riskName,
   summarize,
   type ComplaintRow,
 } from "../BatchImpactExplorer/domain";
 import { SYNTHETIC_COMPLAINTS_100 } from "./fixtures/complaints";
 
-describe("deterministic 100-row synthetic fixture", () => {
-  it("contains exactly 100 unique, synthetic complaints and the named batch scenario", () => {
-    expect(SYNTHETIC_COMPLAINTS_100).toHaveLength(100);
-    expect(new Set(SYNTHETIC_COMPLAINTS_100.map((row) => row.id)).size).toBe(
-      100,
-    );
-    expect(
-      new Set(SYNTHETIC_COMPLAINTS_100.map((row) => row.reference)).size,
-    ).toBe(100);
-    expect(SYNTHETIC_COMPLAINTS_100).toContainEqual(
-      expect.objectContaining({
-        reference: "QC-DEMO-BATCH",
-        legalEntity: "NL01",
-        itemNumber: "PUMP-MX400",
-        batchNumber: "BATCH-260421",
-      }),
-    );
-    expect(
-      SYNTHETIC_COMPLAINTS_100.every((row) =>
-        row.customerImpact.includes("Synthetic"),
-      ),
-    ).toBe(true);
-  });
-
+describe("metrics over the 100-row synthetic fixture", () => {
   it("produces exact total, open, critical and batch counts", () => {
     expect(summarize(SYNTHETIC_COMPLAINTS_100)).toEqual({
       total: 100,
@@ -132,14 +110,15 @@ describe("filtering, sorting and grouped metrics", () => {
 });
 
 describe("choice and state fallbacks", () => {
-  it("uses formatted choice labels when numeric values are unavailable", () => {
+  it("treats a row without lifecycle or risk values as open and not critical", () => {
     const row: ComplaintRow = {
       ...SYNTHETIC_COMPLAINTS_100[0]!,
-      risk: { value: null, label: "Critical" },
-      lifecycle: { value: null, label: "Reported" },
+      risk: { value: null, label: "" },
+      lifecycle: { value: null, label: "" },
     };
-    expect(isCritical(row)).toBe(true);
+    expect(isCritical(row)).toBe(false);
     expect(isComplaintOpen(row)).toBe(true);
+    expect(riskName(row)).toBeNull();
   });
 
   it("restores valid persisted state and rejects invalid values", () => {

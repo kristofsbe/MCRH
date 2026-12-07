@@ -14,10 +14,8 @@ type RecordValues = Record<string, RecordValue>;
 function entityRecord(
   values: RecordValues,
   formatted: Record<string, string> = {},
-  id = "{11111111-1111-4111-8111-111111111111}",
 ): ComponentFramework.PropertyHelper.DataSetApi.EntityRecord {
   return {
-    getRecordId: () => id,
     getValue: (column: string) => values[column] ?? null,
     getFormattedValue: (column: string) => formatted[column] ?? "",
   } as unknown as ComponentFramework.PropertyHelper.DataSetApi.EntityRecord;
@@ -40,57 +38,45 @@ function dataset(
 }
 
 describe("canonical dataset adapter", () => {
-  it("maps canonical Quality Complaint, product, batch and investigation columns", () => {
+  it("maps the bound Quality Complaint columns and keys the row by dataset id", () => {
     const record = entityRecord(
       {
         [DATASET_COLUMNS.reference]: "QC-SYNTH-0001",
         [DATASET_COLUMNS.legalEntity]: "BE01",
         [DATASET_COLUMNS.itemNumber]: "PUMP-MX400",
-        [DATASET_COLUMNS.productName]: "MX400 Industrial Pump",
         [DATASET_COLUMNS.batchNumber]: "BATCH-260421",
-        [DATASET_COLUMNS.batchQualityStatus]: 100000001,
         [DATASET_COLUMNS.calculatedRisk]: 100000003,
         [DATASET_COLUMNS.lifecycle]: 100000003,
         [DATASET_COLUMNS.customerImpact]: "Synthetic production delay",
-        [DATASET_COLUMNS.investigationStatus]: 100000001,
       },
       {
-        [DATASET_COLUMNS.batchQualityStatus]: "On hold",
         [DATASET_COLUMNS.calculatedRisk]: "Critical",
         [DATASET_COLUMNS.lifecycle]: "Investigation",
-        [DATASET_COLUMNS.investigationStatus]: "In progress",
       },
     );
-    expect(mapRecord("fallback", record)).toEqual({
-      id: "{11111111-1111-4111-8111-111111111111}",
+    expect(mapRecord("record-1", record)).toEqual({
+      id: "record-1",
       reference: "QC-SYNTH-0001",
       legalEntity: "BE01",
       itemNumber: "PUMP-MX400",
-      productName: "MX400 Industrial Pump",
       batchNumber: "BATCH-260421",
-      batchQualityStatus: { value: 100000001, label: "On hold" },
       risk: { value: 100000003, label: "Critical" },
       lifecycle: { value: 100000003, label: "Investigation" },
       customerImpact: "Synthetic production delay",
-      investigationStatus: { value: 100000001, label: "In progress" },
     });
   });
 
-  it("falls back to known choice values and empty optional fields", () => {
+  it("leaves choice labels empty when the platform gives no formatted value", () => {
     const record = entityRecord({
       [DATASET_COLUMNS.reference]: "QC-SYNTH-0002",
       [DATASET_COLUMNS.calculatedRisk]: 100000000,
-      [DATASET_COLUMNS.lifecycle]: 100000007,
-      [DATASET_COLUMNS.batchQualityStatus]: 100000002,
-      [DATASET_COLUMNS.investigationStatus]: 100000002,
+      [DATASET_COLUMNS.lifecycle]: "not-a-number",
     });
-    expect(mapRecord("fallback", record)).toMatchObject({
+    expect(mapRecord("record-2", record)).toMatchObject({
       reference: "QC-SYNTH-0002",
-      productName: "",
-      risk: { value: 100000000, label: "Low" },
-      lifecycle: { value: 100000007, label: "Closed" },
-      batchQualityStatus: { value: 100000002, label: "Investigation required" },
-      investigationStatus: { value: 100000002, label: "Completed" },
+      customerImpact: "",
+      risk: { value: 100000000, label: "" },
+      lifecycle: { value: null, label: "" },
     });
   });
 
@@ -127,6 +113,8 @@ describe("canonical dataset adapter", () => {
   it("recognizes permission signals without misclassifying unrelated errors", () => {
     expect(isPermissionError(undefined, 403)).toBe(true);
     expect(isPermissionError(undefined, 0x80040220)).toBe(true);
+    // The same code as a signed 32-bit integer.
+    expect(isPermissionError(undefined, -2147220960)).toBe(true);
     expect(isPermissionError("Forbidden by role")).toBe(true);
     expect(isPermissionError("Network unavailable", 500)).toBe(false);
   });

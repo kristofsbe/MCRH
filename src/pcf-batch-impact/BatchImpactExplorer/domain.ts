@@ -1,5 +1,3 @@
-export const QUALITY_COMPLAINT_TABLE = "mcrh_qualitycomplaint";
-
 export const RISK_VALUES = {
   Low: 100000000,
   Medium: 100000001,
@@ -36,13 +34,10 @@ export interface ComplaintRow {
   reference: string;
   legalEntity: string;
   itemNumber: string;
-  productName: string;
   batchNumber: string;
-  batchQualityStatus: ChoiceValue;
   risk: ChoiceValue;
   lifecycle: ChoiceValue;
   customerImpact: string;
-  investigationStatus: ChoiceValue;
 }
 
 export interface ExplorerState {
@@ -66,7 +61,6 @@ export interface BatchGroup {
   key: string;
   legalEntity: string;
   itemNumber: string;
-  productName: string;
   batchNumber: string;
   total: number;
   open: number;
@@ -95,39 +89,24 @@ const collator = new Intl.Collator(undefined, {
   sensitivity: "base",
 });
 
+// A row without a lifecycle value counts as open: only an explicit Closed or
+// Cancelled removes a complaint from the open metrics.
 export function isComplaintOpen(row: ComplaintRow): boolean {
-  if (row.lifecycle.value !== null) {
-    return (
-      row.lifecycle.value !== LIFECYCLE_VALUES.Closed &&
-      row.lifecycle.value !== LIFECYCLE_VALUES.Cancelled
-    );
-  }
-
-  const normalized = row.lifecycle.label.toLocaleLowerCase();
-  return normalized !== "closed" && normalized !== "cancelled";
+  return (
+    row.lifecycle.value !== LIFECYCLE_VALUES.Closed &&
+    row.lifecycle.value !== LIFECYCLE_VALUES.Cancelled
+  );
 }
 
 export function isCritical(row: ComplaintRow): boolean {
-  return (
-    row.risk.value === RISK_VALUES.Critical ||
-    row.risk.label.toLocaleLowerCase() === "critical"
-  );
+  return row.risk.value === RISK_VALUES.Critical;
 }
 
 export function riskName(row: ComplaintRow): RiskName | null {
-  const match = Object.entries(RISK_VALUES).find(
-    ([, value]) => value === row.risk.value,
+  const match = (Object.keys(RISK_VALUES) as RiskName[]).find(
+    (name) => RISK_VALUES[name] === row.risk.value,
   );
-  if (match) {
-    return match[0] as RiskName;
-  }
-
-  const normalized = row.risk.label.toLocaleLowerCase();
-  return (
-    (Object.keys(RISK_VALUES) as RiskName[]).find(
-      (name) => name.toLocaleLowerCase() === normalized,
-    ) ?? null
-  );
+  return match ?? null;
 }
 
 export function summarize(rows: ComplaintRow[]): SummaryMetrics {
@@ -150,7 +129,6 @@ export function groupByBatch(rows: ComplaintRow[]): BatchGroup[] {
       key,
       legalEntity: row.legalEntity,
       itemNumber: row.itemNumber,
-      productName: row.productName,
       batchNumber: row.batchNumber,
       total: 0,
       open: 0,
@@ -266,13 +244,10 @@ function searchableValues(row: ComplaintRow): string[] {
     row.reference,
     row.legalEntity,
     row.itemNumber,
-    row.productName,
     row.batchNumber,
-    row.batchQualityStatus.label,
     row.risk.label,
     row.lifecycle.label,
     row.customerImpact,
-    row.investigationStatus.label,
   ];
 }
 

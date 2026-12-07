@@ -6,11 +6,11 @@ import {
   type ExplorerState,
   restoreState,
 } from "./domain";
-import { resolveStrings, type Strings } from "./i18n";
-import { openComplaint } from "./navigation";
-import { renderControl, type RenderModel } from "./view";
+import { resolveStrings } from "./i18n";
+import { DATASET_PAGE_SIZE, MAX_LOADED_ROWS, pagingStatus } from "./paging";
+import { BatchImpactView, type RenderModel } from "./view";
 
-const DATASET_PAGE_SIZE = 5000;
+const HOST_CLASS = "mcrh-batch-impact-host";
 
 export class BatchImpactExplorer implements ComponentFramework.StandardControl<
   IInputs,
@@ -18,10 +18,11 @@ export class BatchImpactExplorer implements ComponentFramework.StandardControl<
 > {
   private container!: HTMLDivElement;
   private context?: ComponentFramework.Context<IInputs>;
+  private view?: BatchImpactView;
   private state: ExplorerState = { ...DEFAULT_STATE };
-  private strings?: Strings;
-  private navigationError = false;
-  private pageSizeConfigured = false;
+  // Row count when the control last asked for the next page; null when no
+  // request is outstanding.
+  private pageRequestedAt: number | null = null;
 
   public init(
     context: ComponentFramework.Context<IInputs>,
@@ -32,17 +33,26 @@ export class BatchImpactExplorer implements ComponentFramework.StandardControl<
     this.context = context;
     this.container = container;
     this.state = restoreState(state);
-    this.strings = resolveStrings(context.resources);
-    this.container.classList.add("mcrh-batch-impact-host");
+    this.container.classList.add(HOST_CLASS);
+    this.view = new BatchImpactView(
+      container,
+      resolveStrings(context.resources),
+      {
+        updateState: (patch) => this.updateState(patch),
+        openComplaint: (recordId) => this.openComplaint(recordId),
+      },
+      MAX_LOADED_ROWS,
+    );
+
+    // The page size applies to the next load, so reload from page 1.
+    const paging = context.parameters.complaints.paging;
+    paging.setPageSize(DATASET_PAGE_SIZE);
+    paging.reset();
   }
 
   public updateView(context: ComponentFramework.Context<IInputs>): void {
     this.context = context;
-    this.strings = resolveStrings(context.resources);
-    if (!this.pageSizeConfigured) {
-      context.parameters.complaints.paging.setPageSize(DATASET_PAGE_SIZE);
-      this.pageSizeConfigured = true;
-    }
+    this.requestNextPage(context.parameters.complaints);
     this.render();
   }
 
@@ -51,78 +61,69 @@ export class BatchImpactExplorer implements ComponentFramework.StandardControl<
   }
 
   public destroy(): void {
-    // Drop the context so a late navigation failure cannot re-render.
+    this.view?.destroy();
+    this.view = undefined;
     this.context = undefined;
-    this.container.replaceChildren();
+    this.container.classList.remove(HOST_CLASS);
+  }
+
+  // The metrics must cover the whole view, so keep loading pages until the
+  // dataset has none left or the row limit is reached. Each page arrives in a
+  // later updateView call.
+  private requestNextPage(
+    dataset: ComponentFramework.PropertyTypes.DataSet,
+  ): void {
+    const loaded = dataset.sortedRecordIds.length;
+    if (
+      dataset.loading ||
+      (this.pageRequestedAt !== null && loaded !== this.pageRequestedAt)
+    ) {
+      this.pageRequestedAt = null;
+    }
+
+    if (
+      dataset.loading ||
+      dataset.error ||
+      !dataset.paging.hasNextPage ||
+      loaded >= MAX_LOADED_ROWS ||
+      this.pageRequestedAt !== null
+    ) {
+      return;
+    }
+
+    this.pageRequestedAt = loaded;
+    dataset.paging.loadNextPage();
   }
 
   private render(): void {
-    if (!this.context || !this.strings) return;
-    const dataset = readDataset(this.context.parameters.complaints);
-    let model: RenderModel;
-
-    if (dataset.kind === "ready") {
-      model = {
-        kind: "ready",
-        explorer: deriveExplorerView(dataset.rows, this.state),
-        state: this.state,
-        navigationError: this.navigationError,
-        partial: this.context.parameters.complaints.paging.hasNextPage,
-      };
-    } else {
-      model = dataset;
-    }
-
-    renderControl(this.container, model, this.strings, {
-      updateState: (patch) => this.updateState(patch),
-      openComplaint: (recordId) => this.navigate(recordId),
-    });
+    if (!this.context || !this.view) return;
+    const complaints = this.context.parameters.complaints;
+    const dataset = readDataset(complaints);
+    const model: RenderModel =
+      dataset.kind === "ready"
+        ? {
+            kind: "ready",
+            explorer: deriveExplorerView(dataset.rows, this.state),
+            state: this.state,
+            paging: pagingStatus(complaints),
+          }
+        : dataset;
+    this.view.render(model);
   }
 
   private updateState(patch: Partial<ExplorerState>): void {
-    const active = document.activeElement;
-    const activeId =
-      active instanceof HTMLElement && this.container.contains(active)
-        ? active.id
-        : "";
-    const selectionStart =
-      active instanceof HTMLInputElement ? active.selectionStart : null;
-    const selectionEnd =
-      active instanceof HTMLInputElement ? active.selectionEnd : null;
-
     this.state = { ...this.state, ...patch };
     this.context?.mode.setControlState({ ...this.state });
     this.render();
-
-    if (activeId) {
-      const replacement = document.getElementById(activeId);
-      if (
-        replacement instanceof HTMLElement &&
-        this.container.contains(replacement)
-      ) {
-        replacement.focus();
-        if (
-          replacement instanceof HTMLInputElement &&
-          selectionStart !== null &&
-          selectionEnd !== null
-        ) {
-          replacement.setSelectionRange(selectionStart, selectionEnd);
-        }
-      }
-    }
   }
 
-  private navigate(recordId: string): void {
-    if (!this.context) return;
-    this.navigationError = false;
-    void openComplaint(
-      {
-        openForm: (options) => this.context!.navigation.openForm(options),
-      },
-      recordId,
-    ).catch(() => {
-      this.navigationError = true;
-      this.render();
-    });
+  // openDatasetItem runs the grid's own open command, so the platform handles
+  // the form choice and any navigation error.
+  private openComplaint(recordId: string): void {
+    const complaints = this.context?.parameters.complaints;
+    const record = complaints?.records[recordId];
+    if (complaints && record) {
+      complaints.openDatasetItem(record.getNamedReference());
+    }
   }
 }
