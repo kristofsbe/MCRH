@@ -581,7 +581,6 @@
           <customControl formFactor="0" name="mcrh_mcrh.Pcf.ClosureReadiness">
             <parameters>
               <closureReadiness type="OptionSet">mcrh_closurereadiness</closureReadiness>
-              <complaintId type="SingleLine.Text">mcrh_qualitycomplaintid</complaintId>
               <blockerCount type="Whole.None">mcrh_blockercount</blockerCount>
               <warningCount type="Whole.None">mcrh_warningcount</warningCount>
               <closureEvaluatedAt type="DateAndTime.DateAndTime">mcrh_closureevaluatedatutc</closureEvaluatedAt>
@@ -590,7 +589,6 @@
           <customControl formFactor="2" name="mcrh_mcrh.Pcf.ClosureReadiness">
             <parameters>
               <closureReadiness type="OptionSet">mcrh_closurereadiness</closureReadiness>
-              <complaintId type="SingleLine.Text">mcrh_qualitycomplaintid</complaintId>
               <blockerCount type="Whole.None">mcrh_blockercount</blockerCount>
               <warningCount type="Whole.None">mcrh_warningcount</warningCount>
               <closureEvaluatedAt type="DateAndTime.DateAndTime">mcrh_closureevaluatedatutc</closureEvaluatedAt>
@@ -599,7 +597,6 @@
           <customControl formFactor="1" name="mcrh_mcrh.Pcf.ClosureReadiness">
             <parameters>
               <closureReadiness type="OptionSet">mcrh_closurereadiness</closureReadiness>
-              <complaintId type="SingleLine.Text">mcrh_qualitycomplaintid</complaintId>
               <blockerCount type="Whole.None">mcrh_blockercount</blockerCount>
               <warningCount type="Whole.None">mcrh_warningcount</warningCount>
               <closureEvaluatedAt type="DateAndTime.DateAndTime">mcrh_closureevaluatedatutc</closureEvaluatedAt>

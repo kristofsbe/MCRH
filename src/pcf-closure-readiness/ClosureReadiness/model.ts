@@ -6,10 +6,11 @@ export const CLOSURE_READINESS_VALUES = {
 } as const;
 
 export type ReadinessState =
-  "blocked" | "empty" | "error" | "loading" | "permission" | "ready" | "unknown" | "warning";
+  "blocked" | "empty" | "error" | "permission" | "ready" | "unknown" | "warning";
 
+// The custom API serializes each condition as {"code": "...", "message": "..."}.
 export interface ClosureReason {
-  code?: string;
+  code: string;
   message: string;
 }
 
@@ -39,19 +40,8 @@ export interface ClosureApiPayload {
   EvaluatedAtUtc: string;
   EvaluationVersion: string;
   ReadyForClosure: boolean;
-  RiskLevel: number;
   WarningsJson: string;
 }
-
-const REASON_CODE_KEYS = ["code", "Code"] as const;
-const REASON_MESSAGE_KEYS = [
-  "message",
-  "Message",
-  "description",
-  "Description",
-  "title",
-  "Title",
-] as const;
 
 export function normalizeCount(value: number | null | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
@@ -136,21 +126,13 @@ function mapChoiceToState(value: number | null): ReadinessState {
 }
 
 function parseReason(entry: unknown, index: number): ClosureReason {
-  if (typeof entry === "string" && entry.trim() !== "") {
-    return { message: entry.trim() };
+  const code = isRecord(entry) ? nonEmptyString(entry.code) : undefined;
+  const message = isRecord(entry) ? nonEmptyString(entry.message) : undefined;
+  if (code === undefined || message === undefined) {
+    throw new Error(`Closure API reason ${index + 1} needs a code and a message.`);
   }
 
-  if (!isRecord(entry)) {
-    throw new Error(`Closure API reason ${index + 1} is not a supported value.`);
-  }
-
-  const code = firstNonEmptyString(entry, REASON_CODE_KEYS);
-  const message = firstNonEmptyString(entry, REASON_MESSAGE_KEYS) ?? code;
-  if (message === undefined) {
-    throw new Error(`Closure API reason ${index + 1} has no displayable text.`);
-  }
-
-  return code === undefined ? { message } : { code, message };
+  return { code, message };
 }
 
 function assertPayloadShape(payload: ClosureApiPayload): void {
@@ -158,7 +140,6 @@ function assertPayloadShape(payload: ClosureApiPayload): void {
     typeof payload !== "object" ||
     payload === null ||
     typeof payload.ReadyForClosure !== "boolean" ||
-    typeof payload.RiskLevel !== "number" ||
     typeof payload.BlockingConditionsJson !== "string" ||
     typeof payload.WarningsJson !== "string" ||
     typeof payload.EvaluatedAtUtc !== "string" ||
@@ -169,18 +150,8 @@ function assertPayloadShape(payload: ClosureApiPayload): void {
   }
 }
 
-function firstNonEmptyString(
-  value: Record<string, unknown>,
-  keys: readonly string[],
-): string | undefined {
-  for (const key of keys) {
-    const candidate = value[key];
-    if (typeof candidate === "string" && candidate.trim() !== "") {
-      return candidate.trim();
-    }
-  }
-
-  return undefined;
+function nonEmptyString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -14,7 +14,6 @@ const basePayload: ClosureApiPayload = {
   EvaluatedAtUtc: "2026-07-13T20:30:00Z",
   EvaluationVersion: "1.0.0",
   ReadyForClosure: true,
-  RiskLevel: 100000001,
   WarningsJson: "[]",
 };
 
@@ -53,20 +52,21 @@ describe("cached closure values", () => {
 });
 
 describe("custom API response projection", () => {
-  it("maps a blocked result and preserves supported reason shapes", () => {
+  it("maps a blocked result with the reasons the custom API serializes", () => {
     const result = fromApiPayload({
       ...basePayload,
       BlockingConditionsJson: JSON.stringify([
-        "Investigation is incomplete",
-        { Code: "MANDATORY_TASK_OPEN", Message: "A mandatory task remains open" },
-        { code: "ROOT_CAUSE_MISSING", description: "Root cause is required" },
+        { code: "INVESTIGATION_OPEN", message: "Investigation is incomplete" },
+        { code: "MANDATORY_TASK_OPEN", message: "A mandatory task remains open" },
       ]),
       ReadyForClosure: false,
-      WarningsJson: JSON.stringify([{ title: "Customer contact is stale" }]),
+      WarningsJson: JSON.stringify([
+        { code: "CUSTOMER_CONTACT_STALE", message: "Customer contact is stale" },
+      ]),
     });
 
     expect(result).toMatchObject({
-      blockerCount: 3,
+      blockerCount: 2,
       evaluatedAt: new Date("2026-07-13T20:30:00Z"),
       evaluationVersion: "1.0.0",
       state: "blocked",
@@ -80,7 +80,10 @@ describe("custom API response projection", () => {
 
   it("maps ready-with-warning and ready results from authoritative outputs", () => {
     expect(
-      fromApiPayload({ ...basePayload, WarningsJson: '[{"code":"ERP_SNAPSHOT_STALE"}]' }).state,
+      fromApiPayload({
+        ...basePayload,
+        WarningsJson: '[{"code":"ERP_SNAPSHOT_STALE","message":"Snapshot is stale"}]',
+      }).state,
     ).toBe("warning");
     expect(fromApiPayload(basePayload).state).toBe("ready");
   });
@@ -92,9 +95,10 @@ describe("custom API response projection", () => {
   it.each([
     ["not-json", "malformed reason JSON"],
     ["{}", "must be an array"],
-    ["[2]", "not a supported value"],
-    ["[{}]", "has no displayable text"],
-    ['["  "]', "not a supported value"],
+    ["[2]", "needs a code and a message"],
+    ['["Investigation is incomplete"]', "needs a code and a message"],
+    ['[{"code":"ROOT_CAUSE_MISSING"}]', "needs a code and a message"],
+    ['[{"message":"Root cause is required"}]', "needs a code and a message"],
   ])("rejects invalid reason JSON %s", (value, message) => {
     expect(() => parseReasons(value)).toThrow(message);
   });

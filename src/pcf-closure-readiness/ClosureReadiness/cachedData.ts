@@ -30,14 +30,3 @@ export function readCachedData(inputs: IInputs): CachedDataResult {
     }),
   };
 }
-
-export function cachedFingerprint(inputs: IInputs): string {
-  return [
-    inputs.closureReadiness.raw ?? "null",
-    inputs.blockerCount.raw ?? "null",
-    inputs.warningCount.raw ?? "null",
-    inputs.closureEvaluatedAt.raw?.toISOString() ?? "null",
-    inputs.closureReadiness.error,
-    inputs.closureReadiness.security?.readable ?? true,
-  ].join("|");
-}

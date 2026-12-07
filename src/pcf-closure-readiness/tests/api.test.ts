@@ -14,7 +14,6 @@ const responsePayload = {
   EvaluatedAtUtc: "2026-07-13T20:30:00Z",
   EvaluationVersion: "1.0.0",
   ReadyForClosure: true,
-  RiskLevel: 100000000,
   WarningsJson: "[]",
 };
 
@@ -29,7 +28,7 @@ describe("DataverseClosureApi", () => {
     );
     const api = new DataverseClosureApi(fetcher);
 
-    await expect(api.evaluate(`{${complaintId.toUpperCase()}}`)).resolves.toEqual(responsePayload);
+    await expect(api.evaluate(complaintId)).resolves.toEqual(responsePayload);
     expect(fetcher).toHaveBeenCalledWith(buildEvaluationPath(complaintId), {
       body: "{}",
       credentials: "same-origin",
@@ -74,12 +73,21 @@ describe("DataverseClosureApi", () => {
     await expect(network.evaluate(complaintId)).rejects.toMatchObject({ kind: "network" });
   });
 
-  it("rejects invalid IDs before making a request", async () => {
+  it("rejects an ID that normalizeGuid did not produce before making a request", async () => {
     const fetcher = vi.fn();
     const api = new DataverseClosureApi(fetcher);
 
-    await expect(api.evaluate("not-a-guid")).rejects.toBeInstanceOf(ClosureApiError);
+    for (const id of ["not-a-guid", `{${complaintId.toUpperCase()}}`]) {
+      const failure = api.evaluate(id);
+      await expect(failure).rejects.toBeInstanceOf(ClosureApiError);
+      await expect(failure).rejects.toMatchObject({ kind: "invalid-argument" });
+    }
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("normalizes braced, upper-case and missing IDs", () => {
+    expect(normalizeGuid(` {${complaintId.toUpperCase()}} `)).toBe(complaintId);
+    expect(normalizeGuid("")).toBeNull();
     expect(normalizeGuid(null)).toBeNull();
     expect(normalizeGuid(undefined)).toBeNull();
   });

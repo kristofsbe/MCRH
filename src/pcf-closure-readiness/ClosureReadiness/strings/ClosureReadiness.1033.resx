@@ -36,8 +36,6 @@
   <data name="Control_Description" xml:space="preserve"><value>Displays cached closure readiness and explicitly refreshes it through the authoritative custom API.</value></data>
   <data name="Property_ClosureReadiness_DisplayName" xml:space="preserve"><value>Closure Readiness</value></data>
   <data name="Property_ClosureReadiness_Description" xml:space="preserve"><value>Bind to mcrh_closurereadiness.</value></data>
-  <data name="Property_ComplaintId_DisplayName" xml:space="preserve"><value>Complaint ID</value></data>
-  <data name="Property_ComplaintId_Description" xml:space="preserve"><value>Bind to the Quality Complaint primary ID.</value></data>
   <data name="Property_BlockerCount_DisplayName" xml:space="preserve"><value>Blocker Count</value></data>
   <data name="Property_BlockerCount_Description" xml:space="preserve"><value>Bind to mcrh_blockercount.</value></data>
   <data name="Property_WarningCount_DisplayName" xml:space="preserve"><value>Warning Count</value></data>
@@ -46,22 +44,22 @@
   <data name="Property_ClosureEvaluatedAt_Description" xml:space="preserve"><value>Bind to mcrh_closureevaluatedatutc.</value></data>
 
   <data name="State_Unknown_Title" xml:space="preserve"><value>Readiness unknown</value></data>
-  <data name="State_Unknown_Description" xml:space="preserve"><value>Closure readiness has not been evaluated. Refresh to request an authoritative evaluation.</value></data>
+  <data name="State_Unknown_Description" xml:space="preserve"><value>Closure readiness has not been evaluated. Refresh to request an evaluation.</value></data>
   <data name="State_Blocked_Title" xml:space="preserve"><value>Closure blocked</value></data>
   <data name="State_Blocked_Description" xml:space="preserve"><value>One or more blocking conditions prevent closure.</value></data>
   <data name="State_Warning_Title" xml:space="preserve"><value>Ready with warnings</value></data>
   <data name="State_Warning_Description" xml:space="preserve"><value>No blocker was returned, but warnings require attention.</value></data>
   <data name="State_Ready_Title" xml:space="preserve"><value>Ready for closure</value></data>
   <data name="State_Ready_Description" xml:space="preserve"><value>No blockers or warnings were returned by the latest evaluation.</value></data>
-  <data name="State_Loading_Title" xml:space="preserve"><value>Evaluating closure readiness</value></data>
-  <data name="State_Loading_Description" xml:space="preserve"><value>The authoritative closure evaluation is in progress.</value></data>
   <data name="State_Empty_Title" xml:space="preserve"><value>No complaint available</value></data>
   <data name="State_Empty_Description" xml:space="preserve"><value>Save the complaint before requesting a closure evaluation.</value></data>
   <data name="State_Permission_Title" xml:space="preserve"><value>Closure readiness unavailable</value></data>
-  <data name="State_Permission_Description" xml:space="preserve"><value>You do not have permission to view or evaluate closure readiness. Contact an administrator if access is expected.</value></data>
+  <data name="State_Permission_Description" xml:space="preserve"><value>You do not have permission to view the saved closure readiness values. Contact an administrator if access is expected.</value></data>
   <data name="State_Error_Title" xml:space="preserve"><value>Closure readiness unavailable</value></data>
-  <data name="State_Error_Description" xml:space="preserve"><value>The closure evaluation could not be completed. Try again or contact an administrator with the complaint reference.</value></data>
-  <data name="State_Offline_Description" xml:space="preserve"><value>A fresh closure evaluation requires an online connection. Reconnect and try again.</value></data>
+  <data name="State_Error_Description" xml:space="preserve"><value>The saved closure readiness values could not be read. Refresh the evaluation or contact an administrator with the complaint reference.</value></data>
+  <data name="Refresh_Offline" xml:space="preserve"><value>A fresh closure evaluation needs an online connection.</value></data>
+  <data name="RefreshError_Failed" xml:space="preserve"><value>The closure evaluation could not be completed. The values shown are from the last saved evaluation. Try again or contact an administrator with the complaint reference.</value></data>
+  <data name="RefreshError_Permission" xml:space="preserve"><value>You do not have permission to evaluate closure readiness. The values shown are from the last saved evaluation.</value></data>
 
   <data name="Refresh_Button" xml:space="preserve"><value>Refresh evaluation</value></data>
   <data name="Refresh_Loading" xml:space="preserve"><value>Evaluating…</value></data>
@@ -78,5 +76,5 @@
   <data name="Warnings_Heading" xml:space="preserve"><value>Warnings</value></data>
   <data name="NoBlockers" xml:space="preserve"><value>No blocking conditions were returned.</value></data>
   <data name="NoWarnings" xml:space="preserve"><value>No warnings were returned.</value></data>
-  <data name="EvaluationVersion_Label" xml:space="preserve"><value>Evaluation version: %1</value></data>
+  <data name="EvaluationVersion_Label" xml:space="preserve"><value>Evaluation version: {0}</value></data>
 </root>

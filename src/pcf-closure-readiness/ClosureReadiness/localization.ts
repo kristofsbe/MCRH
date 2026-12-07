@@ -13,7 +13,7 @@ export function createLocalizer(resources: ComponentFramework.Resources): Locali
 
 export function formatResource(template: string, values: readonly (number | string)[]): string {
   return values.reduce<string>(
-    (result, value, index) => result.split(`%${index + 1}`).join(String(value)),
+    (result, value, index) => result.split(`{${index}}`).join(String(value)),
     template,
   );
 }

@@ -6,10 +6,14 @@ import {
   type ReasonGroups,
 } from "./model";
 
+/** Why the last explicit refresh failed. The view keeps showing the model it has. */
+export type RefreshError = "error" | "permission";
+
 export interface ViewOptions {
-  disabled: boolean;
+  busy: boolean;
+  canRefresh: boolean;
   offline: boolean;
-  onRefresh: () => void;
+  refreshError?: RefreshError;
 }
 
 const STATE_PRESENTATION: Record<
@@ -23,11 +27,6 @@ const STATE_PRESENTATION: Record<
   },
   empty: { descriptionKey: "State_Empty_Description", icon: "—", titleKey: "State_Empty_Title" },
   error: { descriptionKey: "State_Error_Description", icon: "×", titleKey: "State_Error_Title" },
-  loading: {
-    descriptionKey: "State_Loading_Description",
-    icon: "…",
-    titleKey: "State_Loading_Title",
-  },
   permission: {
     descriptionKey: "State_Permission_Description",
     icon: "⊘",
@@ -46,91 +45,112 @@ const STATE_PRESENTATION: Record<
   },
 };
 
+const REFRESH_ERROR_KEYS: Record<RefreshError, string> = {
+  error: "RefreshError_Failed",
+  permission: "RefreshError_Permission",
+};
+
 let instanceCounter = 0;
 
+/**
+ * Builds the card once and updates it in place. The platform calls updateView
+ * on every form change, so rebuilding would close the reasons panel, drop focus
+ * from the button and re-announce the live regions.
+ */
 export class ClosureReadinessView {
-  private readonly container: HTMLDivElement;
-  private readonly localizer: Localizer;
-  private readonly instanceId: string;
+  private readonly section: HTMLElement;
+  private readonly icon: HTMLElement;
+  private readonly title: HTMLElement;
+  private readonly description: HTMLElement;
+  private readonly data: HTMLElement;
+  private readonly blockerValue: HTMLElement;
+  private readonly blockerLabel: HTMLElement;
+  private readonly warningValue: HTMLElement;
+  private readonly warningLabel: HTMLElement;
+  private readonly timestamp: HTMLElement;
+  private readonly reasons: HTMLDetailsElement;
+  private readonly version: HTMLElement;
+  private readonly banner: HTMLElement;
+  private readonly offlineNote: HTMLElement;
+  private readonly refresh: HTMLButtonElement;
+  private renderedReasons?: ReasonGroups | null;
 
-  public constructor(container: HTMLDivElement, localizer: Localizer) {
-    this.container = container;
-    this.localizer = localizer;
+  public constructor(
+    private readonly container: HTMLDivElement,
+    private readonly localizer: Localizer,
+    private readonly formatDateTime: (value: Date) => string,
+    onRefresh: () => void,
+  ) {
     instanceCounter += 1;
-    this.instanceId = `mcrh-closure-readiness-${instanceCounter}`;
-    this.container.classList.add("mcrh-closure-host");
+    const titleId = `mcrh-closure-readiness-${instanceCounter}-title`;
+
+    this.section = element("section", "mcrh-closure-card");
+    this.section.setAttribute("role", "region");
+    this.section.setAttribute("aria-labelledby", titleId);
+
+    const headingRow = element("div", "mcrh-closure-heading");
+    this.icon = element("span", "mcrh-closure-icon");
+    this.icon.setAttribute("aria-hidden", "true");
+    // Announces a new readiness state after a refresh.
+    const headingText = element("div", "mcrh-closure-heading__text");
+    headingText.setAttribute("aria-live", "polite");
+    headingText.setAttribute("aria-atomic", "true");
+    this.title = element("h3", "mcrh-closure-title");
+    this.title.id = titleId;
+    this.description = element("p", "mcrh-closure-description");
+    headingText.append(this.title, this.description);
+    headingRow.append(this.icon, headingText);
+
+    this.data = element("div", "mcrh-closure-data");
+    const counts = element("dl", "mcrh-closure-counts");
+    counts.setAttribute("aria-label", localizer.get("Counts_AriaLabel"));
+    [this.blockerValue, this.blockerLabel] = appendCount(counts, "mcrh-closure-count--blockers");
+    [this.warningValue, this.warningLabel] = appendCount(counts, "mcrh-closure-count--warnings");
+    this.timestamp = element("p", "mcrh-closure-timestamp");
+    this.reasons = element("details", "mcrh-closure-reasons");
+    this.version = element("p", "mcrh-closure-version");
+    this.data.append(counts, this.timestamp, this.reasons, this.version);
+
+    // Stays in the DOM so a screen reader announces the text when it appears.
+    this.banner = element("p", "mcrh-closure-banner");
+    this.banner.setAttribute("role", "alert");
+
+    const actions = element("div", "mcrh-closure-actions");
+    this.refresh = element("button", "mcrh-closure-refresh");
+    this.refresh.type = "button";
+    this.refresh.addEventListener("click", onRefresh);
+    this.offlineNote = element("p", "mcrh-closure-offline", localizer.get("Refresh_Offline"));
+    actions.append(this.refresh, this.offlineNote);
+
+    this.section.append(headingRow, this.data, this.banner, actions);
+    container.classList.add("mcrh-closure-host");
+    container.replaceChildren(this.section);
   }
 
   public render(model: ClosureViewModel, options: ViewOptions): void {
     const presentation = STATE_PRESENTATION[model.state];
-    const section = element("section", "mcrh-closure-card");
-    section.dataset.state = model.state;
-    section.setAttribute("aria-labelledby", `${this.instanceId}-title`);
-    section.setAttribute("aria-live", "polite");
-    section.setAttribute("aria-busy", String(model.state === "loading"));
+    this.section.dataset.state = model.state;
+    this.section.setAttribute("aria-busy", String(options.busy));
+    setText(this.icon, presentation.icon);
+    this.icon.classList.toggle("mcrh-closure-icon--loading", options.busy);
+    setText(this.title, this.localizer.get(presentation.titleKey));
+    setText(this.description, this.localizer.get(presentation.descriptionKey));
 
-    if (model.state === "error" || model.state === "permission") {
-      section.setAttribute("role", "alert");
-    } else {
-      section.setAttribute("role", "region");
+    this.data.hidden = isNonDataState(model.state);
+    if (!this.data.hidden) {
+      this.renderData(model);
     }
 
-    const headingRow = element("div", "mcrh-closure-heading");
-    const icon = element("span", "mcrh-closure-icon", presentation.icon);
-    icon.setAttribute("aria-hidden", "true");
-    if (model.state === "loading") {
-      icon.classList.add("mcrh-closure-icon--loading");
-    }
-    headingRow.append(icon);
-
-    const headingText = element("div", "mcrh-closure-heading__text");
-    const title = element("h3", "mcrh-closure-title", this.localizer.get(presentation.titleKey));
-    title.id = `${this.instanceId}-title`;
-    const descriptionKey =
-      options.offline && model.state === "error"
-        ? "State_Offline_Description"
-        : presentation.descriptionKey;
-    const description = element(
-      "p",
-      "mcrh-closure-description",
-      this.localizer.get(descriptionKey),
+    setText(
+      this.banner,
+      options.refreshError === undefined
+        ? ""
+        : this.localizer.get(REFRESH_ERROR_KEYS[options.refreshError]),
     );
-    headingText.append(title, description);
-    headingRow.append(headingText);
-    section.append(headingRow);
 
-    if (!isNonDataState(model.state)) {
-      section.append(this.renderCounts(model));
-      section.append(this.renderTimestamp(model.evaluatedAt));
-
-      if (model.reasons !== undefined || model.blockerCount > 0 || model.warningCount > 0) {
-        section.append(this.renderReasons(model.reasons));
-      }
-
-      if (model.evaluationVersion !== undefined) {
-        section.append(
-          element(
-            "p",
-            "mcrh-closure-version",
-            this.localizer.format("EvaluationVersion_Label", model.evaluationVersion),
-          ),
-        );
-      }
-    }
-
-    const actions = element("div", "mcrh-closure-actions");
-    const refresh = element(
-      "button",
-      "mcrh-closure-refresh",
-      this.localizer.get(model.state === "loading" ? "Refresh_Loading" : "Refresh_Button"),
-    );
-    refresh.type = "button";
-    refresh.disabled = options.disabled || options.offline || model.state === "loading";
-    refresh.addEventListener("click", options.onRefresh);
-    actions.append(refresh);
-    section.append(actions);
-
-    this.container.replaceChildren(section);
+    setText(this.refresh, this.localizer.get(options.busy ? "Refresh_Loading" : "Refresh_Button"));
+    this.refresh.disabled = !options.canRefresh || options.busy || options.offline;
+    this.offlineNote.hidden = !options.offline;
   }
 
   public destroy(): void {
@@ -138,58 +158,71 @@ export class ClosureReadinessView {
     this.container.classList.remove("mcrh-closure-host");
   }
 
-  private renderCounts(model: ClosureViewModel): HTMLElement {
-    const list = element("dl", "mcrh-closure-counts");
-    list.setAttribute("aria-label", this.localizer.get("Counts_AriaLabel"));
-    list.append(
-      this.renderCount("mcrh-closure-count--blockers", model.blockerCount, "Blocker"),
-      this.renderCount("mcrh-closure-count--warnings", model.warningCount, "Warning"),
+  private renderData(model: ClosureViewModel): void {
+    setText(this.blockerValue, String(model.blockerCount));
+    setText(
+      this.blockerLabel,
+      this.localizer.get(
+        model.blockerCount === 1 ? "BlockerCount_Singular" : "BlockerCount_Plural",
+      ),
     );
-    return list;
-  }
+    setText(this.warningValue, String(model.warningCount));
+    setText(
+      this.warningLabel,
+      this.localizer.get(
+        model.warningCount === 1 ? "WarningCount_Singular" : "WarningCount_Plural",
+      ),
+    );
+    this.renderTimestamp(model.evaluatedAt);
 
-  private renderCount(
-    className: string,
-    count: number,
-    keyPrefix: "Blocker" | "Warning",
-  ): HTMLElement {
-    const wrapper = element("div", `mcrh-closure-count ${className}`);
-    const value = element("dd", "mcrh-closure-count__value", String(count));
-    const labelKey = count === 1 ? `${keyPrefix}Count_Singular` : `${keyPrefix}Count_Plural`;
-    const label = element("dt", "mcrh-closure-count__label", this.localizer.get(labelKey));
-    wrapper.append(value, label);
-    return wrapper;
-  }
-
-  private renderTimestamp(evaluatedAt: Date | null): HTMLElement {
-    const row = element("p", "mcrh-closure-timestamp");
-    row.append(`${this.localizer.get("EvaluatedAt_Label")} `);
-
-    if (evaluatedAt === null) {
-      row.append(this.localizer.get("EvaluatedAt_Empty"));
-      return row;
+    this.reasons.hidden =
+      model.reasons === undefined && model.blockerCount === 0 && model.warningCount === 0;
+    // Rebuild the reason list only when the reasons change; the details
+    // element itself, and with it the open state, is kept.
+    const reasons = model.reasons ?? null;
+    if (reasons !== this.renderedReasons) {
+      this.renderedReasons = reasons;
+      this.renderReasons(reasons);
     }
 
-    const time = element("time", "", formatDateTime(evaluatedAt));
-    time.dateTime = evaluatedAt.toISOString();
-    row.append(time);
-    return row;
+    this.version.hidden = model.evaluationVersion === undefined;
+    setText(
+      this.version,
+      model.evaluationVersion === undefined
+        ? ""
+        : this.localizer.format("EvaluationVersion_Label", model.evaluationVersion),
+    );
   }
 
-  private renderReasons(reasons: ReasonGroups | undefined): HTMLElement {
-    const details = element("details", "mcrh-closure-reasons");
+  private renderTimestamp(evaluatedAt: Date | null): void {
+    const label = `${this.localizer.get("EvaluatedAt_Label")} `;
+    if (evaluatedAt === null) {
+      this.timestamp.replaceChildren(label, this.localizer.get("EvaluatedAt_Empty"));
+      return;
+    }
+
+    const iso = evaluatedAt.toISOString();
+    if (this.timestamp.querySelector("time")?.dateTime === iso) {
+      return;
+    }
+    const time = element("time", "", this.formatDateTime(evaluatedAt));
+    time.dateTime = iso;
+    this.timestamp.replaceChildren(label, time);
+  }
+
+  private renderReasons(reasons: ReasonGroups | null): void {
     const summary = element(
       "summary",
       "mcrh-closure-reasons__summary",
       this.localizer.get("Reasons_Summary"),
     );
-    details.append(summary);
 
-    if (reasons === undefined) {
-      details.append(
+    if (reasons === null) {
+      this.reasons.replaceChildren(
+        summary,
         element("p", "mcrh-closure-reasons__empty", this.localizer.get("Reasons_CachedOnly")),
       );
-      return details;
+      return;
     }
 
     const content = element("div", "mcrh-closure-reasons__content");
@@ -197,8 +230,7 @@ export class ClosureReadinessView {
       this.renderReasonGroup("Blockers_Heading", reasons.blockers, "NoBlockers"),
       this.renderReasonGroup("Warnings_Heading", reasons.warnings, "NoWarnings"),
     );
-    details.append(content);
-    return details;
+    this.reasons.replaceChildren(summary, content);
   }
 
   private renderReasonGroup(
@@ -219,14 +251,27 @@ export class ClosureReadinessView {
     const list = element("ul", "mcrh-closure-reason-list");
     for (const reason of reasons) {
       const item = element("li", "mcrh-closure-reason-list__item");
-      if (reason.code !== undefined) {
-        item.append(element("span", "mcrh-closure-reason-code", reason.code), " — ");
-      }
-      item.append(reason.message);
+      item.append(element("span", "mcrh-closure-reason-code", reason.code), " — ", reason.message);
       list.append(item);
     }
     section.append(list);
     return section;
+  }
+}
+
+function appendCount(list: HTMLElement, className: string): [HTMLElement, HTMLElement] {
+  const wrapper = element("div", `mcrh-closure-count ${className}`);
+  const value = element("dd", "mcrh-closure-count__value");
+  const label = element("dt", "mcrh-closure-count__label");
+  wrapper.append(value, label);
+  list.append(wrapper);
+  return [value, label];
+}
+
+// Live regions announce every text change, so only write when the text differs.
+function setText(target: HTMLElement, text: string): void {
+  if (target.textContent !== text) {
+    target.textContent = text;
   }
 }
 
@@ -245,13 +290,6 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function formatDateTime(value: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(value);
-}
-
 function isNonDataState(state: ReadinessState): boolean {
-  return state === "empty" || state === "error" || state === "loading" || state === "permission";
+  return state === "empty" || state === "error" || state === "permission";
 }

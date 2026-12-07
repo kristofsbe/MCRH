@@ -3,7 +3,10 @@ import { type ClosureApiPayload } from "./model";
 export const CUSTOM_API_UNIQUE_NAME = "mcrh_EvaluateComplaintClosure";
 export const QUALITY_COMPLAINT_ENTITY_SET = "mcrh_qualitycomplaints";
 
-export type ClosureApiErrorKind = "invalid-response" | "network" | "permission" | "server";
+export type ClosureApiErrorKind =
+  "invalid-argument" | "invalid-response" | "network" | "permission" | "server";
+
+const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export class ClosureApiError extends Error {
   public readonly kind: ClosureApiErrorKind;
@@ -18,11 +21,17 @@ export class ClosureApiError extends Error {
 }
 
 export interface ClosureApi {
+  /** @param complaintId A GUID as returned by normalizeGuid. */
   evaluate(complaintId: string, signal?: AbortSignal): Promise<ClosureApiPayload>;
 }
 
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
+/**
+ * Calls the bound custom API with fetch on the model-driven app's own origin,
+ * so the user's session authenticates the request. context.webAPI is not used
+ * because it cannot execute a custom API.
+ */
 export class DataverseClosureApi implements ClosureApi {
   private readonly fetcher: Fetcher;
 
@@ -31,14 +40,13 @@ export class DataverseClosureApi implements ClosureApi {
   }
 
   public async evaluate(complaintId: string, signal?: AbortSignal): Promise<ClosureApiPayload> {
-    const normalizedId = normalizeGuid(complaintId);
-    if (normalizedId === null) {
-      throw new ClosureApiError("invalid-response", "A valid Quality Complaint ID is required.");
+    if (!GUID_PATTERN.test(complaintId)) {
+      throw new ClosureApiError("invalid-argument", "A valid Quality Complaint ID is required.");
     }
 
     let response: Response;
     try {
-      response = await this.fetcher(buildEvaluationPath(normalizedId), {
+      response = await this.fetcher(buildEvaluationPath(complaintId), {
         body: "{}",
         credentials: "same-origin",
         headers: {
@@ -98,9 +106,7 @@ export function normalizeGuid(value: string | null | undefined): string | null {
   }
 
   const normalized = value.trim().replace(/^\{/, "").replace(/\}$/, "").toLowerCase();
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(normalized)
-    ? normalized
-    : null;
+  return GUID_PATTERN.test(normalized) ? normalized : null;
 }
 
 export function isAbortError(error: unknown): boolean {

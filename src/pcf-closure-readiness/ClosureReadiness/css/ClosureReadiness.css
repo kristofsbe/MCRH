@@ -13,6 +13,10 @@
   box-sizing: inherit;
 }
 
+.mcrh-closure-host [hidden] {
+  display: none;
+}
+
 .mcrh-closure-card {
   --mcrh-accent: #616161;
   --mcrh-soft-background: #f5f5f5;
@@ -175,6 +179,27 @@
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
   font-size: 0.6875rem;
   font-weight: 600;
+}
+
+.mcrh-closure-banner {
+  background: #fde7e9;
+  border-inline-start: 0.25rem solid #a4262c;
+  border-radius: 0.25rem;
+  color: #6e0811;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.625rem;
+}
+
+.mcrh-closure-banner:empty {
+  display: none;
+}
+
+.mcrh-closure-offline {
+  color: #424242;
+  font-size: 0.75rem;
+  margin: 0;
 }
 
 .mcrh-closure-actions {

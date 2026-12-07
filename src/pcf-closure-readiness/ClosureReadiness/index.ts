@@ -5,19 +5,36 @@ import {
   normalizeGuid,
   type ClosureApi,
 } from "./api";
-import { cachedFingerprint, readCachedData } from "./cachedData";
+import { readCachedData } from "./cachedData";
 import { type IInputs, type IOutputs } from "./generated/ManifestTypes";
 import { createLocalizer } from "./localization";
 import { fromApiPayload, type ClosureViewModel, type ReadinessState } from "./model";
-import { ClosureReadinessView } from "./view";
+import { ClosureReadinessView, type RefreshError } from "./view";
+
+// mcrh_closureevaluatedatutc uses the User Local behaviour: the platform hands
+// over the UTC instant and formatTime shows it in the user's time zone and
+// format settings.
+const USER_LOCAL: ComponentFramework.FormattingApi.Types.DateTimeFieldBehavior = 1;
+
+// Dataverse stores date-times to the second, while the custom API returns the
+// evaluation time with milliseconds.
+const TIMESTAMP_TOLERANCE_MS = 1000;
+
+// Model-driven forms pass the record id here. It is not in the published
+// typings, so it is read defensively.
+type ModeWithContextInfo = ComponentFramework.Mode & {
+  contextInfo?: { entityId?: string | null };
+};
 
 export class ClosureReadiness implements ComponentFramework.StandardControl<IInputs, IOutputs> {
   private abortController?: AbortController;
   private readonly api: ClosureApi;
   private cachedModel: ClosureViewModel = stateModel("empty");
   private context?: ComponentFramework.Context<IInputs>;
-  private fingerprint = "";
-  private localOverride?: ClosureViewModel;
+  // The last custom API result for this record. It carries the reasons, which
+  // the cached columns do not have.
+  private result?: ClosureViewModel;
+  private refreshError?: RefreshError;
   private recordId: string | null = null;
   private view?: ClosureReadinessView;
 
@@ -32,41 +49,40 @@ export class ClosureReadiness implements ComponentFramework.StandardControl<IInp
     container: HTMLDivElement,
   ): void {
     this.context = context;
-    this.view = new ClosureReadinessView(container, createLocalizer(context.resources));
+    this.view = new ClosureReadinessView(
+      container,
+      createLocalizer(context.resources),
+      (value) => context.formatting.formatTime(value, USER_LOCAL),
+      this.refresh,
+    );
   }
 
   public updateView(context: ComponentFramework.Context<IInputs>): void {
     this.context = context;
 
-    const nextRecordId = normalizeGuid(context.parameters.complaintId.raw);
+    const nextRecordId = normalizeGuid((context.mode as ModeWithContextInfo).contextInfo?.entityId);
     if (nextRecordId !== this.recordId) {
       this.abortController?.abort();
       this.abortController = undefined;
-      this.localOverride = undefined;
+      this.result = undefined;
+      this.refreshError = undefined;
       this.recordId = nextRecordId;
     }
 
-    const nextFingerprint = cachedFingerprint(context.parameters);
-    if (nextFingerprint !== this.fingerprint) {
-      this.fingerprint = nextFingerprint;
-      if (
-        !shouldPreserveLocalResult(this.localOverride, context.parameters.closureEvaluatedAt.raw)
-      ) {
-        this.localOverride = undefined;
-      }
-    }
-
     const cached = readCachedData(context.parameters);
-    switch (cached.kind) {
-      case "error":
-        this.cachedModel = stateModel("error");
-        break;
-      case "permission":
-        this.cachedModel = stateModel("permission");
-        break;
-      case "ready":
-        this.cachedModel = this.recordId === null ? stateModel("empty") : cached.model;
-        break;
+    this.cachedModel =
+      cached.kind !== "ready"
+        ? stateModel(cached.kind)
+        : this.recordId === null
+          ? stateModel("empty")
+          : cached.model;
+
+    // Keep the API result until the saved columns hold a later evaluation.
+    if (
+      this.result !== undefined &&
+      isNewerEvaluation(context.parameters.closureEvaluatedAt.raw, this.result.evaluatedAt)
+    ) {
+      this.result = undefined;
     }
 
     this.render();
@@ -89,34 +105,30 @@ export class ClosureReadiness implements ComponentFramework.StandardControl<IInp
   };
 
   private async evaluateClosure(): Promise<void> {
-    const context = this.context;
     const recordId = this.recordId;
-    if (context === undefined || recordId === null || context.client.isOffline()) {
-      this.localOverride = stateModel(context?.client.isOffline() === true ? "error" : "empty");
-      this.render();
+    if (recordId === null) {
       return;
     }
 
     this.abortController?.abort();
     const controller = new AbortController();
     this.abortController = controller;
-    this.localOverride = stateModel("loading");
+    // Clear the banner first so a repeated failure is announced again.
+    this.refreshError = undefined;
     this.render();
 
     try {
-      const response = await this.api.evaluate(recordId, controller.signal);
-      if (controller.signal.aborted || recordId !== this.recordId) {
+      const payload = await this.api.evaluate(recordId, controller.signal);
+      if (controller.signal.aborted) {
         return;
       }
-      this.localOverride = fromApiPayload(response);
+      this.result = fromApiPayload(payload);
     } catch (error: unknown) {
       if (isAbortError(error) || controller.signal.aborted) {
         return;
       }
-
-      this.localOverride = stateModel(
-        error instanceof ClosureApiError && error.kind === "permission" ? "permission" : "error",
-      );
+      this.refreshError =
+        error instanceof ClosureApiError && error.kind === "permission" ? "permission" : "error";
     } finally {
       if (this.abortController === controller) {
         this.abortController = undefined;
@@ -132,13 +144,13 @@ export class ClosureReadiness implements ComponentFramework.StandardControl<IInp
       return;
     }
 
-    const model = this.localOverride ?? this.cachedModel;
-    const offline = context.client.isOffline();
-    view.render(model, {
-      disabled:
-        context.mode.isControlDisabled || this.recordId === null || model.state === "permission",
-      offline,
-      onRefresh: this.refresh,
+    // Privileges are enforced by the custom API: a 401/403 shows a banner and
+    // the button stays available for a retry.
+    view.render(this.result ?? this.cachedModel, {
+      busy: this.abortController !== undefined,
+      canRefresh: this.recordId !== null,
+      offline: context.client.isOffline(),
+      refreshError: this.refreshError,
     });
   }
 }
@@ -152,20 +164,9 @@ function stateModel(state: ReadinessState): ClosureViewModel {
   };
 }
 
-function shouldPreserveLocalResult(
-  localResult: ClosureViewModel | undefined,
-  cachedEvaluatedAt: Date | null,
-): boolean {
-  if (localResult?.state === "loading") {
-    return true;
+function isNewerEvaluation(cached: Date | null, result: Date | null): boolean {
+  if (cached === null || result === null) {
+    return false;
   }
-
-  const localTime = localResult?.reasons === undefined ? null : localResult.evaluatedAt?.getTime();
-  const cachedTime = cachedEvaluatedAt?.getTime();
-  return (
-    localTime !== null &&
-    localTime !== undefined &&
-    cachedTime !== undefined &&
-    Math.abs(localTime - cachedTime) < 1000
-  );
+  return cached.getTime() - result.getTime() >= TIMESTAMP_TOLERANCE_MS;
 }
