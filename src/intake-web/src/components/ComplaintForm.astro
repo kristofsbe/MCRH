@@ -1,0 +1,150 @@
+<section class="form-card" aria-labelledby="form-title">
+  <div class="form-heading">
+    <p class="eyebrow">Quality support</p>
+    <h2 id="form-title">Tell us what happened</h2>
+    <p>
+      Fields marked <span aria-hidden="true">*</span><span class="sr-only">required</span> are required.
+    </p>
+  </div>
+
+  <aside id="portfolio-notice" class="portfolio-notice" role="note" aria-labelledby="portfolio-notice-title">
+    <div class="status-icon" aria-hidden="true">!</div>
+    <div>
+      <h3 id="portfolio-notice-title">Portfolio demo</h3>
+      <p>This site is part of a portfolio project and runs locally. Enter synthetic data only — no real names, email addresses, customers or incidents.</p>
+    </div>
+  </aside>
+
+  <div id="error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+    <h3>There’s a problem</h3>
+    <ul id="error-summary-list"></ul>
+  </div>
+
+  <div id="submission-error" class="submission-panel" role="alert" tabindex="-1" hidden>
+    <div class="status-icon" aria-hidden="true">!</div>
+    <div>
+      <h3 id="submission-error-title">We couldn’t submit your complaint</h3>
+      <p id="submission-error-message"></p>
+      <p id="submission-correlation" class="technical-reference" hidden></p>
+      <button id="retry-button" class="button button-secondary" type="button" hidden>Try again</button>
+    </div>
+  </div>
+
+  <form id="intake-form" novalidate>
+    <fieldset>
+      <legend>About you</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="reporterName">Your name <span aria-hidden="true">*</span></label>
+          <input id="reporterName" name="reporterName" autocomplete="name" maxlength="120" required />
+          <p class="field-error" id="reporterName-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reporterEmail">Email address <span aria-hidden="true">*</span></label>
+          <input id="reporterEmail" name="reporterEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" required />
+          <p class="field-hint" id="reporterEmail-hint">We’ll use this to respond to your complaint.</p>
+          <p class="field-error" id="reporterEmail-error" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="company">Company <span class="optional">Optional</span></label>
+          <input id="company" name="company" autocomplete="organization" maxlength="160" />
+          <p class="field-error" id="company-error" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Product details</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="legalEntity">Legal entity <span aria-hidden="true">*</span></label>
+          <input id="legalEntity" name="legalEntity" value="BE01" autocapitalize="characters" maxlength="8" required />
+          <p class="field-hint" id="legalEntity-hint">For example, BE01.</p>
+          <p class="field-error" id="legalEntity-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="itemNumber">Product or item number <span aria-hidden="true">*</span></label>
+          <input id="itemNumber" name="itemNumber" maxlength="50" required />
+          <p class="field-error" id="itemNumber-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="batchNumber">Batch number <span class="optional">Optional</span></label>
+          <input id="batchNumber" name="batchNumber" maxlength="50" />
+          <p class="field-error" id="batchNumber-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="serialNumber">Serial number <span class="optional">Optional</span></label>
+          <input id="serialNumber" name="serialNumber" maxlength="50" />
+          <p class="field-error" id="serialNumber-error" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What went wrong?</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="perceivedSeverity">How serious does it appear? <span aria-hidden="true">*</span></label>
+          <select id="perceivedSeverity" name="perceivedSeverity" required>
+            <option value="">Select an option</option>
+            <option value="Minor">Minor — inconvenience or cosmetic issue</option>
+            <option value="Moderate">Moderate — reduced use or repeat issue</option>
+            <option value="Major">Major — unusable product or significant impact</option>
+            <option value="Severe">Severe — potential safety or widespread impact</option>
+          </select>
+          <p class="field-error" id="perceivedSeverity-error" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="description">Describe the issue <span aria-hidden="true">*</span></label>
+          <textarea id="description" name="description" rows="6" minlength="10" maxlength="4000" required aria-describedby="description-hint"></textarea>
+          <div class="field-meta"><p class="field-hint" id="description-hint">Include when it occurred and what you observed. Do not include sensitive medical or payment information.</p><span data-count-for="description">0 / 4,000</span></div>
+          <p class="field-error" id="description-error" hidden></p>
+        </div>
+        <div class="field field-wide">
+          <label for="customerImpact">Impact on you or your operations <span class="optional">Optional</span></label>
+          <textarea id="customerImpact" name="customerImpact" rows="4" maxlength="2000" aria-describedby="customerImpact-hint"></textarea>
+          <div class="field-meta"><p class="field-hint" id="customerImpact-hint">For example, downtime, delayed delivery or quantity affected.</p><span data-count-for="customerImpact">0 / 2,000</span></div>
+          <p class="field-error" id="customerImpact-error" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="consent-box field">
+      <input id="consentAccepted" name="consentAccepted" type="checkbox" required />
+      <div>
+        <label for="consentAccepted">I agree that MCRH may use these details to investigate and respond to this complaint. <span aria-hidden="true">*</span></label>
+        <p>Complaint details are used only for quality support and investigation.</p>
+        <p class="field-error" id="consentAccepted-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button id="submit-button" class="button button-primary" type="submit">
+        <span class="button-label">Submit complaint</span>
+        <span class="button-pending" hidden><span class="spinner" aria-hidden="true"></span> Sending…</span>
+      </button>
+      <p id="form-status" class="sr-only" role="status" aria-live="polite"></p>
+      <p>We’ll show a reference as soon as the complaint is accepted.</p>
+    </div>
+  </form>
+
+  <section id="success-panel" class="success-panel" tabindex="-1" hidden aria-labelledby="success-title">
+    <div class="success-mark" aria-hidden="true">✓</div>
+    <p id="success-eyebrow" class="eyebrow">Complaint received</p>
+    <h2 id="success-title">Thank you for telling us</h2>
+    <p id="success-message">Your complaint has been accepted for review. Keep this reference for future contact.</p>
+    <div class="reference-card">
+      <span id="reference-label">Complaint reference</span>
+      <strong id="complaint-reference"></strong>
+    </div>
+    <p id="accepted-time"></p>
+    <p id="success-correlation" class="technical-reference"></p>
+    <p id="success-follow-up">A quality representative will review the information and contact you using the email provided.</p>
+  </section>
+</section>
+
+<script>
+  import { initIntakeForm } from "../scripts/intake-form";
+
+  initIntakeForm();
+</script>

@@ -1,0 +1,9 @@
+# Used by BuildKit when building with -f src/intake-web/Dockerfile from the repo root.
+**/node_modules
+**/dist
+**/.astro
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.git

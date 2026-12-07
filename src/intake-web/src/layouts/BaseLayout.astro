@@ -1,0 +1,31 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Submit a product quality complaint to MCRH Customer Quality Support." />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#102a43" />
+    <title>Report a product quality issue | MCRH</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to complaint form</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="MCRH Support home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span><strong>MCRH</strong><small>Customer quality support</small></span>
+      </a>
+    </header>
+    <main id="main-content">
+      <slot />
+    </main>
+    <footer>
+      <p>MCRH Customer Quality Support</p>
+      <p>Portfolio demo. Enter synthetic data only.</p>
+    </footer>
+  </body>
+</html>

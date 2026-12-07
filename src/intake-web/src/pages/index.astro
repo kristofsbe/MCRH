@@ -1,0 +1,37 @@
+---
+import ComplaintForm from "../components/ComplaintForm.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+export const prerender = true;
+
+const steps = [
+  { title: "Submit", body: "Your details go to the MCRH quality team." },
+  { title: "Get a reference", body: "Save the complaint reference shown on screen." },
+  { title: "We investigate", body: "A representative reviews the product and batch context." },
+];
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Product quality matters</p>
+      <h1>Report a product quality issue</h1>
+      <p class="hero-copy">
+        Share the product details and what happened. The quality team reviews each report and follows up.
+      </p>
+      <ul class="trust-list" aria-label="What happens next">
+        {steps.map((step, index) => (
+          <li><span aria-hidden="true">{index + 1}</span><p><strong>{step.title}</strong>{step.body}</p></li>
+        ))}
+      </ul>
+    </div>
+    <aside class="urgent-card" aria-labelledby="urgent-title">
+      <span aria-hidden="true">i</span>
+      <div>
+        <h2 id="urgent-title">Immediate danger?</h2>
+        <p>Stop using the product and follow your organisation’s emergency and safety procedures before submitting this form.</p>
+      </div>
+    </aside>
+  </section>
+  <ComplaintForm />
+</BaseLayout>
