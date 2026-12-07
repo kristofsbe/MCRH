@@ -1,0 +1,29 @@
+{
+  "name": "mcrh-architecture-explainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Architecture animation for MCRH, built with Remotion.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render:mp4": "remotion render McrhArchitecture ../../docs/media/mcrh-architecture.mp4 --codec=h264 --crf=26",
+    "render:poster": "remotion still McrhArchitecture ../../docs/media/mcrh-architecture-poster.png --frame=1020",
+    "render:gif": "node scripts/render-gif.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

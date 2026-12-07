@@ -1,0 +1,5 @@
+# Standalone pnpm root for the explainer: it is deliberately not part of the
+# repository workspace. esbuild ships a prebuilt binary, so no install script runs.
+packages: []
+allowBuilds:
+  esbuild: false
