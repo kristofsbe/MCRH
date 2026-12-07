@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="e1470f53-ed7e-f111-ab0e-002248a08324">
+  <appmoduleuniquename>mcrh_QualityOperations</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>mcrh_QualityOperations</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_mcrh_QualityOperations</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

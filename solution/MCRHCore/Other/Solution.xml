@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.26104.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26104.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00159">
+  <SolutionManifest>
+    <UniqueName>MCRHCore</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="MCRH Core" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0.0.2</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>KristofMCRHDemo</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Kristof MCRH Demo" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="Publisher for the Manufacturing Complaint Resolution Hub demo." languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>mcrh</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10000</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="account" behavior="1" />
+      <RootComponent type="1" schemaName="contact" behavior="1" />
+      <RootComponent type="1" schemaName="mcrh_batchsnapshot" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_correctiveaction" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_customerresolution" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_integrationevent" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_integrationfailure" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_integrationrequest" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_investigationtask" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_manufacturinginvestigation" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_productsnapshot" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_qualitycomplaint" behavior="0" />
+      <RootComponent type="1" schemaName="mcrh_technicalaudit" behavior="0" />
+      <RootComponent type="1" schemaName="systemuser" behavior="1" />
+      <RootComponent type="20" id="{0cdefb24-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="20" id="{4a7f18ad-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="20" id="{573333b5-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="20" id="{c45de83e-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="20" id="{e7768fcb-ee7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="20" id="{f1a79452-ef7e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{152668e0-437f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{18e81a6c-417f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{635e0cc5-407f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{7d1b6405-427f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{80ac54b6-607f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{9a242cb8-427f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{9d6960e9-3f7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{d4f04719-437f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{d68a3997-417f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{e25a3703-457f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="29" id="{f3b2c82e-5d7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="300" schemaName="mcrh_mcrhmobilequalitycapture_116ac" behavior="0" />
+      <RootComponent type="372" id="{2820b386-067f-f111-ab0e-000d3adb3365}" schemaName="mcrh_mcrh-20integration-20api" behavior="0" />
+      <RootComponent type="60" id="{510af467-527f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="61" schemaName="mcrh_/scripts/quality-complaint-form.js" behavior="0" />
+      <RootComponent type="62" schemaName="mcrh_QualityOperations" behavior="0" />
+      <RootComponent type="66" schemaName="mcrh_Mcrh.BatchImpactExplorer" behavior="0" />
+      <RootComponent type="66" schemaName="mcrh_mcrh.Pcf.ClosureReadiness" behavior="0" />
+      <RootComponent type="70" id="{04422a8c-137f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="70" id="{180df53f-f27e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="70" id="{6a273c38-f27e-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="70" id="{c3515a3e-107f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="70" id="{e119aa77-137f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="70" id="{f7fe6c9e-137f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="80" schemaName="mcrh_QualityOperations" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_actioncriticality" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_actionstatus" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_actiontype" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_approvalstatus" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_closurereadiness" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_complaintlifecycle" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_complaintsource" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_errorcategory" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_eventdirection" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_eventstate" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_integrationoperation" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_integrationstate" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_investigationlevel" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_investigationstatus" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_lifecyclestate" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_outcome" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_perceivedseverity" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_qualitystatus" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_resolutiontype" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_risklevel" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_taskstatus" behavior="0" />
+      <RootComponent type="9" schemaName="mcrh_tasktype" behavior="0" />
+      <RootComponent type="91" id="{93a4ac44-187f-f111-ab0e-000d3adb3365}" schemaName="Mcrh.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" behavior="0" />
+      <RootComponent type="92" id="{0aae467f-1c7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="92" id="{0ff0b3ff-1a7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="92" id="{1869b923-1c7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="92" id="{35ada22e-1d7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="92" id="{498fabe8-1c7f-f111-ab0e-000d3adb3365}" behavior="0" />
+      <RootComponent type="92" id="{ce9929ad-1b7f-f111-ab0e-000d3adb3365}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="1" schemaName="account" displayName="Account" parentSchemaName="" solution="System (5.0)" />
+        <Dependent type="1" schemaName="account" displayName="Account" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="contact" displayName="Contact" parentSchemaName="" solution="msdynce_PortalPrivacyExtensions (9.2.10.0)" />
+        <Dependent type="1" schemaName="contact" displayName="Contact" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="systemuser" displayName="SystemUser" parentSchemaName="" solution="msdyn_PowerAdminSettingsEmail (2.2.3602.2)" />
+        <Dependent type="1" schemaName="systemuser" displayName="SystemUser" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)">
+          <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
+        </Required>
+        <Dependent type="80" schemaName="mcrh_QualityOperations" displayName="Quality Operations" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=mcrh_QualityOperations,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="mcrh_QualityOperations" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

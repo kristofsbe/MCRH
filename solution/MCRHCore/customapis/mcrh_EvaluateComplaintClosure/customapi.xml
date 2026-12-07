@@ -1,0 +1,19 @@
+<customapi uniquename="mcrh_EvaluateComplaintClosure">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>1</bindingtype>
+  <boundentitylogicalname>mcrh_qualitycomplaint</boundentitylogicalname>
+  <description default="Evaluate Complaint Closure">
+    <label description="Evaluate Complaint Closure" languagecode="1033" />
+  </description>
+  <displayname default="Evaluate Complaint Closure">
+    <label description="Evaluate Complaint Closure" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>Evaluate Complaint Closure</name>
+  <plugintypeid>
+    <plugintypeexportkey>01ACE9C0417F20192B97606B573789929D9303E898F96E5D41806CF6806C5E2B</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

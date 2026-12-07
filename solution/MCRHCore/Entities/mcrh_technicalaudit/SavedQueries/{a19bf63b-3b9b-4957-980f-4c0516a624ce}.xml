@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{a19bf63b-3b9b-4957-980f-4c0516a624ce}</savedqueryid>
+    <layoutxml>
+      <grid name="mcrh_technicalaudits" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="mcrh_technicalaudit" id="mcrh_technicalauditid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>2</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_technicalaudit">
+          <attribute name="mcrh_technicalauditid" />
+          <attribute name="mcrh_name" />
+          <attribute name="createdon" />
+          <order attribute="mcrh_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Technical Audit Associated View" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

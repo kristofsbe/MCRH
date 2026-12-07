@@ -1,0 +1,11 @@
+<environmentvariabledefinition schemaname="mcrh_AzureFunctionBaseUrl">
+  <defaultvalue>https://&lt;function-app-host&gt;</defaultvalue>
+  <displayname default="Azure Function Base URL">
+    <label description="Azure Function Base URL" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

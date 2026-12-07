@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{e27cc662-5971-4204-b1cc-b089c41c6301}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="result" id="mcrh_correctiveactionid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_correctiveaction">
+          <attribute name="mcrh_correctiveactionid" />
+          <attribute name="mcrh_name" />
+          <attribute name="createdon" />
+          <order attribute="mcrh_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Inactive Corrective Actions" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

@@ -1,0 +1,110 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mcrh_sharedcommondataserviceforapps"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_demo_complaint_is_added": {
+          "metadata": {
+            "operationMetadataId": "654ac36a-335a-4921-8d5f-d11c6ad70227"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "mcrh_qualitycomplaint",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "startswith(mcrh_name,'QC-DEMO-')"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Create_demo_technical_audit": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "03154edc-5d27-4629-97be-a7cf8bbc91e8"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "mcrh_technicalaudits",
+              "item/mcrh_correlationid": "@triggerOutputs()?['body/mcrh_correlationid']",
+              "item/mcrh_name": "AUD-DEMO-COMPLAINT",
+              "item/mcrh_occurredatutc": "@utcNow()",
+              "item/mcrh_operation": "DemoComplaintAudit",
+              "item/mcrh_outcome": 100000000,
+              "item/mcrh_sourcecomponent": "mcrh_DemoComplaintAudit"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Create_demo_integration_event": {
+          "runAfter": {
+            "Create_demo_technical_audit": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "283d579a-5831-4450-8768-71dd0798ec44"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "mcrh_integrationevents",
+              "item/mcrh_correlationid": "@triggerOutputs()?['body/mcrh_correlationid']",
+              "item/mcrh_direction": 100000001,
+              "item/mcrh_eventtype": "MCRH.Demo.ComplaintAudited",
+              "item/mcrh_externaleventid": "DEMO-COMPLAINT-EVENT",
+              "item/mcrh_name": "Demo complaint audit",
+              "item/mcrh_occurredatutc": "@utcNow()",
+              "item/mcrh_payloadhash": "8a1a592769d0106231f20058a69c7bbf8ca97d70c495e3579a580bc6a9de93b9",
+              "item/mcrh_state": 100000001,
+              "item/mcrh_payloadsummary": "{\"eventType\":\"MCRH.Demo.ComplaintAudited\",\"mode\":\"synthetic\",\"version\":\"1.0.0\"}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

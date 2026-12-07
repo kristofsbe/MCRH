@@ -1,0 +1,360 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mcrh_sharedcommondataserviceforapps"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Every_day_at_0730_UTC": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "UTC",
+            "startTime": "2026-07-14T07:30:00Z",
+            "schedule": {
+              "hours": [
+                "7"
+              ],
+              "minutes": [
+                30
+              ]
+            }
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "UTC",
+            "startTime": "2026-07-14T07:30:00Z",
+            "schedule": {
+              "hours": [
+                "7"
+              ],
+              "minutes": [
+                30
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "002c964c-5398-473a-bc60-55f9b369d3b8"
+          },
+          "type": "Recurrence",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_flow_failed": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "1980200f-b380-4550-bb23-c293f48c0bd4"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "flowFailed",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Initialize_failure_code": {
+          "runAfter": {
+            "Initialize_flow_failed": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "99928191-2c65-4692-bdf6-8aeadd300cae"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "failureCode",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Try": {
+          "actions": {
+            "List_demo_overdue_actions": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "2c353a7e-ce92-49c0-815c-735dc1bba8e6"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "mcrh_correctiveactions",
+                  "$select": "mcrh_name,mcrh_dueatutc,mcrh_status,mcrh_verified",
+                  "$filter": "startswith(mcrh_name,'DEMO-FLOW-') and mcrh_dueatutc lt @{utcNow()} and mcrh_verified eq false and mcrh_status ne 100000004 and mcrh_status ne 100000005",
+                  "$orderby": "mcrh_dueatutc asc",
+                  "$top": 50
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 4,
+                  "interval": "PT10S",
+                  "maximumInterval": "PT2M"
+                }
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "If_demo_overdue_actions_exist": {
+              "actions": {
+                "Create_demo_overdue_found_audit": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "5f9c3590-1138-4ad5-aed2-3546d223b2e1"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "mcrh_technicalaudits",
+                      "item/mcrh_correlationid": "@concat('demo-overdue-', workflow().run.name)",
+                      "item/mcrh_name": "@concat('AUD-DEMO-OVERDUE-', formatDateTime(utcNow(), 'yyyyMMddHHmmss'))",
+                      "item/mcrh_occurredatutc": "@utcNow()",
+                      "item/mcrh_operation": "DemoOverdueActionAudit",
+                      "item/mcrh_outcome": 100000000,
+                      "item/mcrh_sourcecomponent": "mcrh_DemoOverdueActionAudit",
+                      "item/mcrh_entitylogicalname": "mcrh_correctiveaction",
+                      "item/mcrh_entityreference": "@concat('count=', string(length(outputs('List_demo_overdue_actions')?['body/value'])))",
+                      "item/mcrh_message": "@concat('Dataverse-only demo found ', string(length(outputs('List_demo_overdue_actions')?['body/value'])), ' open overdue action(s).')"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "exponential",
+                      "count": 4,
+                      "interval": "PT10S",
+                      "maximumInterval": "PT2M"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "List_demo_overdue_actions": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Create_demo_no_overdue_audit": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "3d10fa67-5afc-4094-81f9-32c18da200e6"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "mcrh_technicalaudits",
+                        "item/mcrh_correlationid": "@concat('demo-overdue-', workflow().run.name)",
+                        "item/mcrh_name": "@concat('AUD-DEMO-NONE-', formatDateTime(utcNow(), 'yyyyMMddHHmmss'))",
+                        "item/mcrh_occurredatutc": "@utcNow()",
+                        "item/mcrh_operation": "DemoOverdueActionAudit",
+                        "item/mcrh_outcome": 100000002,
+                        "item/mcrh_sourcecomponent": "mcrh_DemoOverdueActionAudit",
+                        "item/mcrh_entitylogicalname": "mcrh_correctiveaction",
+                        "item/mcrh_entityreference": "count=0",
+                        "item/mcrh_message": "No open overdue demo corrective actions were found."
+                      },
+                      "authentication": "@parameters('$authentication')",
+                      "retryPolicy": {
+                        "type": "exponential",
+                        "count": 4,
+                        "interval": "PT10S",
+                        "maximumInterval": "PT2M"
+                      }
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "greater": [
+                  "@length(outputs('List_demo_overdue_actions')?['body/value'])",
+                  0
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "7e127e41-c9bc-4d14-82ed-a5602373da48"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Initialize_failure_code": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "47bdc04b-3a91-484b-9817-a872887d5e45"
+          },
+          "type": "Scope"
+        },
+        "Catch": {
+          "actions": {
+            "Set_demo_overdue_failed": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "69dcbbae-0991-449b-a284-31ae10d1d294"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "flowFailed",
+                "value": true
+              }
+            },
+            "Set_demo_overdue_failure_code": {
+              "runAfter": {
+                "Set_demo_overdue_failed": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "092d1a03-d69f-422d-bfa6-563b8f9610cf"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "failureCode",
+                "value": "MCRH_DEMO_OVERDUE_AUDIT_FAILED"
+              }
+            }
+          },
+          "runAfter": {
+            "Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b58cd1f4-054f-416b-8e8d-d21db75cc8a5"
+          },
+          "type": "Scope"
+        },
+        "Finally": {
+          "actions": {
+            "Compose_demo_overdue_run_reference": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "be94617c-dc13-4308-9bc9-4b2882a9d4f6"
+              },
+              "type": "Compose",
+              "inputs": "@concat('correlation=demo-overdue-', workflow().run.name, '; run=', workflow().run.name)"
+            },
+            "Terminate_when_demo_overdue_failed": {
+              "actions": {
+                "Terminate_demo_overdue_failed": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "b02fa116-321c-451f-a5c5-c39b0a24e48e"
+                  },
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "@{variables('failureCode')}",
+                      "message": "Use the synthetic correlation ID to inspect the secured Dataverse actions."
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Compose_demo_overdue_run_reference": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@variables('flowFailed')",
+                  true
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d4242f57-36c9-4b8b-a51c-5ea275eda82d"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Catch": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1d2de5c4-d89f-4322-bc6c-4afc4704c5ba"
+          },
+          "type": "Scope"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

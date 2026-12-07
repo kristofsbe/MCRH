@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{c3e9219a-52b5-499f-a791-72bbafa16a26}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="result" id="mcrh_qualitycomplaintid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="mcrh_legalentity" width="150" />
+          <cell name="mcrh_itemnumber" width="150" />
+          <cell name="mcrh_batchnumber" width="150" />
+          <cell name="mcrh_calculatedrisk" width="150" />
+          <cell name="mcrh_lifecycle" width="150" />
+        </row>
+        <controlDescriptions>
+          <controlDescription>
+            <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
+              <parameters />
+            </customControl>
+            <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}" formFactor="0">
+              <parameters />
+            </customControl>
+            <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}" formFactor="1">
+              <parameters />
+            </customControl>
+            <customControl formFactor="2" name="mcrh_Mcrh.BatchImpactExplorer">
+              <parameters>
+                <data-set name="complaints">
+                  <ViewId>00000000-0000-0000-0000-000000000000</ViewId>
+                  <mcrh_name>mcrh_name</mcrh_name>
+                  <mcrh_legalentity>mcrh_legalentity</mcrh_legalentity>
+                  <mcrh_itemnumber>mcrh_itemnumber</mcrh_itemnumber>
+                  <mcrh_batchnumber>mcrh_batchnumber</mcrh_batchnumber>
+                  <mcrh_calculatedrisk>mcrh_calculatedrisk</mcrh_calculatedrisk>
+                  <mcrh_lifecycle>mcrh_lifecycle</mcrh_lifecycle>
+                </data-set>
+              </parameters>
+            </customControl>
+          </controlDescription>
+        </controlDescriptions>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_qualitycomplaint">
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_name" />
+          <attribute name="mcrh_legalentity" />
+          <attribute name="mcrh_itemnumber" />
+          <attribute name="mcrh_batchnumber" />
+          <attribute name="mcrh_calculatedrisk" />
+          <attribute name="mcrh_lifecycle" />
+          <order attribute="mcrh_batchnumber" descending="false" />
+          <filter type="and">
+            <condition attribute="mcrh_batchnumber" operator="not-null" />
+            <condition attribute="mcrh_lifecycle" operator="ne" value="100000008" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Batch Cluster Complaints" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="MCRH contract view Batch Cluster Complaints." languagecode="1033" />
+    </Descriptions>
+  </savedquery>
+</savedqueries>

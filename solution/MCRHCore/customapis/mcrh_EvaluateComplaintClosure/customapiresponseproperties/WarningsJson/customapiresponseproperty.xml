@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="WarningsJson">
+  <description default="WarningsJson">
+    <label description="WarningsJson" languagecode="1033" />
+  </description>
+  <displayname default="WarningsJson">
+    <label description="WarningsJson" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.WarningsJson</name>
+  <type>10</type>
+</customapiresponseproperty>

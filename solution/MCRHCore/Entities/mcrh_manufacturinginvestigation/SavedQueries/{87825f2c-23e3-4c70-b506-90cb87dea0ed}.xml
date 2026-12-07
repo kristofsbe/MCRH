@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{87825f2c-23e3-4c70-b506-90cb87dea0ed}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="result" id="mcrh_manufacturinginvestigationid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="mcrh_qualitycomplaintid" width="150" />
+          <cell name="mcrh_status" width="150" />
+          <cell name="mcrh_level" width="150" />
+          <cell name="mcrh_assignedinvestigatorid" width="150" />
+          <cell name="mcrh_startedatutc" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_manufacturinginvestigation">
+          <attribute name="mcrh_manufacturinginvestigationid" />
+          <attribute name="mcrh_name" />
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_status" />
+          <attribute name="mcrh_level" />
+          <attribute name="mcrh_assignedinvestigatorid" />
+          <attribute name="mcrh_startedatutc" />
+          <order attribute="mcrh_startedatutc" descending="false" />
+          <filter type="and">
+            <condition attribute="mcrh_status" operator="in">
+              <value>100000000</value>
+              <value>100000001</value>
+            </condition>
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Active Investigations" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="MCRH contract view Active Investigations." languagecode="1033" />
+    </Descriptions>
+  </savedquery>
+</savedqueries>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="Mcrh.Plugins.PublishComplaintIntegrationRequest: Update of mcrh_qualitycomplaint" SdkMessageProcessingStepId="{35ada22e-1d7f-f111-ab0e-000d3adb3365}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>20bebb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeExportKey>B18F8F1541B29FE479A472B2D5F980B7DF7047B5456B96EA8C5E95C7B9262893</PluginTypeExportKey>
+  <PrimaryEntity>mcrh_qualitycomplaint</PrimaryEntity>
+  <AsyncAutoDelete>1</AsyncAutoDelete>
+  <Description>Mcrh.Plugins.PublishComplaintIntegrationRequest: Update of mcrh_qualitycomplaint</Description>
+  <FilteringAttributes>mcrh_batchnumber,mcrh_itemnumber,mcrh_legalentity,mcrh_serialnumber</FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>1</Mode>
+  <Rank>10</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>40</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <SdkMessageProcessingStepImages>
+    <SdkMessageProcessingStepImage Name="PostImage">
+      <SdkMessageProcessingStepImageId>{3615d846-1d7f-f111-ab0e-000d3adb3365}</SdkMessageProcessingStepImageId>
+      <Attributes>mcrh_batchnumber,mcrh_name,mcrh_correlationid,mcrh_integrationstate,mcrh_itemnumber,mcrh_legalentity,mcrh_serialnumber</Attributes>
+      <EntityAlias>PostImage</EntityAlias>
+      <ImageType>1</ImageType>
+      <MessagePropertyName>Target</MessagePropertyName>
+      <IsCustomizable>1</IsCustomizable>
+    </SdkMessageProcessingStepImage>
+  </SdkMessageProcessingStepImages>
+</SdkMessageProcessingStep>

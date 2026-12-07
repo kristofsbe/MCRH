@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{00fb4b10-6704-4c85-abb6-7761025b5c84}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="result" id="mcrh_integrationfailureid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="mcrh_qualitycomplaintid" width="150" />
+          <cell name="mcrh_category" width="150" />
+          <cell name="mcrh_lastoccurredatutc" width="150" />
+          <cell name="mcrh_resolutionnotes" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_integrationfailure">
+          <attribute name="mcrh_integrationfailureid" />
+          <attribute name="mcrh_name" />
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_category" />
+          <attribute name="mcrh_lastoccurredatutc" />
+          <attribute name="mcrh_resolutionnotes" />
+          <order attribute="mcrh_lastoccurredatutc" descending="true" />
+          <filter type="and">
+            <condition attribute="mcrh_resolved" operator="eq" value="1"></condition>
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Resolved Integration Failures" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="MCRH contract view Resolved Integration Failures." languagecode="1033" />
+    </Descriptions>
+  </savedquery>
+</savedqueries>

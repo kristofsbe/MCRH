@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="ReadyForClosure">
+  <description default="mcrh_EvaluateComplaintClosure.ReadyForClosure">
+    <label description="mcrh_EvaluateComplaintClosure.ReadyForClosure" languagecode="1033" />
+  </description>
+  <displayname default="ReadyForClosure">
+    <label description="ReadyForClosure" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.ReadyForClosure</name>
+  <type>0</type>
+</customapiresponseproperty>

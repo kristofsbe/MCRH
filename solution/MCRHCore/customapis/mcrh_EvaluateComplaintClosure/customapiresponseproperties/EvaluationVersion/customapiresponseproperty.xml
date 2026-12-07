@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="EvaluationVersion">
+  <description default="EvaluationVersion">
+    <label description="EvaluationVersion" languagecode="1033" />
+  </description>
+  <displayname default="EvaluationVersion">
+    <label description="EvaluationVersion" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.EvaluationVersion</name>
+  <type>10</type>
+</customapiresponseproperty>

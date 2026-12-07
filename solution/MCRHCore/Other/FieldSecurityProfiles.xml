@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FieldSecurityProfiles xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FieldSecurityProfile name="MCRH Integration Diagnostics" description="Protects integration error details; memberships assigned only at the approved security checkpoint." fieldsecurityprofileid="{180df53f-f27e-f111-ab0e-000d3adb3365}">
+    <FieldPermissions />
+  </FieldSecurityProfile>
+  <FieldSecurityProfile name="MCRH Integration Diagnostics Full" description="Full access to secured integration diagnostics for approved operator and integration principals." fieldsecurityprofileid="{04422a8c-137f-f111-ab0e-000d3adb3365}">
+    <FieldPermissions>
+      <FieldPermission>
+        <EntityName>mcrh_integrationrequest</EntityName>
+        <AttributeName>mcrh_lasterror</AttributeName>
+        <CanRead>4</CanRead>
+        <CanUpdate>4</CanUpdate>
+        <CanCreate>4</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+      <FieldPermission>
+        <EntityName>mcrh_integrationfailure</EntityName>
+        <AttributeName>mcrh_technicaldetail</AttributeName>
+        <CanRead>4</CanRead>
+        <CanUpdate>4</CanUpdate>
+        <CanCreate>4</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+    </FieldPermissions>
+  </FieldSecurityProfile>
+  <FieldSecurityProfile name="MCRH Integration Diagnostics Read Only" description="Read-only access to secured integration diagnostics for approved quality managers." fieldsecurityprofileid="{f7fe6c9e-137f-f111-ab0e-000d3adb3365}">
+    <FieldPermissions>
+      <FieldPermission>
+        <EntityName>mcrh_integrationfailure</EntityName>
+        <AttributeName>mcrh_technicaldetail</AttributeName>
+        <CanRead>4</CanRead>
+        <CanUpdate>0</CanUpdate>
+        <CanCreate>0</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+      <FieldPermission>
+        <EntityName>mcrh_integrationrequest</EntityName>
+        <AttributeName>mcrh_lasterror</AttributeName>
+        <CanRead>4</CanRead>
+        <CanUpdate>0</CanUpdate>
+        <CanCreate>0</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+    </FieldPermissions>
+  </FieldSecurityProfile>
+  <FieldSecurityProfile name="MCRH Reporter PII" description="Protects reporter email; memberships assigned only at the approved security checkpoint." fieldsecurityprofileid="{6a273c38-f27e-f111-ab0e-000d3adb3365}">
+    <FieldPermissions />
+  </FieldSecurityProfile>
+  <FieldSecurityProfile name="MCRH Reporter PII Create Only" description="Create-only access to secured reporter email for the approved website application principal." fieldsecurityprofileid="{e119aa77-137f-f111-ab0e-000d3adb3365}">
+    <FieldPermissions>
+      <FieldPermission>
+        <EntityName>mcrh_qualitycomplaint</EntityName>
+        <AttributeName>mcrh_reporteremail</AttributeName>
+        <CanRead>0</CanRead>
+        <CanUpdate>0</CanUpdate>
+        <CanCreate>4</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+    </FieldPermissions>
+  </FieldSecurityProfile>
+  <FieldSecurityProfile name="MCRH Reporter PII Full" description="Full access to secured reporter email for approved quality and integration principals." fieldsecurityprofileid="{c3515a3e-107f-f111-ab0e-000d3adb3365}">
+    <FieldPermissions>
+      <FieldPermission>
+        <EntityName>mcrh_qualitycomplaint</EntityName>
+        <AttributeName>mcrh_reporteremail</AttributeName>
+        <CanRead>4</CanRead>
+        <CanUpdate>4</CanUpdate>
+        <CanCreate>4</CanCreate>
+        <CanReadUnmasked>0</CanReadUnmasked>
+      </FieldPermission>
+    </FieldPermissions>
+  </FieldSecurityProfile>
+</FieldSecurityProfiles>

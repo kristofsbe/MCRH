@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mapping for pac solution pack. The plug-in package is a build output of src/Mcrh.Plugins
+     (dotnet build src/Mcrh.Plugins -c Release) and is not committed.
+     The "to" path is resolved relative to the folder being packed (solution/MCRHCore).
+     If the file is missing, pac packs without it and does not fail, so use solution/pack.sh, which checks. -->
+<Mapping>
+  <FileToFile map="pluginpackages/mcrh_Mcrh.Plugins/package/mcrh_Mcrh.Plugins.nupkg"
+              to="../../src/Mcrh.Plugins/bin/Release/Mcrh.Plugins.1.0.0.nupkg" />
+</Mapping>

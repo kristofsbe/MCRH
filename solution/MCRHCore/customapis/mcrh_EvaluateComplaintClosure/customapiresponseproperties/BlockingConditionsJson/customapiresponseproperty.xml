@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="BlockingConditionsJson">
+  <description default="BlockingConditionsJson">
+    <label description="BlockingConditionsJson" languagecode="1033" />
+  </description>
+  <displayname default="BlockingConditionsJson">
+    <label description="BlockingConditionsJson" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.BlockingConditionsJson</name>
+  <type>10</type>
+</customapiresponseproperty>

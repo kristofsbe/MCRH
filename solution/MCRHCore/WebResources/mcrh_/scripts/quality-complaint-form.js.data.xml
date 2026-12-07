@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{2c155424-567f-f111-ab0e-000d3adb3365}</WebResourceId>
+  <Name>mcrh_/scripts/quality-complaint-form.js</Name>
+  <DisplayName>MCRH Quality Complaint Form Guidance</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mcrh_scriptsquality-complaint-formjs2C155424-567F-F111-AB0E-000D3ADB3365</FileName>
+</WebResource>

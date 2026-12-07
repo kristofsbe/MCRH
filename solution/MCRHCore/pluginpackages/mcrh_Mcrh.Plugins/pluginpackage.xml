@@ -1,0 +1,9 @@
+<pluginpackage uniquename="mcrh_Mcrh.Plugins">
+  <exportkeyversion>1</exportkeyversion>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_Mcrh.Plugins</name>
+  <package mimetype="application/octet-stream">mcrh_Mcrh.Plugins.nupkg</package>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <version>1.0.0</version>
+</pluginpackage>

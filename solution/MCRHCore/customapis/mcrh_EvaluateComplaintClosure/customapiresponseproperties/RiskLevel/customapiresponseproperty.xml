@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="RiskLevel">
+  <description default="RiskLevel">
+    <label description="RiskLevel" languagecode="1033" />
+  </description>
+  <displayname default="RiskLevel">
+    <label description="RiskLevel" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.RiskLevel</name>
+  <type>7</type>
+</customapiresponseproperty>

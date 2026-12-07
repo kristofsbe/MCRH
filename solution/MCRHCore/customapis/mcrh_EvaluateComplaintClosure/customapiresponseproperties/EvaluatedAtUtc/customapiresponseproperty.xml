@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="EvaluatedAtUtc">
+  <description default="EvaluatedAtUtc">
+    <label description="EvaluatedAtUtc" languagecode="1033" />
+  </description>
+  <displayname default="EvaluatedAtUtc">
+    <label description="EvaluatedAtUtc" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>mcrh_EvaluateComplaintClosure.EvaluatedAtUtc</name>
+  <type>1</type>
+</customapiresponseproperty>

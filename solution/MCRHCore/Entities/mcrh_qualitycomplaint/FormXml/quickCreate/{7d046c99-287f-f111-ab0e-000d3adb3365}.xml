@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{7d046c99-287f-f111-ab0e-000d3adb3365}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{ee37a641-c25e-4959-adcd-2eb589341663}" showlabel="false" name="New Tab" labelid="{1cf4b836-18a7-45d0-8d4b-a8fa9c091ab0}">
+          <labels>
+            <label description="New Tab" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="34%">
+              <sections>
+                <section showlabel="true" columns="1" showbar="false" IsUserDefined="false" labelwidth="130" id="{d8437542-3183-4067-8b2c-d7b3c26a8002}" name="tab_1_column_1_section_1" labelid="{43e4d4c9-a28d-4fa7-a466-dc502753b632}">
+                  <labels>
+                    <label description="New Section" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{c8798567-9b7b-4789-b715-09ed802c8674}" labelid="{67a019ed-e1f3-47fd-af85-f46e067fd437}">
+                        <labels>
+                          <label description="Complaint Reference" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{92cfb15e-5aea-4594-a513-534a2dc0f229}" labelid="{57b3339d-442c-4b6c-86a6-204b2295bbf0}">
+                        <labels>
+                          <label description="Description" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_description" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_description" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{29dad613-704c-482c-a6a0-b96f5c12c760}" labelid="{aead5014-e171-4dc0-ba0b-c15dbb732c2a}">
+                        <labels>
+                          <label description="Reporter Name" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_reportername" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_reportername" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{473b9061-92e7-4774-9e1c-f49d6feebff5}" labelid="{59b31b91-0768-4f4c-8f4f-2a4f001cd2e5}">
+                        <labels>
+                          <label description="Perceived Severity" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_perceivedseverity" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_perceivedseverity" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{22603cce-557d-4e93-82aa-7a556129ef91}" locklevel="0" colspan="1" rowspan="1" labelid="{b540a326-6e75-4098-8f0f-e2fd45b021e4}">
+                        <labels>
+                          <label description="Source" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_source" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_source" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1f4c9acf-124e-4e69-b064-5dc68a154077}" locklevel="0" colspan="1" rowspan="1" labelid="{5347090c-f121-475b-802c-9474ae27de44}">
+                        <labels>
+                          <label description="Reporter Email" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_reporteremail" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_reporteremail" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6c1f4918-224b-4767-8286-a1f3c681b681}" locklevel="0" colspan="1" rowspan="1" labelid="{6694c810-7f4c-4dcc-ae11-9424329ca047}">
+                        <labels>
+                          <label description="Legal Entity" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_legalentity" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_legalentity" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{2384f44a-fb17-4ce0-b257-e4d756f9ca69}" locklevel="0" colspan="1" rowspan="1" labelid="{f82bc56a-8bb1-4987-817f-0c6dd7f03fe7}">
+                        <labels>
+                          <label description="Item Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_itemnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_itemnumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4a598a0b-aced-4f29-8101-4e8af7a0df5e}" locklevel="0" colspan="1" rowspan="1" labelid="{e7413829-78f3-46f7-8366-854a0f8722ff}">
+                        <labels>
+                          <label description="Consent Accepted" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_consentaccepted" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="mcrh_consentaccepted" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8f4c7f12-6ddf-415e-9e9c-56cea8bdcfb1}" locklevel="0" colspan="1" rowspan="1" labelid="{3402a2f8-dbcd-4567-bac4-dd11977af0ab}">
+                        <labels>
+                          <label description="Correlation ID" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_correlationid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_correlationid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e2aa7f45-3383-48ee-92bb-975fc84c6451}" locklevel="0" colspan="1" rowspan="1" labelid="{74a8876a-cf31-4b14-b71d-4a2572dea66e}">
+                        <labels>
+                          <label description="Company" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_company" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_company" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e193aad8-2ccd-4bc9-91a7-d18680b722ce}" locklevel="0" colspan="1" rowspan="1" labelid="{8d356d47-b737-4f20-b7fc-063570e82294}">
+                        <labels>
+                          <label description="Serial Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_serialnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_serialnumber" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c2ab7745-b509-485e-b0ae-376009e4a390}" locklevel="0" colspan="1" rowspan="1" labelid="{885ae0bf-94b2-4809-9f73-870a3427f2d8}">
+                        <labels>
+                          <label description="Batch Number" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_batchnumber" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_batchnumber" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="33%">
+              <sections>
+                <section id="{8f833a57-3b15-495f-bd4f-c3ed5dd7c9ad}" name="tab_1_column_2_section_1" columns="1" showlabel="true" showbar="false" IsUserDefined="0" labelwidth="130" labelid="{a191f091-edc9-4bfe-a28c-d4f6bd2634d8}">
+                  <labels>
+                    <label description="New Section" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{cd9b2011-be50-4d81-99f8-520852021c08}" labelid="{c1e43999-e450-4623-95b1-29665fbe47ef}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="33%">
+              <sections>
+                <section id="{73574718-3576-46d3-8130-4ecae0c888b5}" name="tab_1_column_3_section_1" columns="1" showlabel="true" showbar="false" IsUserDefined="0" labelwidth="130" labelid="{1bf21787-f0a2-49b2-841a-0926eb16d444}">
+                  <labels>
+                    <label description="New Section" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e4571590-58fb-4051-a03e-b3d537eb7663}" labelid="{e3c8cbc3-bce8-4e74-b9ff-3818cc66b8c8}">
+                        <labels>
+                          <label description="" languagecode="1033" />
+                        </labels>
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Role Id="{627090ff-40a3-4053-8790-584edc5be201}" />
+        <Role Id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Quality Complaint Quick Create" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="MCRH Quality Operations quick complaint capture" languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

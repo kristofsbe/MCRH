@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>2820b386-067f-f111-ab0e-000d3adb3365</connectorid>
+  <description></description>
+  <displayname>MCRH Integration API</displayname>
+  <iconbrandcolor>#007ee5</iconbrandcolor>
+  <name>mcrh_mcrh-20integration-20api</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/mcrh_mcrh-20integration-20api_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/mcrh_mcrh-20integration-20api_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/mcrh_mcrh-20integration-20api_policytemplateinstances.json</policytemplateinstances>
+</Connector>

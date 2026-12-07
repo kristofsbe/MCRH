@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{4d71e4f6-8450-4659-adaf-e4366f9b9892}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
+        <row name="result" id="mcrh_qualitycomplaintid">
+          <cell name="mcrh_name" width="300" />
+          <cell name="mcrh_calculatedrisk" width="150" />
+          <cell name="mcrh_closurereadiness" width="150" />
+          <cell name="mcrh_blockercount" width="150" />
+          <cell name="mcrh_warningcount" width="150" />
+          <cell name="mcrh_closureevaluatedatutc" width="150" />
+          <cell name="ownerid" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mcrh_qualitycomplaint">
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_name" />
+          <attribute name="mcrh_calculatedrisk" />
+          <attribute name="mcrh_closurereadiness" />
+          <attribute name="mcrh_blockercount" />
+          <attribute name="mcrh_warningcount" />
+          <attribute name="mcrh_closureevaluatedatutc" />
+          <attribute name="ownerid" />
+          <order attribute="mcrh_closurereadiness" descending="false" />
+          <filter type="and">
+            <condition attribute="mcrh_lifecycle" operator="eq" value="100000006"></condition>
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Closure Review Queue" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="MCRH contract view Closure Review Queue." languagecode="1033" />
+    </Descriptions>
+  </savedquery>
+</savedqueries>

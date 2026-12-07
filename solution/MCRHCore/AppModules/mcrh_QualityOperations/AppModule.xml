@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModule>
+  <UniqueName>mcrh_QualityOperations</UniqueName>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <WebResourceId>953b9fac-1e5e-e611-80d6-00155ded156f</WebResourceId>
+  <OptimizedFor></OptimizedFor>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <FormFactor>1</FormFactor>
+  <ClientType>4</ClientType>
+  <NavigationType>0</NavigationType>
+  <AppModuleComponents>
+    <AppModuleComponent type="1" schemaName="account" />
+    <AppModuleComponent type="1" schemaName="contact" />
+    <AppModuleComponent type="1" schemaName="mcrh_batchsnapshot" />
+    <AppModuleComponent type="1" schemaName="mcrh_correctiveaction" />
+    <AppModuleComponent type="1" schemaName="mcrh_customerresolution" />
+    <AppModuleComponent type="1" schemaName="mcrh_integrationevent" />
+    <AppModuleComponent type="1" schemaName="mcrh_integrationfailure" />
+    <AppModuleComponent type="1" schemaName="mcrh_integrationrequest" />
+    <AppModuleComponent type="1" schemaName="mcrh_investigationtask" />
+    <AppModuleComponent type="1" schemaName="mcrh_manufacturinginvestigation" />
+    <AppModuleComponent type="1" schemaName="mcrh_productsnapshot" />
+    <AppModuleComponent type="1" schemaName="mcrh_qualitycomplaint" />
+    <AppModuleComponent type="1" schemaName="mcrh_technicalaudit" />
+    <AppModuleComponent type="1" schemaName="systemuser" />
+    <AppModuleComponent type="60" id="{9db7bec2-247f-f111-ab0e-000d3adb3365}" />
+    <AppModuleComponent type="60" id="{510af467-527f-f111-ab0e-000d3adb3365}" />
+    <AppModuleComponent type="60" id="{57ff8604-24d3-432a-a0f0-574be6c69f89}" />
+    <AppModuleComponent type="62" schemaName="mcrh_QualityOperations" />
+  </AppModuleComponents>
+  <AppModuleRoleMaps>
+    <Role id="{627090ff-40a3-4053-8790-584edc5be201}" />
+    <Role id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
+  </AppModuleRoleMaps>
+  <LocalizedNames>
+    <LocalizedName description="Quality Operations" languagecode="1033" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description description="MCRH model-driven quality operations application." languagecode="1033" />
+  </Descriptions>
+  <appsettings>
+    <appsetting settingdefinitionid.uniquename="AppChannel">
+      <iscustomizable>1</iscustomizable>
+      <value>1</value>
+    </appsetting>
+  </appsettings>
+</AppModule>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="Mcrh.Plugins.InitializeInvestigation: Create of mcrh_qualitycomplaint" SdkMessageProcessingStepId="{0aae467f-1c7f-f111-ab0e-000d3adb3365}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>9ebdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeExportKey>46998613A3023E35D024D5527FC9A0508EAC6FF6711D2FD535063741C07DDC67</PluginTypeExportKey>
+  <PrimaryEntity>mcrh_qualitycomplaint</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <Description>Mcrh.Plugins.InitializeInvestigation: Create of mcrh_qualitycomplaint</Description>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>10</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>40</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <SdkMessageProcessingStepImages>
+    <SdkMessageProcessingStepImage Name="PostImage">
+      <SdkMessageProcessingStepImageId>{dde247b0-1c7f-f111-ab0e-000d3adb3365}</SdkMessageProcessingStepImageId>
+      <Attributes>mcrh_calculatedrisk,mcrh_name,mcrh_correlationid,mcrh_responsedueatutc</Attributes>
+      <EntityAlias>PostImage</EntityAlias>
+      <ImageType>1</ImageType>
+      <MessagePropertyName>id</MessagePropertyName>
+      <IsCustomizable>1</IsCustomizable>
+    </SdkMessageProcessingStepImage>
+  </SdkMessageProcessingStepImages>
+</SdkMessageProcessingStep>

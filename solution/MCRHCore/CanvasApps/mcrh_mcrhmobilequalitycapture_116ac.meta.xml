@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>mcrh_mcrhmobilequalitycapture_116ac</Name>
+  <AppVersion>2026-07-14T10:36:44Z</AppVersion>
+  <Status>Ready</Status>
+  <CreatedByClientVersion>3.26065.8.0</CreatedByClientVersion>
+  <MinClientVersion>3.26065.8.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1511","primaryDeviceHeight":"1121","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26065.8","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","sienaVersion":"20260714T064848Z-3.26065.8.0"}</Tags>
+  <IsCdsUpgraded>0</IsCdsUpgraded>
+  <GalleryItemId xsi:nil="true"></GalleryItemId>
+  <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
+  <DisplayName>MCRH Mobile Quality Capture</DisplayName>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
+  <Publisher xsi:nil="true"></Publisher>
+  <AuthorizationReferences>[]</AuthorizationReferences>
+  <ConnectionReferences>{}</ConnectionReferences>
+  <DatabaseReferences>{"default.cds":{"databaseDetails":{"referenceType":"Environmental","environmentName":"default.cds","overrideValues":{"status":"NotSpecified","environmentVariableName":""}},"dataSources":{"Batch Snapshots":{"entitySetName":"mcrh_batchsnapshots","logicalName":"mcrh_batchsnapshot"},"Product Snapshots":{"entitySetName":"mcrh_productsnapshots","logicalName":"mcrh_productsnapshot"},"Quality Complaints":{"entitySetName":"mcrh_qualitycomplaints","logicalName":"mcrh_qualitycomplaint"},"Corrective Actions":{"entitySetName":"mcrh_correctiveactions","logicalName":"mcrh_correctiveaction"},"Notes":{"entitySetName":"annotations","logicalName":"annotation"}}}}</DatabaseReferences>
+  <AppComponents>[]</AppComponents>
+  <AppComponentDependencies>[]</AppComponentDependencies>
+  <CanConsumeAppPass>1</CanConsumeAppPass>
+  <CanvasAppType>0</CanvasAppType>
+  <BypassConsent>0</BypassConsent>
+  <AdminControlBypassConsent>0</AdminControlBypassConsent>
+  <EmbeddedApp xsi:nil="true"></EmbeddedApp>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <CdsDependencies>{"cdsdependencies":[{"logicalname":"mcrh_batchsnapshot","componenttype":1},{"logicalname":"mcrh_productsnapshot","componenttype":1},{"logicalname":"mcrh_qualitycomplaint","componenttype":1},{"logicalname":"mcrh_correctiveaction","componenttype":1},{"logicalname":"annotation","componenttype":1}]}</CdsDependencies>
+  <IsCustomizable>1</IsCustomizable>
+  <BackgroundImageUri>/CanvasApps/mcrh_mcrhmobilequalitycapture_116ac_BackgroundImageUri</BackgroundImageUri>
+  <DocumentUri>/CanvasApps/mcrh_mcrhmobilequalitycapture_116ac_DocumentUri.msapp</DocumentUri>
+  <AdditionalUris>
+    <AdditionalUri>/CanvasApps/mcrh_mcrhmobilequalitycapture_116ac_AdditionalUris0_identity.json</AdditionalUri>
+  </AdditionalUris>
+</CanvasApp>
