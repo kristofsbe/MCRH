@@ -15,6 +15,21 @@ Integration Event, Integration Failure, Technical Audit. Each has main, quick-cr
 forms and its views. Account, Contact and User are included without subcomponents because the
 custom tables relate to them. 22 global choices (option sets).
 
+Forms and views:
+- Every main form shows all custom columns of its table in labelled sections, most with a header
+  (status, owner and the like). The Quality Complaint form has subgrids for the complaint's
+  investigations, corrective actions, customer resolutions and integration requests, events and
+  failures. The Manufacturing Investigation form lists its tasks and corrective actions, the
+  Integration Request form its failures, and the snapshot forms the complaints that use them.
+  Investigation tasks relate only to the investigation, so the complaint form has no task subgrid.
+- The system views (active, inactive, advanced find, associated, lookup, quick find) of every
+  table show the columns that identify and track a row: the parent complaint or investigation,
+  status, type, dates and owner. Quick find also searches the parent lookups and reference
+  columns (correlation ID, item, batch and the like). Secured columns (reporter email, last
+  error, technical detail) are kept out of views and quick find.
+- Date and time columns use the User Local behaviour, so their labels do not say "UTC" even
+  where the schema name ends in `utc`.
+
 Alternate keys:
 
 | Table | Key columns |
@@ -168,7 +183,19 @@ on purpose:
    - Plug-in step images were trimmed to the columns the plug-ins read, and the steps changed as
      described under Plug-ins.
    - The custom connector got `getComplaintStatus` and the function key on `submitComplaint`.
-6. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
+6. **Forms, views and labels after the first import.** Not tested by an import yet:
+   - The main forms of every table except Quality Complaint were default stubs (Name, sometimes
+     Owner), and every table's system views showed only Name and Created On. They were filled
+     in as described under Components. On the complaint form the investigations, corrective
+     actions and customer resolutions subgrids got their own sections; the last two were
+     labelled "Manufacturing Investigations", and the investigations subgrid used a view that
+     hid completed investigations.
+   - "Complaint - lock fields when closed or cancelled" also locked Lifecycle and had no else
+     branch, so after the plug-in refused a close the form stayed read-only. Lifecycle is no
+     longer locked, and the rule unlocks the same 30 columns otherwise.
+   - Display names ending in "UTC" or "(UTC)" lost the suffix (see above). Schema names did not
+     change.
+7. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
    the `src/Mcrh.Plugins` build output. The PCF `bundle.js` files are committed, but as production
    builds of `src/pcf-*` (see below), not the bundles from the export.
 
