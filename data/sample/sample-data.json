@@ -1,0 +1,4678 @@
+{
+  "version": "1.0.0",
+  "syntheticOnly": true,
+  "description": "Deterministic synthetic sample data for MCRHCore. All names, emails and URLs are fictitious (example.invalid).",
+  "importOrder": [
+    "accounts",
+    "contacts",
+    "products",
+    "batches",
+    "complaints",
+    "investigations",
+    "tasks",
+    "correctiveActions",
+    "resolutions",
+    "integrationRequests",
+    "integrationEvents",
+    "integrationFailures",
+    "technicalAudits"
+  ],
+  "resetOrder": [
+    "technicalAudits",
+    "integrationFailures",
+    "integrationEvents",
+    "integrationRequests",
+    "resolutions",
+    "correctiveActions",
+    "tasks",
+    "investigations",
+    "complaints",
+    "batches",
+    "products",
+    "contacts",
+    "accounts"
+  ],
+  "expectedCounts": {
+    "accounts": 8,
+    "contacts": 12,
+    "products": 15,
+    "batches": 20,
+    "complaints": 30,
+    "investigations": 10,
+    "tasks": 35,
+    "correctiveActions": 18,
+    "resolutions": 8,
+    "integrationEvents": 20,
+    "integrationFailures": 5,
+    "integrationRequests": 5,
+    "technicalAudits": 5
+  },
+  "records": {
+    "accounts": [
+      {
+        "seedKey": "account-01",
+        "id": "d5d8eda4-415d-582a-b482-20e48352ca27",
+        "values": {
+          "name": "Synthetic Manufacturing Account 01",
+          "accountnumber": "DEMO-ACCOUNT-01"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-02",
+        "id": "2cf92c09-8dbc-5856-800d-453c238967b3",
+        "values": {
+          "name": "Synthetic Manufacturing Account 02",
+          "accountnumber": "DEMO-ACCOUNT-02"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-03",
+        "id": "61cc977c-5a6f-548a-baed-6da053d108da",
+        "values": {
+          "name": "Synthetic Manufacturing Account 03",
+          "accountnumber": "DEMO-ACCOUNT-03"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-04",
+        "id": "90870cdb-d2fb-599b-89da-205e4c4f9ab7",
+        "values": {
+          "name": "Synthetic Manufacturing Account 04",
+          "accountnumber": "DEMO-ACCOUNT-04"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-05",
+        "id": "46763af2-77e0-5ee9-a35b-8b8b189ae5b5",
+        "values": {
+          "name": "Synthetic Manufacturing Account 05",
+          "accountnumber": "DEMO-ACCOUNT-05"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-06",
+        "id": "f1f8e348-b30e-5b55-8ac0-6b04427b40d9",
+        "values": {
+          "name": "Synthetic Manufacturing Account 06",
+          "accountnumber": "DEMO-ACCOUNT-06"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-07",
+        "id": "e6b76db6-3af5-5817-8238-a495979a334d",
+        "values": {
+          "name": "Synthetic Manufacturing Account 07",
+          "accountnumber": "DEMO-ACCOUNT-07"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "account-08",
+        "id": "a81bc09d-ce8a-55b2-b2c5-dced00f72d8e",
+        "values": {
+          "name": "Synthetic Manufacturing Account 08",
+          "accountnumber": "DEMO-ACCOUNT-08"
+        },
+        "lookups": {}
+      }
+    ],
+    "contacts": [
+      {
+        "seedKey": "contact-01",
+        "id": "7d83bb04-6253-5c8c-99a6-194065226b10",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 01",
+          "emailaddress1": "synthetic.contact01@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-02",
+        "id": "11ba4768-e914-5dcf-bef4-e40f299a3dbe",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 02",
+          "emailaddress1": "synthetic.contact02@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-03",
+        "id": "8e66a2e5-6ac9-59d9-bffb-8cfcbf24a801",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 03",
+          "emailaddress1": "synthetic.contact03@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-04",
+        "id": "3316c213-19a1-5614-bf6d-5af688492215",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 04",
+          "emailaddress1": "synthetic.contact04@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-05",
+        "id": "4e8d6e63-e852-55f8-a263-69b7d141f0ad",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 05",
+          "emailaddress1": "synthetic.contact05@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-05"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-06",
+        "id": "3adfbf48-e197-5d0d-a736-d8858153e7b0",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 06",
+          "emailaddress1": "synthetic.contact06@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-06"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-07",
+        "id": "9fbb7065-1183-5b48-8bda-d9c08249c6a9",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 07",
+          "emailaddress1": "synthetic.contact07@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-07"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-08",
+        "id": "3f1fa7e9-3cc8-5327-b8b8-27c63aaf5261",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 08",
+          "emailaddress1": "synthetic.contact08@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-08"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-09",
+        "id": "1402b244-1909-52d8-a7f1-dea13641ae23",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 09",
+          "emailaddress1": "synthetic.contact09@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-10",
+        "id": "60de0884-2e9c-5a8e-891b-9e91cfc97045",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 10",
+          "emailaddress1": "synthetic.contact10@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-11",
+        "id": "1fd955be-97d4-5f25-b5eb-edce9b54de51",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 11",
+          "emailaddress1": "synthetic.contact11@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          }
+        }
+      },
+      {
+        "seedKey": "contact-12",
+        "id": "b994a745-14e9-5b09-8801-278de1febd52",
+        "values": {
+          "firstname": "Synthetic",
+          "lastname": "Contact 12",
+          "emailaddress1": "synthetic.contact12@example.invalid"
+        },
+        "lookups": {
+          "parentcustomerid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          }
+        }
+      }
+    ],
+    "products": [
+      {
+        "seedKey": "be01-pump-mx400",
+        "id": "a79586c7-e5f1-5c39-8a34-db3cef11281a",
+        "values": {
+          "mcrh_name": "BE01 / PUMP-MX400",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_productname": "MX400 Pump",
+          "mcrh_productfamily": "PUMP",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-01T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "83c4ed3ca158de570a1aefb5d86bfecac988ab6ee29b23887275c443f401ca5f"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-valve-v100",
+        "id": "ab8c8a35-53ba-587f-90bb-6cca6496c472",
+        "values": {
+          "mcrh_name": "BE01 / VALVE-V100",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_productname": "V100 Valve",
+          "mcrh_productfamily": "VALVE",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-02T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "db184d5717b575fc4b411ee778359696821bb0251a6a99b0068c6c61267a34e3"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-pump-mx400",
+        "id": "de404f5a-1805-518b-88e4-2a96adbc2dd3",
+        "values": {
+          "mcrh_name": "NL01 / PUMP-MX400",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_productname": "MX400 Pump",
+          "mcrh_productfamily": "PUMP",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-03T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "8f68a8d882d2a3aa70af8884d0fe22a2b58486eba21558d6992b796c476cd33f"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-sensor-s200",
+        "id": "323a89f9-42cd-585e-b339-ee4b1dabbb8e",
+        "values": {
+          "mcrh_name": "BE01 / SENSOR-S200",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_productname": "S200 Sensor",
+          "mcrh_productfamily": "SENSOR",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-04T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "c7d3dccedd1998b5374eb96968f37cbbdbaf09515755ddcf27e4168fae7787b4"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-motor-m300",
+        "id": "a02f17da-710b-5f49-911a-6a68134ca222",
+        "values": {
+          "mcrh_name": "NL01 / MOTOR-M300",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_productname": "M300 Motor",
+          "mcrh_productfamily": "MOTOR",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-05T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "a57f312d1ad1c01ab28a437d7225de05174fa546f20d679b82e6c73b64921e00"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-valve-v100",
+        "id": "9582b521-238f-545c-9a97-f4ff57b4b45d",
+        "values": {
+          "mcrh_name": "NL01 / VALVE-V100",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_productname": "V100 Valve",
+          "mcrh_productfamily": "VALVE",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-06T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "8255f45ca14cfd6167172492e5294ed2444b13794b1b428b9d6c56136a902b19"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-motor-m300",
+        "id": "d13d13a3-83f6-5a89-8bff-efe326113c90",
+        "values": {
+          "mcrh_name": "BE01 / MOTOR-M300",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_productname": "M300 Motor",
+          "mcrh_productfamily": "MOTOR",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-07T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "e5a0a63fc9cd650269e2e1c911438ac8d10a9341fd45bf8228c7f2e59d333904"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-sensor-s200",
+        "id": "d079d25f-cac0-51ed-a399-05ebf805e4cb",
+        "values": {
+          "mcrh_name": "NL01 / SENSOR-S200",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_productname": "S200 Sensor",
+          "mcrh_productfamily": "SENSOR",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-08T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "7b20d1a19d0273a6dd7564bbfee7a08fbbe70ef7a287569ab376891974a2124a"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-filter-f100",
+        "id": "507fe7f7-d10c-5b35-9975-6d0ecd559253",
+        "values": {
+          "mcrh_name": "BE01 / FILTER-F100",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_productname": "F100 Filter",
+          "mcrh_productfamily": "FILTER",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-01T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "5d12e5eb8524e6028f6d7de7cf776fe40f63d8dc066a3dcc8a1d24f523646cd0"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-filter-f100",
+        "id": "3085facd-3fba-5347-a4e0-1ab1175852c4",
+        "values": {
+          "mcrh_name": "NL01 / FILTER-F100",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_productname": "F100 Filter",
+          "mcrh_productfamily": "FILTER",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-02T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "945b4acdfaaaae879145b6dd6525baa0549e16a6a30ad67062893a577cfbcdaf"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-seal-s500",
+        "id": "702b1205-1914-5e56-b97e-01c401f0bd82",
+        "values": {
+          "mcrh_name": "BE01 / SEAL-S500",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_productname": "S500 Seal",
+          "mcrh_productfamily": "SEAL",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-03T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "bffcefdbce53af94ddfabb670151aab3bd95a838c404205f506f30c8391e69d5"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-seal-s500",
+        "id": "cbb949bc-6678-5ceb-894c-2eb6424d5692",
+        "values": {
+          "mcrh_name": "NL01 / SEAL-S500",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_productname": "S500 Seal",
+          "mcrh_productfamily": "SEAL",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-04T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "71a2d017e234ab0ed0ea5486bdeb598b6c9c083727b261e4fb8c4a97eb4f7fd1"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-bearing-b200",
+        "id": "89051203-5bd5-590d-91da-fd2cf8e272a8",
+        "values": {
+          "mcrh_name": "BE01 / BEARING-B200",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_productname": "B200 Bearing",
+          "mcrh_productfamily": "BEARING",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-05T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "f19067799060e18f34ec291b0419c79d8e4cab3743d03fe397812ac66e320754"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-bearing-b200",
+        "id": "9c587184-8640-547a-8c70-a98510d70fca",
+        "values": {
+          "mcrh_name": "NL01 / BEARING-B200",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_productname": "B200 Bearing",
+          "mcrh_productfamily": "BEARING",
+          "mcrh_lifecyclestate": 100000000,
+          "mcrh_fnomodifiedatutc": "2026-07-06T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "dfd9ed4f4f4dd5b84a1ef0515b947acbaeba086283ef6dd78498aea48e8dd839"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-housing-h700",
+        "id": "320f298a-d8be-5b56-b74b-ec1b0254b3a4",
+        "values": {
+          "mcrh_name": "BE01 / HOUSING-H700",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "HOUSING-H700",
+          "mcrh_productname": "H700 Housing",
+          "mcrh_productfamily": "HOUSING",
+          "mcrh_lifecyclestate": 100000002,
+          "mcrh_fnomodifiedatutc": "2026-07-07T08:00:00Z",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z",
+          "mcrh_payloadhash": "7015341cfc4d8a4a380412b5587345d7f50555401f23428886fc04911adeaafb"
+        },
+        "lookups": {}
+      }
+    ],
+    "batches": [
+      {
+        "seedKey": "be01-pump-mx400-batch-260421",
+        "id": "c1efac03-3237-5795-a394-69fd0f8e1b01",
+        "values": {
+          "mcrh_name": "BE01 / PUMP-MX400 / BATCH-260421",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_productionordernumber": "PROD-DEMO-0001",
+          "mcrh_manufacturingdate": "2026-01-01",
+          "mcrh_qualitystatus": 100000002,
+          "mcrh_salesordernumber": "SO-DEMO-0001",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-01",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-valve-v100-batch-260510",
+        "id": "95ffb2f7-bdf8-5c59-9749-aab62dd29392",
+        "values": {
+          "mcrh_name": "BE01 / VALVE-V100 / BATCH-260510",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_batchnumber": "BATCH-260510",
+          "mcrh_productionordernumber": "PROD-DEMO-0002",
+          "mcrh_manufacturingdate": "2026-02-02",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0002",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-02",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-pump-mx400-batch-260421",
+        "id": "d3e01e95-64e8-54bd-9759-f19cd991dbb4",
+        "values": {
+          "mcrh_name": "NL01 / PUMP-MX400 / BATCH-260421",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_productionordernumber": "PROD-DEMO-0003",
+          "mcrh_manufacturingdate": "2026-03-03",
+          "mcrh_qualitystatus": 100000001,
+          "mcrh_salesordernumber": "SO-DEMO-0003",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-03",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-sensor-s200-batch-260601",
+        "id": "b566d8f1-27d3-5d78-9d71-d91a10b4863e",
+        "values": {
+          "mcrh_name": "BE01 / SENSOR-S200 / BATCH-260601",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_batchnumber": "BATCH-260601",
+          "mcrh_productionordernumber": "PROD-DEMO-0004",
+          "mcrh_manufacturingdate": "2026-04-04",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0004",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-04",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-motor-m300-batch-260602",
+        "id": "8c412213-3478-513f-852b-7e2966237c61",
+        "values": {
+          "mcrh_name": "NL01 / MOTOR-M300 / BATCH-260602",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_batchnumber": "BATCH-260602",
+          "mcrh_productionordernumber": "PROD-DEMO-0005",
+          "mcrh_manufacturingdate": "2026-05-05",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0005",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-05",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-valve-v100-batch-260511",
+        "id": "fa993541-7b9f-5bf9-854f-9fb9e7d962ef",
+        "values": {
+          "mcrh_name": "NL01 / VALVE-V100 / BATCH-260511",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_batchnumber": "BATCH-260511",
+          "mcrh_productionordernumber": "PROD-DEMO-0006",
+          "mcrh_manufacturingdate": "2026-06-06",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0006",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-06",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-motor-m300-batch-260512",
+        "id": "5ca28979-e7e9-51f2-9429-b6eebf0eaf77",
+        "values": {
+          "mcrh_name": "BE01 / MOTOR-M300 / BATCH-260512",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_batchnumber": "BATCH-260512",
+          "mcrh_productionordernumber": "PROD-DEMO-0007",
+          "mcrh_manufacturingdate": "2026-01-07",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0007",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-07",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-sensor-s200-batch-260603",
+        "id": "87a8bf48-7f3c-50a1-96d3-1b71e17be75c",
+        "values": {
+          "mcrh_name": "NL01 / SENSOR-S200 / BATCH-260603",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_batchnumber": "BATCH-260603",
+          "mcrh_productionordernumber": "PROD-DEMO-0008",
+          "mcrh_manufacturingdate": "2026-02-08",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0008",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-08",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-filter-f100-batch-260520",
+        "id": "e4f42335-e50d-5b85-88cf-8c2c8628a630",
+        "values": {
+          "mcrh_name": "BE01 / FILTER-F100 / BATCH-260520",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_batchnumber": "BATCH-260520",
+          "mcrh_productionordernumber": "PROD-DEMO-0009",
+          "mcrh_manufacturingdate": "2026-03-09",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0009",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-01",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-filter-f100-batch-260521",
+        "id": "617c0bd0-78ab-52b0-9561-0087ad064d2d",
+        "values": {
+          "mcrh_name": "NL01 / FILTER-F100 / BATCH-260521",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_batchnumber": "BATCH-260521",
+          "mcrh_productionordernumber": "PROD-DEMO-0010",
+          "mcrh_manufacturingdate": "2026-04-10",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0010",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-02",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-seal-s500-batch-260522",
+        "id": "6786e32c-7492-58ed-8b17-37c4ff50ee95",
+        "values": {
+          "mcrh_name": "BE01 / SEAL-S500 / BATCH-260522",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_batchnumber": "BATCH-260522",
+          "mcrh_productionordernumber": "PROD-DEMO-0011",
+          "mcrh_manufacturingdate": "2026-05-11",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0011",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-03",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-seal-s500-batch-260523",
+        "id": "f3c598a7-fed9-5865-b04e-064836ada7a3",
+        "values": {
+          "mcrh_name": "NL01 / SEAL-S500 / BATCH-260523",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_batchnumber": "BATCH-260523",
+          "mcrh_productionordernumber": "PROD-DEMO-0012",
+          "mcrh_manufacturingdate": "2026-06-12",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0012",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-04",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-bearing-b200-batch-260524",
+        "id": "517fcbeb-433f-5906-832c-610067581c0a",
+        "values": {
+          "mcrh_name": "BE01 / BEARING-B200 / BATCH-260524",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_batchnumber": "BATCH-260524",
+          "mcrh_productionordernumber": "PROD-DEMO-0013",
+          "mcrh_manufacturingdate": "2026-01-13",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0013",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-05",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-bearing-b200-batch-260525",
+        "id": "eb09b0e2-3bf6-5415-b009-8dc9b315045b",
+        "values": {
+          "mcrh_name": "NL01 / BEARING-B200 / BATCH-260525",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_batchnumber": "BATCH-260525",
+          "mcrh_productionordernumber": "PROD-DEMO-0014",
+          "mcrh_manufacturingdate": "2026-02-14",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0014",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-06",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-housing-h700-batch-260526",
+        "id": "59e1832f-914f-583b-9e60-70e9aa25281c",
+        "values": {
+          "mcrh_name": "BE01 / HOUSING-H700 / BATCH-260526",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "HOUSING-H700",
+          "mcrh_batchnumber": "BATCH-260526",
+          "mcrh_productionordernumber": "PROD-DEMO-0015",
+          "mcrh_manufacturingdate": "2026-03-15",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0015",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-07",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-pump-mx400-batch-260527",
+        "id": "68137755-9f6a-5024-abec-ae0b3f7ef288",
+        "values": {
+          "mcrh_name": "BE01 / PUMP-MX400 / BATCH-260527",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_batchnumber": "BATCH-260527",
+          "mcrh_productionordernumber": "PROD-DEMO-0016",
+          "mcrh_manufacturingdate": "2026-04-16",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0016",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-08",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-valve-v100-batch-260528",
+        "id": "28a9251b-6afd-5b7b-9f3a-32469266ab6e",
+        "values": {
+          "mcrh_name": "BE01 / VALVE-V100 / BATCH-260528",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_batchnumber": "BATCH-260528",
+          "mcrh_productionordernumber": "PROD-DEMO-0017",
+          "mcrh_manufacturingdate": "2026-05-17",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0017",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-01",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-pump-mx400-batch-260529",
+        "id": "b2552b39-fd6f-5fc2-8338-a4f8c839879c",
+        "values": {
+          "mcrh_name": "NL01 / PUMP-MX400 / BATCH-260529",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_batchnumber": "BATCH-260529",
+          "mcrh_productionordernumber": "PROD-DEMO-0018",
+          "mcrh_manufacturingdate": "2026-06-18",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0018",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-02",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "be01-sensor-s200-batch-260530",
+        "id": "9307d6f3-fa0e-525d-b486-bac32ad09e0b",
+        "values": {
+          "mcrh_name": "BE01 / SENSOR-S200 / BATCH-260530",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_batchnumber": "BATCH-260530",
+          "mcrh_productionordernumber": "PROD-DEMO-0019",
+          "mcrh_manufacturingdate": "2026-01-19",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0019",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-03",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "nl01-motor-m300-batch-260531",
+        "id": "72330652-b8ba-5c2b-9cec-7e9ee84f3d1d",
+        "values": {
+          "mcrh_name": "NL01 / MOTOR-M300 / BATCH-260531",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_batchnumber": "BATCH-260531",
+          "mcrh_productionordernumber": "PROD-DEMO-0020",
+          "mcrh_manufacturingdate": "2026-02-20",
+          "mcrh_qualitystatus": 100000000,
+          "mcrh_salesordernumber": "SO-DEMO-0020",
+          "mcrh_customeraccountnumber": "DEMO-ACCOUNT-04",
+          "mcrh_snapshotretrievedatutc": "2026-07-13T06:00:00Z"
+        },
+        "lookups": {}
+      }
+    ],
+    "complaints": [
+      {
+        "seedKey": "qc-demo-critical",
+        "id": "00eafc3b-44c7-58fc-a706-8a46c37e21b2",
+        "values": {
+          "mcrh_name": "QC-DEMO-CRITICAL",
+          "mcrh_source": 100000000,
+          "mcrh_reportername": "Synthetic Reporter 01",
+          "mcrh_reporteremail": "synthetic.reporter01@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 01",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0001",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-CRITICAL; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000003,
+          "mcrh_calculatedrisk": 100000003,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic production-stop impact for blocked-closure demonstration.",
+          "mcrh_lifecycle": 100000006,
+          "mcrh_rootcausecategory": null,
+          "mcrh_rootcausesummary": null,
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000001,
+          "mcrh_blockercount": 4,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": "2026-07-13T06:30:00Z",
+          "mcrh_correlationid": "demo-correlation-001",
+          "mcrh_integrationstate": 100000003,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-001"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-01"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-ready",
+        "id": "ede2e2ab-6ef4-5aae-9600-77cf8000e353",
+        "values": {
+          "mcrh_name": "QC-DEMO-READY",
+          "mcrh_source": 100000000,
+          "mcrh_reportername": "Synthetic Reporter 02",
+          "mcrh_reporteremail": "synthetic.reporter02@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 02",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0002",
+          "mcrh_batchnumber": "BATCH-260510",
+          "mcrh_description": "Synthetic complaint QC-DEMO-READY; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000006,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000003,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": "2026-07-13T06:30:00Z",
+          "mcrh_correlationid": "demo-correlation-002",
+          "mcrh_integrationstate": 100000003,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-002"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-02"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-valve-v100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-valve-v100-batch-260510"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-batch",
+        "id": "040ac6ae-ab3c-5fe1-9780-a0c6a1d4e555",
+        "values": {
+          "mcrh_name": "QC-DEMO-BATCH",
+          "mcrh_source": 100000000,
+          "mcrh_reportername": "Synthetic Reporter 03",
+          "mcrh_reporteremail": "synthetic.reporter03@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 03",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0003",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-BATCH; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-01T09:00:00Z",
+          "mcrh_closurereadiness": 100000002,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 1,
+          "mcrh_closureevaluatedatutc": "2026-07-13T06:30:00Z",
+          "mcrh_correlationid": "demo-correlation-003",
+          "mcrh_integrationstate": 100000003,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-003"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-03"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-throttle",
+        "id": "9f2310d1-f15d-5d07-84ff-09ddd46b2094",
+        "values": {
+          "mcrh_name": "QC-DEMO-THROTTLE",
+          "mcrh_source": 100000000,
+          "mcrh_reportername": "Synthetic Reporter 04",
+          "mcrh_reporteremail": "synthetic.reporter04@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 04",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0004",
+          "mcrh_batchnumber": "BATCH-260601",
+          "mcrh_description": "Synthetic complaint QC-DEMO-THROTTLE; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-004",
+          "mcrh_integrationstate": 100000003,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-004"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-04"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-sensor-s200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-sensor-s200-batch-260601"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-duplicate",
+        "id": "af029bbe-df27-5134-9bf5-c7951abb6c5c",
+        "values": {
+          "mcrh_name": "QC-DEMO-DUPLICATE",
+          "mcrh_source": 100000000,
+          "mcrh_reportername": "Synthetic Reporter 05",
+          "mcrh_reporteremail": "synthetic.reporter05@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 05",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_serialnumber": "SERIAL-DEMO-0005",
+          "mcrh_batchnumber": "BATCH-260602",
+          "mcrh_description": "Synthetic complaint QC-DEMO-DUPLICATE; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-005",
+          "mcrh_integrationstate": 100000003,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-duplicate-v1"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-05"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-05"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-motor-m300"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-motor-m300-batch-260602"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-001",
+        "id": "f0c9356d-c139-5cd0-8b97-717ff5da7111",
+        "values": {
+          "mcrh_name": "QC-DEMO-001",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 06",
+          "mcrh_reporteremail": "synthetic.reporter06@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 06",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0006",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-001; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000002,
+          "mcrh_calculatedrisk": 100000002,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-006",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-006"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-06"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-06"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-002",
+        "id": "1e8cad15-a2fa-5340-905b-4392d0b8130f",
+        "values": {
+          "mcrh_name": "QC-DEMO-002",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 07",
+          "mcrh_reporteremail": "synthetic.reporter07@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 07",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0007",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-002; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-007",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-007"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-07"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-07"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-003",
+        "id": "b399ec35-140e-5bcd-b00e-d70c012fba4a",
+        "values": {
+          "mcrh_name": "QC-DEMO-003",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 08",
+          "mcrh_reporteremail": "synthetic.reporter08@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 08",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0008",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-003; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-008",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-008"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-08"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-08"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-004",
+        "id": "73f789c1-880a-5ee1-bd66-f02172a8d8eb",
+        "values": {
+          "mcrh_name": "QC-DEMO-004",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 09",
+          "mcrh_reporteremail": "synthetic.reporter09@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 01",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0009",
+          "mcrh_batchnumber": "BATCH-260520",
+          "mcrh_description": "Synthetic complaint QC-DEMO-004; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-009",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-009"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-09"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-filter-f100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-filter-f100-batch-260520"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-005",
+        "id": "25d62383-a32f-5333-a47b-826934231a71",
+        "values": {
+          "mcrh_name": "QC-DEMO-005",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 10",
+          "mcrh_reporteremail": "synthetic.reporter10@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 02",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0010",
+          "mcrh_batchnumber": "BATCH-260521",
+          "mcrh_description": "Synthetic complaint QC-DEMO-005; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000003,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-010",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-010"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-10"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-filter-f100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-filter-f100-batch-260521"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-006",
+        "id": "b830363f-2c71-5d71-8258-57044983ce7b",
+        "values": {
+          "mcrh_name": "QC-DEMO-006",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 11",
+          "mcrh_reporteremail": "synthetic.reporter11@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 03",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_serialnumber": "SERIAL-DEMO-0011",
+          "mcrh_batchnumber": "BATCH-260522",
+          "mcrh_description": "Synthetic complaint QC-DEMO-006; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000002,
+          "mcrh_calculatedrisk": 100000002,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-011",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-011"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-11"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-seal-s500"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-seal-s500-batch-260522"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-007",
+        "id": "f903e55e-f7cb-5ca6-b780-001d323a3c85",
+        "values": {
+          "mcrh_name": "QC-DEMO-007",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 12",
+          "mcrh_reporteremail": "synthetic.reporter12@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 04",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SEAL-S500",
+          "mcrh_serialnumber": "SERIAL-DEMO-0012",
+          "mcrh_batchnumber": "BATCH-260523",
+          "mcrh_description": "Synthetic complaint QC-DEMO-007; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-012",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-012"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-12"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-seal-s500"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-seal-s500-batch-260523"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-008",
+        "id": "2d0893ae-cd8a-5e86-83b2-f1863ff8db3d",
+        "values": {
+          "mcrh_name": "QC-DEMO-008",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 13",
+          "mcrh_reporteremail": "synthetic.reporter13@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 05",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0013",
+          "mcrh_batchnumber": "BATCH-260524",
+          "mcrh_description": "Synthetic complaint QC-DEMO-008; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-013",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-013"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-05"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-01"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-bearing-b200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-bearing-b200-batch-260524"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-009",
+        "id": "04d58875-d0d4-5a34-b0f3-d6e20c173177",
+        "values": {
+          "mcrh_name": "QC-DEMO-009",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 14",
+          "mcrh_reporteremail": "synthetic.reporter14@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 06",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "BEARING-B200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0014",
+          "mcrh_batchnumber": "BATCH-260525",
+          "mcrh_description": "Synthetic complaint QC-DEMO-009; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-014",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-014"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-06"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-02"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-bearing-b200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-bearing-b200-batch-260525"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-010",
+        "id": "9b5e3640-fec8-5252-8517-462bbfcc0a42",
+        "values": {
+          "mcrh_name": "QC-DEMO-010",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 15",
+          "mcrh_reporteremail": "synthetic.reporter15@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 07",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "HOUSING-H700",
+          "mcrh_serialnumber": "SERIAL-DEMO-0015",
+          "mcrh_batchnumber": "BATCH-260526",
+          "mcrh_description": "Synthetic complaint QC-DEMO-010; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-015",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-015"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-07"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-03"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-housing-h700"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-housing-h700-batch-260526"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-011",
+        "id": "88bab14c-d868-50d7-a4c9-c8728ada16d9",
+        "values": {
+          "mcrh_name": "QC-DEMO-011",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 16",
+          "mcrh_reporteremail": "synthetic.reporter16@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 08",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0016",
+          "mcrh_batchnumber": "BATCH-260527",
+          "mcrh_description": "Synthetic complaint QC-DEMO-011; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000002,
+          "mcrh_calculatedrisk": 100000002,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-016",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-016"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-08"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-04"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-pump-mx400-batch-260527"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-012",
+        "id": "4a5acb6b-bf72-5861-8656-6830edb7c51b",
+        "values": {
+          "mcrh_name": "QC-DEMO-012",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 17",
+          "mcrh_reporteremail": "synthetic.reporter17@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 01",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0017",
+          "mcrh_batchnumber": "BATCH-260528",
+          "mcrh_description": "Synthetic complaint QC-DEMO-012; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-017",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-017"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-05"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-valve-v100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-valve-v100-batch-260528"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-013",
+        "id": "87bb6283-eb9c-5dce-b211-90c80f3917d9",
+        "values": {
+          "mcrh_name": "QC-DEMO-013",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 18",
+          "mcrh_reporteremail": "synthetic.reporter18@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 02",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0018",
+          "mcrh_batchnumber": "BATCH-260529",
+          "mcrh_description": "Synthetic complaint QC-DEMO-013; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-018",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-018"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-06"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260529"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-014",
+        "id": "d6926dd5-a92d-5a47-85ef-603f02910cb1",
+        "values": {
+          "mcrh_name": "QC-DEMO-014",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 19",
+          "mcrh_reporteremail": "synthetic.reporter19@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 03",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0019",
+          "mcrh_batchnumber": "BATCH-260530",
+          "mcrh_description": "Synthetic complaint QC-DEMO-014; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-019",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-019"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-07"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-sensor-s200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-sensor-s200-batch-260530"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-015",
+        "id": "b944cad0-4dda-5c45-b8dc-5ab82c458f56",
+        "values": {
+          "mcrh_name": "QC-DEMO-015",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 20",
+          "mcrh_reporteremail": "synthetic.reporter20@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 04",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_serialnumber": "SERIAL-DEMO-0020",
+          "mcrh_batchnumber": "BATCH-260531",
+          "mcrh_description": "Synthetic complaint QC-DEMO-015; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000002,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-020",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-020"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-08"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-motor-m300"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-motor-m300-batch-260531"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-016",
+        "id": "a836dc60-2b3f-535c-8d23-b34a35d7fcd1",
+        "values": {
+          "mcrh_name": "QC-DEMO-016",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 21",
+          "mcrh_reporteremail": "synthetic.reporter21@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 05",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0021",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-016; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000002,
+          "mcrh_calculatedrisk": 100000002,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-021",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-021"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-05"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-09"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-017",
+        "id": "757fb0b1-894f-5dd3-9e2e-d8657c5c6374",
+        "values": {
+          "mcrh_name": "QC-DEMO-017",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 22",
+          "mcrh_reporteremail": "synthetic.reporter22@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 06",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0022",
+          "mcrh_batchnumber": "BATCH-260510",
+          "mcrh_description": "Synthetic complaint QC-DEMO-017; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-022",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-022"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-06"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-10"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-valve-v100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-valve-v100-batch-260510"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-018",
+        "id": "1089e45e-c6d8-5a86-a36f-a02cb4e99566",
+        "values": {
+          "mcrh_name": "QC-DEMO-018",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 23",
+          "mcrh_reporteremail": "synthetic.reporter23@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 07",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "PUMP-MX400",
+          "mcrh_serialnumber": "SERIAL-DEMO-0023",
+          "mcrh_batchnumber": "BATCH-260421",
+          "mcrh_description": "Synthetic complaint QC-DEMO-018; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-023",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-023"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-07"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-11"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-pump-mx400"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-pump-mx400-batch-260421"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-019",
+        "id": "7ea04da9-c942-5c4e-904b-097c1d62305d",
+        "values": {
+          "mcrh_name": "QC-DEMO-019",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 24",
+          "mcrh_reporteremail": "synthetic.reporter24@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 08",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0024",
+          "mcrh_batchnumber": "BATCH-260601",
+          "mcrh_description": "Synthetic complaint QC-DEMO-019; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-024",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-024"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-08"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-12"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-sensor-s200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-sensor-s200-batch-260601"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-020",
+        "id": "eb904ee0-3dce-5d0c-a12b-19a2cc137caa",
+        "values": {
+          "mcrh_name": "QC-DEMO-020",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 25",
+          "mcrh_reporteremail": "synthetic.reporter25@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 01",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_serialnumber": "SERIAL-DEMO-0025",
+          "mcrh_batchnumber": "BATCH-260602",
+          "mcrh_description": "Synthetic complaint QC-DEMO-020; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-025",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-025"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-01"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-01"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-motor-m300"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-motor-m300-batch-260602"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-021",
+        "id": "c096c948-ed4d-5d28-880e-3cb317fd1139",
+        "values": {
+          "mcrh_name": "QC-DEMO-021",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 26",
+          "mcrh_reporteremail": "synthetic.reporter26@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 02",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "VALVE-V100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0026",
+          "mcrh_batchnumber": "BATCH-260511",
+          "mcrh_description": "Synthetic complaint QC-DEMO-021; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000002,
+          "mcrh_calculatedrisk": 100000002,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-026",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-026"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-02"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-02"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-valve-v100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-valve-v100-batch-260511"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-022",
+        "id": "31e2c791-cd19-5c59-9f20-5dfb8d1f7b5b",
+        "values": {
+          "mcrh_name": "QC-DEMO-022",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 27",
+          "mcrh_reporteremail": "synthetic.reporter27@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 03",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "MOTOR-M300",
+          "mcrh_serialnumber": "SERIAL-DEMO-0027",
+          "mcrh_batchnumber": "BATCH-260512",
+          "mcrh_description": "Synthetic complaint QC-DEMO-022; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-027",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-027"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-03"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-03"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-motor-m300"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-motor-m300-batch-260512"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-023",
+        "id": "e669b757-b627-5ac8-8d9a-dcc456734af4",
+        "values": {
+          "mcrh_name": "QC-DEMO-023",
+          "mcrh_source": 100000001,
+          "mcrh_reportername": "Synthetic Reporter 28",
+          "mcrh_reporteremail": "synthetic.reporter28@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 04",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "SENSOR-S200",
+          "mcrh_serialnumber": "SERIAL-DEMO-0028",
+          "mcrh_batchnumber": "BATCH-260603",
+          "mcrh_description": "Synthetic complaint QC-DEMO-023; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000001,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-028",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-028"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-04"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-04"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-sensor-s200"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-sensor-s200-batch-260603"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-024",
+        "id": "60edc3f9-7c53-51a9-8090-fed70203676f",
+        "values": {
+          "mcrh_name": "QC-DEMO-024",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 29",
+          "mcrh_reporteremail": "synthetic.reporter29@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 05",
+          "mcrh_legalentity": "BE01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0029",
+          "mcrh_batchnumber": "BATCH-260520",
+          "mcrh_description": "Synthetic complaint QC-DEMO-024; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-029",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-029"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-05"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-05"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "be01-filter-f100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "be01-filter-f100-batch-260520"
+          }
+        }
+      },
+      {
+        "seedKey": "qc-demo-025",
+        "id": "d4c16486-5d5f-53b9-87e1-e31073f10344",
+        "values": {
+          "mcrh_name": "QC-DEMO-025",
+          "mcrh_source": 100000002,
+          "mcrh_reportername": "Synthetic Reporter 30",
+          "mcrh_reporteremail": "synthetic.reporter30@example.invalid",
+          "mcrh_company": "Synthetic Manufacturing Account 06",
+          "mcrh_legalentity": "NL01",
+          "mcrh_itemnumber": "FILTER-F100",
+          "mcrh_serialnumber": "SERIAL-DEMO-0030",
+          "mcrh_batchnumber": "BATCH-260521",
+          "mcrh_description": "Synthetic complaint QC-DEMO-025; synthetic demo data.",
+          "mcrh_perceivedseverity": 100000001,
+          "mcrh_calculatedrisk": 100000000,
+          "mcrh_responsedueatutc": "2026-07-14T12:00:00Z",
+          "mcrh_customerimpact": "Synthetic limited customer impact.",
+          "mcrh_lifecycle": 100000001,
+          "mcrh_rootcausecategory": "Synthetic Process Variation",
+          "mcrh_rootcausesummary": "Synthetic root cause established for demonstration data.",
+          "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
+          "mcrh_closurereadiness": 100000000,
+          "mcrh_blockercount": 0,
+          "mcrh_warningcount": 0,
+          "mcrh_closureevaluatedatutc": null,
+          "mcrh_correlationid": "demo-correlation-030",
+          "mcrh_integrationstate": 100000001,
+          "mcrh_consentaccepted": true,
+          "mcrh_sourcepage": "https://example.invalid/mcrh-demo",
+          "mcrh_idempotencykey": "demo-intake-030"
+        },
+        "lookups": {
+          "mcrh_accountid": {
+            "set": "accounts",
+            "seedKey": "account-06"
+          },
+          "mcrh_contactid": {
+            "set": "contacts",
+            "seedKey": "contact-06"
+          },
+          "mcrh_productsnapshotid": {
+            "set": "products",
+            "seedKey": "nl01-filter-f100"
+          },
+          "mcrh_batchsnapshotid": {
+            "set": "batches",
+            "seedKey": "nl01-filter-f100-batch-260521"
+          }
+        }
+      }
+    ],
+    "investigations": [
+      {
+        "seedKey": "investigation-01",
+        "id": "d102adec-cb0b-52c2-a01a-e5ff4ba0d857",
+        "values": {
+          "mcrh_name": "INV-DEMO-001",
+          "mcrh_status": 100000001,
+          "mcrh_level": 100000002,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_findings": "Synthetic investigation remains open.",
+          "mcrh_rootcauseconfirmed": false,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-001",
+          "mcrh_correlationid": "demo-correlation-001"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-02",
+        "id": "41bfe607-f039-5065-b61e-2ef4271919bf",
+        "values": {
+          "mcrh_name": "INV-DEMO-002",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000001,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-002",
+          "mcrh_correlationid": "demo-correlation-002"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-03",
+        "id": "75be1fe7-d012-5864-b38a-218c6140f284",
+        "values": {
+          "mcrh_name": "INV-DEMO-003",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000001,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-003",
+          "mcrh_correlationid": "demo-correlation-003"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-04",
+        "id": "0ed2ebad-6206-5106-a9c7-a1144701a4d3",
+        "values": {
+          "mcrh_name": "INV-DEMO-004",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000001,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-004",
+          "mcrh_correlationid": "demo-correlation-004"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-05",
+        "id": "e380d45e-da05-5307-aff5-5c59ebbe8a2a",
+        "values": {
+          "mcrh_name": "INV-DEMO-005",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-005",
+          "mcrh_correlationid": "demo-correlation-005"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-06",
+        "id": "846d9756-fe21-50d4-be63-14bde1016067",
+        "values": {
+          "mcrh_name": "INV-DEMO-006",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-006",
+          "mcrh_correlationid": "demo-correlation-006"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-001"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-07",
+        "id": "970debe9-2b77-550e-a1e9-7146bfa37f10",
+        "values": {
+          "mcrh_name": "INV-DEMO-007",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-007",
+          "mcrh_correlationid": "demo-correlation-007"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-002"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-08",
+        "id": "b57ed52a-ea7d-5617-a61d-7c327124ee34",
+        "values": {
+          "mcrh_name": "INV-DEMO-008",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-008",
+          "mcrh_correlationid": "demo-correlation-008"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-003"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-09",
+        "id": "bf8729d6-f9b8-5e64-85b7-c4b22cbadaa4",
+        "values": {
+          "mcrh_name": "INV-DEMO-009",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-009",
+          "mcrh_correlationid": "demo-correlation-009"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-004"
+          }
+        }
+      },
+      {
+        "seedKey": "investigation-10",
+        "id": "e06e855d-b5bf-563d-9b06-4d9028f2dae2",
+        "values": {
+          "mcrh_name": "INV-DEMO-010",
+          "mcrh_status": 100000002,
+          "mcrh_level": 100000000,
+          "mcrh_startedatutc": "2026-07-10T08:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T16:00:00Z",
+          "mcrh_findings": "Synthetic investigation findings completed for demonstration.",
+          "mcrh_rootcauseconfirmed": true,
+          "mcrh_externalfnoreference": "FNO-DEMO-INV-010",
+          "mcrh_correlationid": "demo-correlation-010"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-005"
+          }
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "seedKey": "task-01",
+        "id": "9ecbf9ba-6753-5ff3-a039-2897840968a1",
+        "values": {
+          "mcrh_name": "TASK-DEMO-001",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000000,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_completionnotes": null
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "task-02",
+        "id": "16c378dd-6b1c-5786-b898-b3167c26360a",
+        "values": {
+          "mcrh_name": "TASK-DEMO-002",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "task-03",
+        "id": "72a71dc6-1e38-510e-813e-db66f0ff8b6d",
+        "values": {
+          "mcrh_name": "TASK-DEMO-003",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "task-04",
+        "id": "64523399-60e9-50cc-ad3a-e70131c943f5",
+        "values": {
+          "mcrh_name": "TASK-DEMO-004",
+          "mcrh_type": 100000003,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "task-05",
+        "id": "f5e8d239-7b2f-5db9-a955-c3f61ce1266e",
+        "values": {
+          "mcrh_name": "TASK-DEMO-005",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "task-06",
+        "id": "755c9677-6c48-5982-9055-be4413406616",
+        "values": {
+          "mcrh_name": "TASK-DEMO-006",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "task-07",
+        "id": "cf7841e4-3e6f-5f65-b23a-d78b4be97c8f",
+        "values": {
+          "mcrh_name": "TASK-DEMO-007",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "task-08",
+        "id": "06d48b1e-85ad-5c75-abf6-b58051728b1c",
+        "values": {
+          "mcrh_name": "TASK-DEMO-008",
+          "mcrh_type": 100000003,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "task-09",
+        "id": "af760980-cf63-5f6f-bb3f-e35b8eede100",
+        "values": {
+          "mcrh_name": "TASK-DEMO-009",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "task-10",
+        "id": "8c472278-26e4-55cb-af17-6f8f35983e75",
+        "values": {
+          "mcrh_name": "TASK-DEMO-010",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "task-11",
+        "id": "6a4db9c1-9808-595b-8dbc-e098d43a6d64",
+        "values": {
+          "mcrh_name": "TASK-DEMO-011",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "task-12",
+        "id": "85219d60-1cf8-51ed-9f4b-f66ce58654e4",
+        "values": {
+          "mcrh_name": "TASK-DEMO-012",
+          "mcrh_type": 100000003,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "task-13",
+        "id": "b2679536-f60b-5157-965c-73f8519723b9",
+        "values": {
+          "mcrh_name": "TASK-DEMO-013",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "task-14",
+        "id": "0dbada68-afaa-5691-9caf-28b8948a8759",
+        "values": {
+          "mcrh_name": "TASK-DEMO-014",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "task-15",
+        "id": "818eeb47-633c-5e57-b2a8-46abd9a84911",
+        "values": {
+          "mcrh_name": "TASK-DEMO-015",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "task-16",
+        "id": "7cb4630b-3d40-5e6a-b69b-a7f06b778968",
+        "values": {
+          "mcrh_name": "TASK-DEMO-016",
+          "mcrh_type": 100000003,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "task-17",
+        "id": "1d5f0828-e64b-5869-be78-9752b9990848",
+        "values": {
+          "mcrh_name": "TASK-DEMO-017",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "task-18",
+        "id": "ca72caed-7d2a-5e1c-b8a6-937dcea65a3d",
+        "values": {
+          "mcrh_name": "TASK-DEMO-018",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "task-19",
+        "id": "59ae492a-1d03-58e0-bab1-55fb4fd40fcf",
+        "values": {
+          "mcrh_name": "TASK-DEMO-019",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "task-20",
+        "id": "a1d2cb14-06bb-5ab6-81f7-367a16d9b2d9",
+        "values": {
+          "mcrh_name": "TASK-DEMO-020",
+          "mcrh_type": 100000003,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "task-21",
+        "id": "f0a41048-3485-519d-8890-7aba3c1110ff",
+        "values": {
+          "mcrh_name": "TASK-DEMO-021",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-06"
+          }
+        }
+      },
+      {
+        "seedKey": "task-22",
+        "id": "1983bfbf-f6bf-55d3-ab2d-590d0b1e1a34",
+        "values": {
+          "mcrh_name": "TASK-DEMO-022",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-06"
+          }
+        }
+      },
+      {
+        "seedKey": "task-23",
+        "id": "b39ac12a-0814-58ce-82e8-3a175dade9cb",
+        "values": {
+          "mcrh_name": "TASK-DEMO-023",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-06"
+          }
+        }
+      },
+      {
+        "seedKey": "task-24",
+        "id": "7b0beec6-ec99-5290-9e74-a8f7e2076e24",
+        "values": {
+          "mcrh_name": "TASK-DEMO-024",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-07"
+          }
+        }
+      },
+      {
+        "seedKey": "task-25",
+        "id": "c03b7ab8-4e7f-5d9b-973e-0ad5290db146",
+        "values": {
+          "mcrh_name": "TASK-DEMO-025",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-07"
+          }
+        }
+      },
+      {
+        "seedKey": "task-26",
+        "id": "bc5cf3e2-f883-5304-937d-314af12f00c2",
+        "values": {
+          "mcrh_name": "TASK-DEMO-026",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-07"
+          }
+        }
+      },
+      {
+        "seedKey": "task-27",
+        "id": "bd873317-90f7-5972-ac87-ee00c835c8fd",
+        "values": {
+          "mcrh_name": "TASK-DEMO-027",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-08"
+          }
+        }
+      },
+      {
+        "seedKey": "task-28",
+        "id": "e361a466-36a8-5753-9b05-2b87e89a9fa9",
+        "values": {
+          "mcrh_name": "TASK-DEMO-028",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-08"
+          }
+        }
+      },
+      {
+        "seedKey": "task-29",
+        "id": "5fb52d89-8e2b-5228-b393-5c969271e786",
+        "values": {
+          "mcrh_name": "TASK-DEMO-029",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-08"
+          }
+        }
+      },
+      {
+        "seedKey": "task-30",
+        "id": "c87a63b6-8561-5bdd-b6cd-c993a80f3539",
+        "values": {
+          "mcrh_name": "TASK-DEMO-030",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-09"
+          }
+        }
+      },
+      {
+        "seedKey": "task-31",
+        "id": "c3744a04-c3b7-5949-8b9e-dd03f7d376bd",
+        "values": {
+          "mcrh_name": "TASK-DEMO-031",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-09"
+          }
+        }
+      },
+      {
+        "seedKey": "task-32",
+        "id": "91bddf8d-fdbf-5ff5-96b6-05b0c61690fa",
+        "values": {
+          "mcrh_name": "TASK-DEMO-032",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-09"
+          }
+        }
+      },
+      {
+        "seedKey": "task-33",
+        "id": "f4e27295-d3c5-5070-8a96-6d25ea91b1ee",
+        "values": {
+          "mcrh_name": "TASK-DEMO-033",
+          "mcrh_type": 100000000,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-10"
+          }
+        }
+      },
+      {
+        "seedKey": "task-34",
+        "id": "6f3d0bfb-eaf7-54e3-8eaf-b398d5e3b368",
+        "values": {
+          "mcrh_name": "TASK-DEMO-034",
+          "mcrh_type": 100000001,
+          "mcrh_mandatory": true,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-10"
+          }
+        }
+      },
+      {
+        "seedKey": "task-35",
+        "id": "3c71c430-cbf8-5e36-ba58-b80dd68fd0ab",
+        "values": {
+          "mcrh_name": "TASK-DEMO-035",
+          "mcrh_type": 100000002,
+          "mcrh_mandatory": false,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T12:00:00Z",
+          "mcrh_completedatutc": "2026-07-12T15:00:00Z",
+          "mcrh_completionnotes": "Synthetic task completion notes."
+        },
+        "lookups": {
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-10"
+          }
+        }
+      }
+    ],
+    "correctiveActions": [
+      {
+        "seedKey": "action-01",
+        "id": "f896c591-fad7-53cf-ac8f-d0860e715200",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-001",
+          "mcrh_type": 100000000,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000001,
+          "mcrh_status": 100000002,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": false,
+          "mcrh_verifiedatutc": null,
+          "mcrh_notes": "Synthetic critical action intentionally unverified."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "action-02",
+        "id": "67b086aa-de57-58e5-b95f-2e813cd256e3",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-002",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-01"
+          }
+        }
+      },
+      {
+        "seedKey": "action-03",
+        "id": "7e9c51e8-3bdd-52be-b03a-7c0f1d2b11f9",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-003",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "action-04",
+        "id": "58182b67-86fd-57d8-9032-698898b52316",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-004",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-02"
+          }
+        }
+      },
+      {
+        "seedKey": "action-05",
+        "id": "2c4aae15-1bf0-53ab-8e03-dc3cd200e53f",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-005",
+          "mcrh_type": 100000000,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "action-06",
+        "id": "2390b7bd-6ab5-5d07-bf68-e504695defcb",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-006",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-03"
+          }
+        }
+      },
+      {
+        "seedKey": "action-07",
+        "id": "eb51a911-fe9d-5569-8b58-b76f6d917c98",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-007",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "action-08",
+        "id": "004eadc9-be67-5c1b-bd83-bf28f7dfbd3f",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-008",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-04"
+          }
+        }
+      },
+      {
+        "seedKey": "action-09",
+        "id": "5e490c7c-6054-51e7-8bb2-06fc5db67259",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-009",
+          "mcrh_type": 100000000,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "action-10",
+        "id": "e2187005-c9e3-53ba-9559-45341aa68f78",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-010",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-05"
+          }
+        }
+      },
+      {
+        "seedKey": "action-11",
+        "id": "60b1c7ae-40eb-5605-9451-67f729f7bd47",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-011",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-001"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-06"
+          }
+        }
+      },
+      {
+        "seedKey": "action-12",
+        "id": "4377fa8c-64f8-533a-ace2-1d9e42c5de0c",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-012",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-001"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-06"
+          }
+        }
+      },
+      {
+        "seedKey": "action-13",
+        "id": "cc371a2b-9c23-56a3-81ee-8bde6bc57fdd",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-013",
+          "mcrh_type": 100000000,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-002"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-07"
+          }
+        }
+      },
+      {
+        "seedKey": "action-14",
+        "id": "33e4c378-cb4c-5658-8882-d7c8fe07f216",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-014",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-002"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-07"
+          }
+        }
+      },
+      {
+        "seedKey": "action-15",
+        "id": "ac054827-4f71-584f-8dc7-967d1cd2608c",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-015",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-003"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-08"
+          }
+        }
+      },
+      {
+        "seedKey": "action-16",
+        "id": "6156bf77-5fe3-51f7-a8f9-cf08d5b5c7a9",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-016",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-003"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-08"
+          }
+        }
+      },
+      {
+        "seedKey": "action-17",
+        "id": "cfbd3aaf-c9f5-580b-9b5e-afa8d3e3e261",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-017",
+          "mcrh_type": 100000000,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-004"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-09"
+          }
+        }
+      },
+      {
+        "seedKey": "action-18",
+        "id": "e4525509-5b73-5411-af50-e8560fd3156c",
+        "values": {
+          "mcrh_name": "ACTION-DEMO-018",
+          "mcrh_type": 100000001,
+          "mcrh_description": "Synthetic corrective action for deterministic demonstration data.",
+          "mcrh_criticality": 100000000,
+          "mcrh_status": 100000004,
+          "mcrh_dueatutc": "2026-07-13T17:00:00Z",
+          "mcrh_verified": true,
+          "mcrh_verifiedatutc": "2026-07-12T14:00:00Z",
+          "mcrh_notes": "Synthetic verification notes."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-005"
+          },
+          "mcrh_manufacturinginvestigationid": {
+            "set": "investigations",
+            "seedKey": "investigation-10"
+          }
+        }
+      }
+    ],
+    "resolutions": [
+      {
+        "seedKey": "resolution-01",
+        "id": "e914aee8-c0d1-5a87-ab12-318881b33b8c",
+        "values": {
+          "mcrh_name": "RES-DEMO-001",
+          "mcrh_resolutiontype": 100000001,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": null,
+          "mcrh_approvalstatus": 100000001,
+          "mcrh_approvalcomments": "Synthetic approval remains pending.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": null
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-02",
+        "id": "d3a55f64-598d-5c32-9cd5-fb707f2b78ab",
+        "values": {
+          "mcrh_name": "RES-DEMO-002",
+          "mcrh_resolutiontype": 100000000,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-03",
+        "id": "8f10c503-795e-587b-8ce6-9289be1d72c2",
+        "values": {
+          "mcrh_name": "RES-DEMO-003",
+          "mcrh_resolutiontype": 100000000,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-04",
+        "id": "3216389c-0372-5975-ba45-71dffc49ec73",
+        "values": {
+          "mcrh_name": "RES-DEMO-004",
+          "mcrh_resolutiontype": 100000001,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": "REPL-DEMO-004",
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-05",
+        "id": "bd9a864d-7047-5cc4-a2b5-1fa43510edb0",
+        "values": {
+          "mcrh_name": "RES-DEMO-005",
+          "mcrh_resolutiontype": 100000000,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-06",
+        "id": "f381da4b-3d3d-5168-826d-d9bc0e98689d",
+        "values": {
+          "mcrh_name": "RES-DEMO-006",
+          "mcrh_resolutiontype": 100000000,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-001"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-07",
+        "id": "a6d31c8f-3279-5e8e-9c8b-07165c16e697",
+        "values": {
+          "mcrh_name": "RES-DEMO-007",
+          "mcrh_resolutiontype": 100000001,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": "REPL-DEMO-007",
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-002"
+          }
+        }
+      },
+      {
+        "seedKey": "resolution-08",
+        "id": "ea2b3c56-0096-596b-8f23-458d40ef4414",
+        "values": {
+          "mcrh_name": "RES-DEMO-008",
+          "mcrh_resolutiontype": 100000000,
+          "mcrh_proposedmessage": "Synthetic proposed customer resolution message.",
+          "mcrh_approvedmessage": "Synthetic approved customer resolution message.",
+          "mcrh_approvalstatus": 100000002,
+          "mcrh_approvalcomments": "Synthetic approval completed.",
+          "mcrh_replacementreference": null,
+          "mcrh_creditreference": null,
+          "mcrh_communicatedatutc": "2026-07-12T17:00:00Z"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-003"
+          }
+        }
+      }
+    ],
+    "integrationRequests": [
+      {
+        "seedKey": "request-critical-blocked",
+        "id": "9e959259-5695-5b86-8c1d-b8c7354d96ab",
+        "values": {
+          "mcrh_name": "REQ-DEMO-001",
+          "mcrh_operation": 100000000,
+          "mcrh_state": 100000004,
+          "mcrh_correlationid": "demo-correlation-001",
+          "mcrh_idempotencykey": "demo-request-critical-blocked",
+          "mcrh_legalentity": "BE01",
+          "mcrh_attemptcount": 1,
+          "mcrh_nextattemptatutc": null,
+          "mcrh_lastattemptatutc": "2026-07-13T06:40:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_lasterror": "Synthetic sanitized integration failure."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          }
+        }
+      },
+      {
+        "seedKey": "request-ready-to-close",
+        "id": "2c1b629a-2e24-5f36-afee-2ce7bc55dae2",
+        "values": {
+          "mcrh_name": "REQ-DEMO-002",
+          "mcrh_operation": 100000000,
+          "mcrh_state": 100000004,
+          "mcrh_correlationid": "demo-correlation-002",
+          "mcrh_idempotencykey": "demo-request-ready-to-close",
+          "mcrh_legalentity": "BE01",
+          "mcrh_attemptcount": 1,
+          "mcrh_nextattemptatutc": null,
+          "mcrh_lastattemptatutc": "2026-07-13T06:40:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_lasterror": "Synthetic sanitized integration failure."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          }
+        }
+      },
+      {
+        "seedKey": "request-batch-cluster",
+        "id": "59642c74-f58f-5416-8848-3b60372f3c54",
+        "values": {
+          "mcrh_name": "REQ-DEMO-003",
+          "mcrh_operation": 100000000,
+          "mcrh_state": 100000004,
+          "mcrh_correlationid": "demo-correlation-003",
+          "mcrh_idempotencykey": "demo-request-batch-cluster",
+          "mcrh_legalentity": "NL01",
+          "mcrh_attemptcount": 1,
+          "mcrh_nextattemptatutc": null,
+          "mcrh_lastattemptatutc": "2026-07-13T06:40:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_lasterror": "Synthetic sanitized integration failure."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          }
+        }
+      },
+      {
+        "seedKey": "request-throttle-recovery",
+        "id": "41880678-0130-5f3a-8950-5d9925fa0c0e",
+        "values": {
+          "mcrh_name": "REQ-DEMO-004",
+          "mcrh_operation": 100000000,
+          "mcrh_state": 100000003,
+          "mcrh_correlationid": "demo-correlation-004",
+          "mcrh_idempotencykey": "demo-request-throttle-recovery",
+          "mcrh_legalentity": "BE01",
+          "mcrh_attemptcount": 2,
+          "mcrh_nextattemptatutc": null,
+          "mcrh_lastattemptatutc": "2026-07-13T06:40:00Z",
+          "mcrh_completedatutc": "2026-07-13T06:41:00Z",
+          "mcrh_lasterror": null
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          }
+        }
+      },
+      {
+        "seedKey": "request-duplicate-idempotency",
+        "id": "a6988d69-9615-521b-a41f-26a17cc198a7",
+        "values": {
+          "mcrh_name": "REQ-DEMO-005",
+          "mcrh_operation": 100000000,
+          "mcrh_state": 100000004,
+          "mcrh_correlationid": "demo-correlation-005",
+          "mcrh_idempotencykey": "demo-duplicate-v1",
+          "mcrh_legalentity": "NL01",
+          "mcrh_attemptcount": 1,
+          "mcrh_nextattemptatutc": null,
+          "mcrh_lastattemptatutc": "2026-07-13T06:40:00Z",
+          "mcrh_completedatutc": null,
+          "mcrh_lasterror": "Synthetic sanitized integration failure."
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          }
+        }
+      }
+    ],
+    "integrationEvents": [
+      {
+        "seedKey": "event-01",
+        "id": "1863a127-d8fc-5a9b-9bec-f32c91e4fd81",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-001",
+          "mcrh_externaleventid": "external-demo-event-001",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-001",
+          "mcrh_occurredatutc": "2026-07-13T07:00:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "c46a902b604b50dac37f19de8002eb80c7fde81762c47beb15c3be054c5612ce"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          }
+        }
+      },
+      {
+        "seedKey": "event-02",
+        "id": "324c2f2f-a5d0-5b86-93e2-d2b41fd670dd",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-002",
+          "mcrh_externaleventid": "external-demo-event-002",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-002",
+          "mcrh_occurredatutc": "2026-07-13T07:10:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "36953128dde07e592cc4134bd245a37b370770a6ba84c155e03cb19cdb9e0a46"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          }
+        }
+      },
+      {
+        "seedKey": "event-03",
+        "id": "127f759b-36b6-5c3c-b049-9ac1d7d6d4bb",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-003",
+          "mcrh_externaleventid": "external-demo-event-003",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-003",
+          "mcrh_occurredatutc": "2026-07-13T07:20:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "1379082e4633e3a39d6b9fd5024e8546ed792dfdf9ca6661c97d4c5f0518855c"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          }
+        }
+      },
+      {
+        "seedKey": "event-04",
+        "id": "1970a552-7231-5a0b-b31d-69c55b0ea5de",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-004",
+          "mcrh_externaleventid": "external-demo-event-004",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-004",
+          "mcrh_occurredatutc": "2026-07-13T07:30:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "e379852b258e353f929209b1a7cb744a21acfabe9d669954dc6594914b8506a4"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          }
+        }
+      },
+      {
+        "seedKey": "event-05",
+        "id": "27ee0243-a0d4-5aa8-871a-b84dad1ada9d",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-005",
+          "mcrh_externaleventid": "external-demo-event-005",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-005",
+          "mcrh_occurredatutc": "2026-07-13T08:00:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "8db47578c822796e846526a346910158990c5ad125122a5908ba97d65d50d190"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          }
+        }
+      },
+      {
+        "seedKey": "event-06",
+        "id": "78090925-1138-518a-9d9c-34035d71d4d0",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-006",
+          "mcrh_externaleventid": "external-demo-event-006",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-006",
+          "mcrh_occurredatutc": "2026-07-13T08:10:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "9d364eef0f6e1683ff59948752ccae00d583be466475c14b14d49864f0509ab6"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-001"
+          }
+        }
+      },
+      {
+        "seedKey": "event-07",
+        "id": "a67eb8dc-eb47-5bd3-9b3e-b5662e6dd2ff",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-007",
+          "mcrh_externaleventid": "external-demo-event-007",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-007",
+          "mcrh_occurredatutc": "2026-07-13T08:20:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "072804cc81ff6709a6ffa26515b7859a5ace6c815bcec3b1f83c64eaa4d08186"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-002"
+          }
+        }
+      },
+      {
+        "seedKey": "event-08",
+        "id": "0c529cec-4c92-5849-9977-d4b316951af9",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-008",
+          "mcrh_externaleventid": "external-demo-event-008",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-008",
+          "mcrh_occurredatutc": "2026-07-13T08:30:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "011ebcc41f7e07265791da9e2eb879b60bf2ec3cc5239570085be75cc8a4ee5f"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-003"
+          }
+        }
+      },
+      {
+        "seedKey": "event-09",
+        "id": "91534808-dcbd-5a22-bec4-81d72d70884a",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-009",
+          "mcrh_externaleventid": "external-demo-event-009",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-009",
+          "mcrh_occurredatutc": "2026-07-13T09:00:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "c985921f56a53cad6960494858cff95151787d5da7feebd0ef12fa39bd1f45c7"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-004"
+          }
+        }
+      },
+      {
+        "seedKey": "event-10",
+        "id": "2723cc8c-1f05-5129-b628-c8beae462eeb",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-010",
+          "mcrh_externaleventid": "external-demo-event-010",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-010",
+          "mcrh_occurredatutc": "2026-07-13T09:10:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "6214ee2b3043d013990dc9a953d572f64cb8f224b6da2e104a7ef894497ec82b"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-005"
+          }
+        }
+      },
+      {
+        "seedKey": "event-11",
+        "id": "8e109289-b6ad-5269-99cd-a0921a44f6c4",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-011",
+          "mcrh_externaleventid": "external-demo-event-011",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-011",
+          "mcrh_occurredatutc": "2026-07-13T09:20:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "faa355b21f9c7a24b2d5c2fa2a64a938a092204e33c2e602ebd9e9c611d9c318"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-006"
+          }
+        }
+      },
+      {
+        "seedKey": "event-12",
+        "id": "fb21b3e3-09c8-5a42-a6a6-906fadbb0718",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-012",
+          "mcrh_externaleventid": "external-demo-event-012",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-012",
+          "mcrh_occurredatutc": "2026-07-13T09:30:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "45187d486f922b47c45bd58a92c216bfa2d7536980b4dde121110dd41c4c1c2c"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-007"
+          }
+        }
+      },
+      {
+        "seedKey": "event-13",
+        "id": "948126ac-c1ac-5dd8-b99e-a16192a51ef4",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-013",
+          "mcrh_externaleventid": "external-demo-event-013",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-013",
+          "mcrh_occurredatutc": "2026-07-13T10:00:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "5babeac05d720f346d84b863fef1bad477e23a63e5b6f3f953515a3cb3429667"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-008"
+          }
+        }
+      },
+      {
+        "seedKey": "event-14",
+        "id": "5911bec4-d66a-5b4e-9246-5a77135b0cd4",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-014",
+          "mcrh_externaleventid": "external-demo-event-014",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-014",
+          "mcrh_occurredatutc": "2026-07-13T10:10:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "11b2bccb666afe1bb126a894d4c567a41808b6eb6d80f3f492584c14af276aec"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-009"
+          }
+        }
+      },
+      {
+        "seedKey": "event-15",
+        "id": "c6094103-b013-57c3-885d-c46b2528beac",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-015",
+          "mcrh_externaleventid": "external-demo-event-015",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-015",
+          "mcrh_occurredatutc": "2026-07-13T10:20:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "0540542e81b7cbce86198845dc9a03e6263001f07d92e14d9c47a331c83905a8"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-010"
+          }
+        }
+      },
+      {
+        "seedKey": "event-16",
+        "id": "2c06f71a-690c-5904-bc5a-679b169caffe",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-016",
+          "mcrh_externaleventid": "external-demo-event-016",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-016",
+          "mcrh_occurredatutc": "2026-07-13T10:30:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "c72db0f00019385e523de402a642bc62cc78cc312206b0fcfbfbcd7ba8232cce"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-011"
+          }
+        }
+      },
+      {
+        "seedKey": "event-17",
+        "id": "47d7fb5f-5ad0-5219-8757-5428aa66958e",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-017",
+          "mcrh_externaleventid": "external-demo-event-017",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-017",
+          "mcrh_occurredatutc": "2026-07-13T11:00:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "f64a01c15ba0366e0f0936e5dfb7b14b84fff7bf3268037a4b2e7de11607055f"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-012"
+          }
+        }
+      },
+      {
+        "seedKey": "event-18",
+        "id": "4c567d1e-db56-5dfb-a065-d6f9c2a01cf9",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-018",
+          "mcrh_externaleventid": "external-demo-event-018",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-018",
+          "mcrh_occurredatutc": "2026-07-13T11:10:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "db31ebff7dd9f767bb20951876cd3ede44eae28360ad6836fab81e89d82b760a"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-013"
+          }
+        }
+      },
+      {
+        "seedKey": "event-19",
+        "id": "e7b62e79-0729-5478-9942-341076400c85",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-019",
+          "mcrh_externaleventid": "external-demo-event-019",
+          "mcrh_eventtype": "ProductBatchEnriched",
+          "mcrh_direction": 100000000,
+          "mcrh_correlationid": "demo-correlation-019",
+          "mcrh_occurredatutc": "2026-07-13T11:20:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "2ea80b58e69ad582dade78741461bd042e516c75a4d123ed40319590af3c4dc8"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-014"
+          }
+        }
+      },
+      {
+        "seedKey": "event-20",
+        "id": "bc92467f-2126-5f46-9fcb-0613b82df9ec",
+        "values": {
+          "mcrh_name": "EVENT-DEMO-020",
+          "mcrh_externaleventid": "external-demo-event-020",
+          "mcrh_eventtype": "QualityStatusUpdated",
+          "mcrh_direction": 100000001,
+          "mcrh_correlationid": "demo-correlation-020",
+          "mcrh_occurredatutc": "2026-07-13T11:30:00Z",
+          "mcrh_state": 100000001,
+          "mcrh_payloadsummary": "Synthetic redacted event summary; no reporter data.",
+          "mcrh_payloadhash": "8286e5756dd573e71f9edac699c27a040f4dc4936d8dce35b82da92a018e7449"
+        },
+        "lookups": {
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-015"
+          }
+        }
+      }
+    ],
+    "integrationFailures": [
+      {
+        "seedKey": "failure-01",
+        "id": "121cff02-25ac-5bb9-9109-4ddb0262116c",
+        "values": {
+          "mcrh_name": "FAIL-DEMO-001",
+          "mcrh_category": 100000000,
+          "mcrh_retryable": false,
+          "mcrh_httpstatus": 400,
+          "mcrh_message": "Synthetic sanitized Validation failure.",
+          "mcrh_technicaldetail": "Synthetic restricted diagnostic 1; contains no endpoint, identifier, token, or personal data.",
+          "mcrh_firstoccurredatutc": "2026-07-13T06:35:00Z",
+          "mcrh_lastoccurredatutc": "2026-07-13T06:40:00Z",
+          "mcrh_resolved": false,
+          "mcrh_resolutionnotes": null
+        },
+        "lookups": {
+          "mcrh_integrationrequestid": {
+            "set": "integrationRequests",
+            "seedKey": "request-critical-blocked"
+          },
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-critical"
+          }
+        }
+      },
+      {
+        "seedKey": "failure-02",
+        "id": "78a4d2d7-74b5-5ba5-81bb-84321b265585",
+        "values": {
+          "mcrh_name": "FAIL-DEMO-002",
+          "mcrh_category": 100000001,
+          "mcrh_retryable": false,
+          "mcrh_httpstatus": 401,
+          "mcrh_message": "Synthetic sanitized Authentication failure.",
+          "mcrh_technicaldetail": "Synthetic restricted diagnostic 2; contains no endpoint, identifier, token, or personal data.",
+          "mcrh_firstoccurredatutc": "2026-07-13T06:35:00Z",
+          "mcrh_lastoccurredatutc": "2026-07-13T06:40:00Z",
+          "mcrh_resolved": false,
+          "mcrh_resolutionnotes": null
+        },
+        "lookups": {
+          "mcrh_integrationrequestid": {
+            "set": "integrationRequests",
+            "seedKey": "request-ready-to-close"
+          },
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-ready"
+          }
+        }
+      },
+      {
+        "seedKey": "failure-03",
+        "id": "6617a4af-eb47-5758-aabd-3c5b6e82e598",
+        "values": {
+          "mcrh_name": "FAIL-DEMO-003",
+          "mcrh_category": 100000003,
+          "mcrh_retryable": false,
+          "mcrh_httpstatus": 404,
+          "mcrh_message": "Synthetic sanitized NotFound failure.",
+          "mcrh_technicaldetail": "Synthetic restricted diagnostic 3; contains no endpoint, identifier, token, or personal data.",
+          "mcrh_firstoccurredatutc": "2026-07-13T06:35:00Z",
+          "mcrh_lastoccurredatutc": "2026-07-13T06:40:00Z",
+          "mcrh_resolved": false,
+          "mcrh_resolutionnotes": null
+        },
+        "lookups": {
+          "mcrh_integrationrequestid": {
+            "set": "integrationRequests",
+            "seedKey": "request-batch-cluster"
+          },
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-batch"
+          }
+        }
+      },
+      {
+        "seedKey": "failure-04",
+        "id": "90093304-baf3-5195-91d0-85c771da7bc1",
+        "values": {
+          "mcrh_name": "FAIL-DEMO-004",
+          "mcrh_category": 100000004,
+          "mcrh_retryable": true,
+          "mcrh_httpstatus": 429,
+          "mcrh_message": "Synthetic sanitized Throttling failure.",
+          "mcrh_technicaldetail": "Synthetic restricted diagnostic 4; contains no endpoint, identifier, token, or personal data.",
+          "mcrh_firstoccurredatutc": "2026-07-13T06:35:00Z",
+          "mcrh_lastoccurredatutc": "2026-07-13T06:40:00Z",
+          "mcrh_resolved": true,
+          "mcrh_resolutionnotes": "Synthetic throttling scenario recovered on the second attempt."
+        },
+        "lookups": {
+          "mcrh_integrationrequestid": {
+            "set": "integrationRequests",
+            "seedKey": "request-throttle-recovery"
+          },
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-throttle"
+          }
+        }
+      },
+      {
+        "seedKey": "failure-05",
+        "id": "3df5a6fe-d033-5f3f-b448-f4bf451d1fff",
+        "values": {
+          "mcrh_name": "FAIL-DEMO-005",
+          "mcrh_category": 100000005,
+          "mcrh_retryable": true,
+          "mcrh_httpstatus": 503,
+          "mcrh_message": "Synthetic sanitized TransientPlatform failure.",
+          "mcrh_technicaldetail": "Synthetic restricted diagnostic 5; contains no endpoint, identifier, token, or personal data.",
+          "mcrh_firstoccurredatutc": "2026-07-13T06:35:00Z",
+          "mcrh_lastoccurredatutc": "2026-07-13T06:40:00Z",
+          "mcrh_resolved": false,
+          "mcrh_resolutionnotes": null
+        },
+        "lookups": {
+          "mcrh_integrationrequestid": {
+            "set": "integrationRequests",
+            "seedKey": "request-duplicate-idempotency"
+          },
+          "mcrh_qualitycomplaintid": {
+            "set": "complaints",
+            "seedKey": "qc-demo-duplicate"
+          }
+        }
+      }
+    ],
+    "technicalAudits": [
+      {
+        "seedKey": "audit-critical-blocked",
+        "id": "abb29493-6fab-58c3-8788-c7deb926328b",
+        "values": {
+          "mcrh_name": "AUDIT-DEMO-001",
+          "mcrh_correlationid": "demo-correlation-001",
+          "mcrh_operation": "DeterministicSeed",
+          "mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+          "mcrh_entityreference": "QC-DEMO-CRITICAL",
+          "mcrh_outcome": 100000000,
+          "mcrh_message": "Synthetic seed scenario created.",
+          "mcrh_occurredatutc": "2026-07-13T06:45:00Z",
+          "mcrh_sourcecomponent": "MCRH sample data load"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "audit-ready-to-close",
+        "id": "6b767071-2f9b-515e-82f4-9dd626b88750",
+        "values": {
+          "mcrh_name": "AUDIT-DEMO-002",
+          "mcrh_correlationid": "demo-correlation-002",
+          "mcrh_operation": "DeterministicSeed",
+          "mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+          "mcrh_entityreference": "QC-DEMO-READY",
+          "mcrh_outcome": 100000000,
+          "mcrh_message": "Synthetic seed scenario created.",
+          "mcrh_occurredatutc": "2026-07-13T06:45:00Z",
+          "mcrh_sourcecomponent": "MCRH sample data load"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "audit-batch-cluster",
+        "id": "a4f002c8-7437-59c4-a7e1-0ae8650e6f6e",
+        "values": {
+          "mcrh_name": "AUDIT-DEMO-003",
+          "mcrh_correlationid": "demo-correlation-003",
+          "mcrh_operation": "DeterministicSeed",
+          "mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+          "mcrh_entityreference": "QC-DEMO-BATCH",
+          "mcrh_outcome": 100000000,
+          "mcrh_message": "Synthetic seed scenario created.",
+          "mcrh_occurredatutc": "2026-07-13T06:45:00Z",
+          "mcrh_sourcecomponent": "MCRH sample data load"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "audit-throttle-recovery",
+        "id": "c88cf129-ef18-5a8d-9ffc-c7de5eb0bf34",
+        "values": {
+          "mcrh_name": "AUDIT-DEMO-004",
+          "mcrh_correlationid": "demo-correlation-004",
+          "mcrh_operation": "DeterministicSeed",
+          "mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+          "mcrh_entityreference": "QC-DEMO-THROTTLE",
+          "mcrh_outcome": 100000000,
+          "mcrh_message": "Synthetic seed scenario created.",
+          "mcrh_occurredatutc": "2026-07-13T06:45:00Z",
+          "mcrh_sourcecomponent": "MCRH sample data load"
+        },
+        "lookups": {}
+      },
+      {
+        "seedKey": "audit-duplicate-idempotency",
+        "id": "950c0e0d-9f55-578f-9e82-f68d2f2c441c",
+        "values": {
+          "mcrh_name": "AUDIT-DEMO-005",
+          "mcrh_correlationid": "demo-correlation-005",
+          "mcrh_operation": "DeterministicSeed",
+          "mcrh_entitylogicalname": "mcrh_qualitycomplaint",
+          "mcrh_entityreference": "QC-DEMO-DUPLICATE",
+          "mcrh_outcome": 100000000,
+          "mcrh_message": "Synthetic seed scenario created.",
+          "mcrh_occurredatutc": "2026-07-13T06:45:00Z",
+          "mcrh_sourcecomponent": "MCRH sample data load"
+        },
+        "lookups": {}
+      }
+    ]
+  }
+}
