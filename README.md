@@ -85,7 +85,7 @@ Requirements: Docker with Compose. No credentials are needed.
 4. Run the end-to-end tests against the running stack:
 
    ```bash
-   node --test tests/e2e/
+   node --test tests/e2e/*.test.mjs
    ```
 
 For a guided walkthrough, see [docs/demo.md](docs/demo.md). Every endpoint is also in the Bruno
@@ -111,7 +111,7 @@ worker process them.
 | Domain rules and plug-ins | xUnit with a fake `IOrganizationService` on Linux | `dotnet test Mcrh.sln` |
 | Functions, outbox, simulator, Web API client | xUnit with HTTP and Dataverse faked at the edges | `dotnet test Mcrh.sln` |
 | PCFs, code app, intake site | Vitest with jsdom / happy-dom | `pnpm install && pnpm test` |
-| Integration path | `node:test` against Docker: enrichment, 429 retry, permanent failure, legal-entity scoping, duplicate submission, key enforcement | `node --test tests/e2e/` |
+| Integration path | `node:test` against Docker: enrichment, 429 retry, permanent failure, legal-entity scoping, duplicate submission, key enforcement | `node --test tests/e2e/*.test.mjs` |
 | Solution | `pac solution pack` with the plug-in package and PCF bundles | [solution.yml](.github/workflows/solution.yml) |
 | Secrets | gitleaks over the full Git history | [ci.yml](.github/workflows/ci.yml) |
 
