@@ -6,7 +6,7 @@
     "description": "Public complaint intake and F&O simulator API, version 1.0.0. Internal Dataverse identifiers are never exposed as public DTO fields.",
     "license": {
       "name": "MIT",
-      "url": "https://github.com/schockaertks/MCRH"
+      "url": "https://github.com/kristofsbe/MCRH"
     }
   },
   "host": "mcrh-functions.example",

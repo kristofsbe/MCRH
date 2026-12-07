@@ -192,7 +192,7 @@ public sealed class PluginAdapterTests
   }
 
   [Fact]
-  public void CustomApi_returns_frozen_outputs_and_updates_cached_readiness()
+  public void CustomApi_returns_all_outputs_and_updates_cached_readiness()
   {
     var service = ClosureService("Synthetic root cause.", communicationAtUtc: new DateTime(2026, 7, 1, 12, 0, 0, DateTimeKind.Utc));
     var complaint = service.Entities.Single(item => item.LogicalName == "mcrh_qualitycomplaint");

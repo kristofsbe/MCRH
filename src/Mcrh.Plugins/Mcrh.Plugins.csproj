@@ -3,7 +3,7 @@
     <TargetFramework>net462</TargetFramework>
     <RootNamespace>Mcrh.Plugins</RootNamespace>
     <AssemblyName>Mcrh.Plugins</AssemblyName>
-    <Description>Stateless Dataverse adapters for MCRH contract version 1.0.0.</Description>
+    <Description>MCRH Dataverse plug-ins and the closure Custom API.</Description>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.0</FileVersion>
     <PackageId>Mcrh.Plugins</PackageId>

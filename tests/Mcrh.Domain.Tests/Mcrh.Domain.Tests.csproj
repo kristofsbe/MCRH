@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <Description>Domain and Dataverse adapter tests for MCRH contract version 1.0.0.</Description>
+    <Description>Tests for the MCRH domain rules and plug-ins.</Description>
     <!-- The Dataverse SDK intentionally ships net462 assets; adapters themselves target net462. -->
     <NoWarn>$(NoWarn);NU1701;NU1702</NoWarn>
   </PropertyGroup>

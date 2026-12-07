@@ -12,7 +12,7 @@ public sealed class PublicBoundaryTests
     ];
 
   [Fact]
-  public void Accepted_response_serializes_only_the_three_frozen_public_fields()
+  public void Accepted_response_serializes_only_the_three_public_fields()
   {
     var response = new PublicComplaintAccepted(
         "QC-DEMO-ACCEPTED",

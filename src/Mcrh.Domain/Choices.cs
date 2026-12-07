@@ -1,6 +1,6 @@
 namespace Mcrh.Domain;
 
-// Numeric values project docs/contracts/choices.json contract version 1.0.0.
+// Numeric values match the global choices (option sets) in solution/MCRHCore.
 public enum RiskLevel
 {
   Low = 100000000,
