@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "MCRH Integration API 1.0.0",
+  "name": "MCRH Integration API",
   "type": "collection",
   "ignore": [
     "node_modules",

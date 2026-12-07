@@ -1,8 +1,0 @@
-{
-  "complaintReference": "QC-DEMO-CRITICAL",
-  "itemNumber": "PUMP-MX400",
-  "batchNumber": "BATCH-260421",
-  "serialNumber": "SN-MX400-BE-001",
-  "reason": "Synthetic quality investigation for the critical blocked scenario.",
-  "requestedAtUtc": "2026-07-13T20:00:00Z"
-}

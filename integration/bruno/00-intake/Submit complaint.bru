@@ -12,7 +12,6 @@ post {
 
 headers {
   x-correlation-id: demo-intake-correlation-001
-  Idempotency-Key: demo-intake-idempotency-001
   Content-Type: application/json
 }
 
@@ -31,6 +30,15 @@ body:json {
     "consentAccepted": true,
     "sourcePage": "/support/demo-intake"
   }
+}
+
+script:pre-request {
+  // A new key per run; reuse a key to see the 409 duplicate response.
+  req.setHeader("Idempotency-Key", require("crypto").randomUUID());
+}
+
+script:post-response {
+  bru.setVar("complaintReference", res.body.complaintReference);
 }
 
 assert {

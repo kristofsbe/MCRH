@@ -1,0 +1,21 @@
+meta {
+  name: Get complaint status
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/complaints/{{complaintReference}}
+  body: none
+  auth: none
+}
+
+headers {
+  x-correlation-id: demo-status-correlation-001
+  x-functions-key: {{functionKey}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.integrationState: isString
+}

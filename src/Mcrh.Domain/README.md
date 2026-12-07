@@ -1,16 +1,22 @@
 # Mcrh.Domain
 
-Status: `WORKING-LOCAL` (verification evidence is recorded under `docs/status/plugins/`).
+Complaint rules with no dependency on Dataverse or I/O, shared by the plug-ins and the Azure
+Functions. Targets `netstandard2.0` and `net462` (the plug-in sandbox).
 
-This library targets `netstandard2.0` for independent consumers and `net462` when packaged with the Dataverse adapters. It is deliberately independent from Dataverse and I/O. It projects frozen contract version `1.0.0` into deterministic rules for normalization, complaint references, correlation and idempotency, risk and response due dates, lifecycle transitions, investigation levels, and closure blockers/warnings.
+- **Risk** (`ComplaintRules`): perceived severity Minor/Moderate/Major/Severe maps to
+  Low/Medium/High/Critical; a customer-impact statement raises it one level, capped at Critical.
+- **Response due date**: 5 days, 3 days, 24 hours or 4 hours from the evaluation time, by risk.
+  Changing severity or customer impact restarts the target; other changes keep it.
+- **Lifecycle** (`LifecyclePolicy`): allowed transitions between Draft, Reported, Triage,
+  Investigation, CorrectiveAction, CustomerResolution, ClosureReview, Closed and Cancelled.
+  ClosureReview → Closed also requires no closure blockers.
+- **Closure** (`ClosureEvaluator`): blockers and warnings, listed in
+  [docs/architecture.md](../../docs/architecture.md#closing-a-complaint). Readiness is Blocked,
+  Warning or Ready.
+- **Identifiers**: complaint references `QC-yyyyMMdd-XXXXXXXX`, correlation IDs, and the
+  integration request idempotency key (SHA-256 of complaint ID, legal entity, item, batch, serial).
 
-Implementation policy not otherwise fixed by the contracts:
+Every time-dependent rule takes the time as a parameter; nothing reads the system clock.
+Choice values in `Choices.cs` match the option sets in `solution/MCRHCore`.
 
-- Severity maps Minor/Moderate/Major/Severe to Low/Medium/High/Critical. A non-empty customer-impact statement raises the result one level, capped at Critical.
-- Response targets are 5 days, 3 days, 24 hours, and 4 hours for Low through Critical, calculated from an explicit UTC evaluation time.
-- Changing severity or customer impact recalculates the risk and starts the corresponding response target from that update's UTC operation time; product/batch-only changes preserve the existing due time.
-- Complaint references use `QC-yyyyMMdd-XXXXXXXX`, where the suffix is derived from the immutable pipeline operation ID.
-- Warnings do not block closure; `ReadyForClosure` means no blockers, while readiness remains `Warning` until warnings are cleared.
-- A missing snapshot is not described as stale. A present snapshot older than 24 hours is stale.
-
-All time-sensitive APIs require a supplied clock value; no domain rule calls the system clock.
+Tests: `tests/Mcrh.Domain.Tests` (`dotnet test Mcrh.sln`).

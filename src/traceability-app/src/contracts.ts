@@ -5,7 +5,7 @@
 
 /**
  * Identity fields of the synthetic seed complaints (see
- * integration/simulator-fixtures/named-scenario-map.json). They are the minimum
+ * data/sample/sample-data.json). They are the minimum
  * proof that a Dataverse row belongs to the synthetic demo seed set.
  */
 export const syntheticSeedConstraints = {
