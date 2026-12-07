@@ -402,7 +402,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{162fdc5c-e383-4c0f-81a6-08abf5a3d692}" locklevel="0" colspan="1" rowspan="1" labelid="{99b960ce-9910-4594-91b9-a2d03e31ac29}">
+                      <cell id="{162fdc5c-e383-4c0f-81a6-08abf5a3d692}" locklevel="0" colspan="1" rowspan="1" visible="false" labelid="{99b960ce-9910-4594-91b9-a2d03e31ac29}">
                         <labels>
                           <label description="Blocker Count" languagecode="1033" />
                         </labels>
@@ -410,7 +410,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{7f5a7051-4d01-4653-ae9c-05f7c3a924fe}" locklevel="0" colspan="1" rowspan="1" labelid="{e26fdb9d-6fc1-4d0d-990d-e1b374a5b378}">
+                      <cell id="{7f5a7051-4d01-4653-ae9c-05f7c3a924fe}" locklevel="0" colspan="1" rowspan="1" visible="false" labelid="{e26fdb9d-6fc1-4d0d-990d-e1b374a5b378}">
                         <labels>
                           <label description="Warning Count" languagecode="1033" />
                         </labels>
@@ -418,7 +418,7 @@
                       </cell>
                     </row>
                     <row>
-                      <cell id="{c008efa3-00be-466d-941c-3165d8aec313}" locklevel="0" colspan="1" rowspan="1" labelid="{c70fa8c2-70df-400d-9bff-1df04e54ccad}">
+                      <cell id="{c008efa3-00be-466d-941c-3165d8aec313}" locklevel="0" colspan="1" rowspan="1" visible="false" labelid="{c70fa8c2-70df-400d-9bff-1df04e54ccad}">
                         <labels>
                           <label description="Closure Evaluated At" languagecode="1033" />
                         </labels>

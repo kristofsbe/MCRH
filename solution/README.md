@@ -195,6 +195,13 @@ on purpose:
      longer locked, and the rule unlocks the same 30 columns otherwise.
    - Display names ending in "UTC" or "(UTC)" lost the suffix (see above). Schema names did not
      change.
+   - The Blocker Count, Warning Count and Closure Evaluated At fields under the Closure Readiness
+     control are hidden. The control shows the same values and stays current after a refresh;
+     the fields only updated after a page reload. They stay on the form because the control and
+     the form script read them.
+   - The form script looked up the Integration tab as `Integration`; the tab is named
+     `tab_integration`, so it never hid the tab for complaints without integration.
+   - Both PCF controls went from version 1.0.0 to 1.0.1 (see below).
 7. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
    the `src/Mcrh.Plugins` build output. The PCF `bundle.js` files are committed, but as production
    builds of `src/pcf-*` (see below), not the bundles from the export.
@@ -208,8 +215,11 @@ on purpose:
   `pack.sh`, which checks the zip.
 - **PCF controls.** pac 2.16.1 maps a control's `ControlManifest.xml` but takes `bundle.js`, css
   and resx only from the solution folder, so these files are committed. After changing a PCF,
-  rebuild it and run `sync-controls.sh`. The production builds are deterministic, so CI warns when
-  the committed files differ from a fresh build.
+  rebuild it, raise its version in `ControlManifest.Input.xml`, and run `sync-controls.sh`.
+  Dataverse keeps the installed manifest when an imported control has the same version, so an
+  unbumped change either does not arrive or makes the import fail. The production builds are
+  deterministic, and `check-controls.sh` fails CI when the committed files differ from a fresh
+  build or a changed control kept its version.
 - **Canvas app.** The `.msapp` is kept as exported (apart from the org URL above).
 
 ## Pack and import
@@ -235,6 +245,12 @@ Import into an environment (sign in first with `pac auth create`):
 pac solution import --path /tmp/MCRHCore.zip --publish-changes
 ```
 
+When importing through the maker portal instead, run **Publish all customizations** afterwards:
+the portal import does not publish, and forms and controls keep their old versions until then.
+An unmanaged import never deletes components, so importing over an environment that already has
+an older MCRHCore leaves the components removed above (flows, role, environment variables, draft
+business rule) in place. Import into a fresh environment, or delete those components by hand.
+
 After import: create the connection for "MCRH Dataverse" and turn on the two flows, set the
 environment variable values, set the custom connector host and create its connection with a
 Functions key, and assign the MCRH security roles. The model-driven app's role list in the
@@ -247,3 +263,24 @@ that packs and imports the solution into the environment named by its secrets; i
 run.
 
 Synthetic sample data and its import script are in `data/sample`.
+
+## Import results
+
+**2026-12-08, CI artifact of commit `e8eb40b`, maker portal import over the existing install.**
+The import failed while both PCF controls were still version 1.0.0: Dataverse kept the old
+Closure Readiness manifest, which required a property the new form no longer passes. With the
+versions raised to 1.0.1 it imported. Smoke test after publishing:
+
+- PreOperation plug-in: risk and response due date as specified (Severe with impact → Critical,
+  due in 4 h; Moderate without impact → Medium, due in 72 h).
+- PostOperation plug-in: an investigation with its three mandatory tasks, created by SYSTEM and
+  owned by the complaint owner.
+- Async plug-in: a Pending integration request within about 5 s, key `mcrh-enrich-product-batch-…`.
+- Closure Readiness control and Custom API: 4 blockers, evaluation version 1.1.0. Saving with
+  Lifecycle = Closed was refused by the PreValidation plug-in.
+- Batch Impact control: grouping by legal entity, item and batch was correct, but risk values
+  read as empty. Fixed afterwards (choice values arrive as numeric strings).
+- The lock business rule left the form read-only after the refused close, and most forms and
+  views were defaults. Fixed afterwards (item 6 above).
+
+Screenshots from this import are in [docs/media/screens](../docs/media/screens).

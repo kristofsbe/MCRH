@@ -133,7 +133,7 @@
       formContext.ui.setFormNotification(notification.message, notification.level, notification.id);
     });
 
-    var integrationTab = formContext.ui.tabs && formContext.ui.tabs.get("Integration");
+    var integrationTab = formContext.ui.tabs && formContext.ui.tabs.get("tab_integration");
     if (integrationTab && typeof integrationTab.setVisible === "function") {
       integrationTab.setVisible(guidance.integrationTabVisible);
     }
