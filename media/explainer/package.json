@@ -9,7 +9,7 @@
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
     "render:mp4": "remotion render McrhArchitecture ../../docs/media/mcrh-architecture.mp4 --codec=h264 --crf=26",
-    "render:poster": "remotion still McrhArchitecture ../../docs/media/mcrh-architecture-poster.png --frame=1020",
+    "render:poster": "remotion still McrhArchitecture ../../docs/media/mcrh-architecture-poster.png --frame=610",
     "render:gif": "node scripts/render-gif.mjs"
   },
   "dependencies": {
