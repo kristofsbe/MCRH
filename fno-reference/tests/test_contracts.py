@@ -2,7 +2,8 @@
 """Checks that the X++ reference still matches the integration contract.
 
 The X++ in this folder is reference code that was never compiled, so this test
-cannot say anything about X++ syntax or behaviour. It compares names only:
+cannot say anything about X++ syntax or behaviour. It reads the X++ as text and
+compares names and literal values:
 
 * the DataMember names of each X++ data contract with the properties of the
   matching schema in integration/openapi.json;
@@ -10,6 +11,11 @@ cannot say anything about X++ syntax or behaviour. It compares names only:
 * the simulator fixtures and the request bodies of the Bruno collection with
   the X++ data contracts, so a payload the simulator serves or accepts fits
   the contract that would carry it;
+* the node types, node ID prefixes and relationship names of the traceability
+  builder with the OpenAPI enum and the simulator fixtures;
+* the status strings the X++ returns with the OpenAPI enums;
+* the casing of the legal entity: upper case in the fixtures, and upper-cased
+  in the X++ wherever a contract is filled from F&O data;
 * the business event payload with the BatchStatusChanged events in the Bruno
   collection.
 
@@ -57,6 +63,27 @@ EVENT_OPERATION = "simulateFnoEvent"
 
 # DataMember('name'), but not BusinessEventsDataMember("label").
 DATA_MEMBER = re.compile(r"(?<![A-Za-z])DataMember\('([^']+)'\)")
+
+# The legal entity code as the contract writes it. F&O itself returns 'be01'.
+LEGAL_ENTITY = re.compile(r"[A-Z0-9]{2,8}")
+
+# The classes that fill a contract from F&O data.
+CONTRACT_BUILDERS = [
+    "services/McrhSnapshotReader.xpp",
+    "services/McrhSerialTraceabilityBuilder.xpp",
+    "business-events/McrhBatchDispositionChangedBusinessEventContract.xpp",
+]
+
+# A company ID read from F&O: curExt() or a DataAreaId field. The first group
+# is the text in front of it, which must be the strUpr( call.
+COMPANY_ID_READ = re.compile(r"(.{0,7})(curExt\(\)|\w+\.DataAreaId\b)")
+
+# this.addNode('Batch', 'BATCH', ...) and this.addEdge(..., 'ProducedBy').
+ADD_NODE = re.compile(r"this\.addNode\('(\w+)', '(\w+)',")
+ADD_EDGE = re.compile(r"this\.addEdge\([^;]*?'(\w+)'\);")
+
+# The arguments of a parmState(...) call, up to the end of the statement.
+SET_STATE = re.compile(r"\.parmState\(([^;]*)\);")
 
 
 # The JSON body of a Bruno request: everything between "body:json {" and the
@@ -144,6 +171,7 @@ class ContractTests(unittest.TestCase):
         cases = [
             ("products", self.fixtures["products"], "McrhProductSnapshotContract"),
             ("batches", self.fixtures["batches"], "McrhBatchSnapshotContract"),
+            ("graphs", self.fixtures["traceability"], "McrhTraceabilityResponseContract"),
         ]
         for graph in self.fixtures["traceability"]:
             cases.append(("nodes", graph["nodes"], "McrhTraceabilityNodeContract"))
@@ -153,6 +181,59 @@ class ContractTests(unittest.TestCase):
             with self.subTest(fixture=name):
                 used_keys = set().union(*records)
                 self.assertLessEqual(used_keys, contract_members(class_name))
+
+    def test_traceability_node_types_match_the_openapi_enum(self):
+        self.assertEqual(
+            set(self.schemas["TraceabilityNode"]["properties"]["nodeType"]["enum"]),
+            set(self.node_id_prefixes()),
+        )
+
+    def test_traceability_node_ids_are_built_like_the_fixture_node_ids(self):
+        prefixes = self.node_id_prefixes()
+        builder = read("services/McrhSerialTraceabilityBuilder.xpp")
+        self.assertIn("strFmt('%1-%2-%3', legalEntity, _idPrefix, _label)", builder)
+
+        for graph in self.fixtures["traceability"]:
+            for node in graph["nodes"]:
+                with self.subTest(node=node["nodeId"]):
+                    self.assertIn(node["nodeType"], prefixes)
+                    self.assertEqual(
+                        "-".join(
+                            [graph["legalEntity"], prefixes[node["nodeType"]], node["label"]]
+                        ),
+                        node["nodeId"],
+                    )
+
+    def test_traceability_relationships_match_the_fixtures(self):
+        builder = read("services/McrhSerialTraceabilityBuilder.xpp")
+        in_fixtures = {
+            edge["relationship"]
+            for graph in self.fixtures["traceability"]
+            for edge in graph["edges"]
+        }
+        self.assertEqual(in_fixtures, set(ADD_EDGE.findall(builder)))
+
+    def test_legal_entity_is_upper_case_in_the_fixtures(self):
+        records = (
+            self.fixtures["products"]
+            + self.fixtures["batches"]
+            + self.fixtures["traceability"]
+        )
+        for record in records:
+            self.assertTrue(LEGAL_ENTITY.fullmatch(record["legalEntity"]), record)
+
+    def test_contracts_get_the_legal_entity_in_upper_case(self):
+        # F&O returns the company ID in lower case. A contract filled with the raw
+        # value would not match the snapshot keys and node IDs MCRH builds from it.
+        for relative_path in CONTRACT_BUILDERS:
+            with self.subTest(file=relative_path):
+                code = re.sub(r"//.*", "", read(relative_path))
+                reads = COMPANY_ID_READ.findall(code)
+                self.assertTrue(reads, "no company ID read found")
+                for before, company_id in reads:
+                    self.assertTrue(
+                        before.endswith("strUpr("), company_id + " without strUpr"
+                    )
 
     def test_bruno_command_bodies_fit_the_data_contracts(self):
         cases = {
@@ -181,6 +262,7 @@ class ContractTests(unittest.TestCase):
 
         for event in events:
             self.assertLessEqual(set(event["payload"]), camel_case)
+            self.assertTrue(LEGAL_ENTITY.fullmatch(event["legalEntity"]), event)
         self.assertIn("legalEntity", camel_case)
 
     def test_batch_quality_status_values_match_the_openapi_enum(self):
@@ -200,8 +282,13 @@ class ContractTests(unittest.TestCase):
         )
 
     def test_command_states_match_the_openapi_enum(self):
+        # Every string literal passed to parmState, however the choice is written.
         handler = read("services/McrhCommandHandler.xpp")
-        states = set(re.search(r"created \? '(\w+)' : '(\w+)'", handler).groups())
+        states = {
+            state
+            for arguments in SET_STATE.findall(handler)
+            for state in re.findall(r"'(\w+)'", arguments)
+        }
         self.assertEqual(
             set(self.schemas["CommandAccepted"]["properties"]["state"]["enum"]), states
         )
@@ -213,6 +300,11 @@ class ContractTests(unittest.TestCase):
             with self.subTest(file=str(file.relative_to(ROOT))):
                 first_line = file.read_text(encoding="utf-8").splitlines()[0]
                 self.assertIn(NOTICE, first_line)
+
+    @staticmethod
+    def node_id_prefixes():
+        """Node type -> node ID prefix, as the traceability builder writes them."""
+        return dict(ADD_NODE.findall(read("services/McrhSerialTraceabilityBuilder.xpp")))
 
     @staticmethod
     def schema_name(body):
