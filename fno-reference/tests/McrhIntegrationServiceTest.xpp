@@ -1,0 +1,34 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Tests of the service that need no test data: legal entity handling and the payload hash.
+/// </summary>
+[SysTestTarget(classStr(McrhIntegrationService), UtilElementType::Class)]
+public final class McrhIntegrationServiceTest extends SysTestCase
+{
+    [SysTestMethod]
+    public void getProductWithoutLegalEntityThrows()
+    {
+        this.parmExceptionExpected(true);
+
+        new McrhIntegrationService().getProduct('', 'PUMP-MX400');
+    }
+
+    [SysTestMethod]
+    public void getBatchForUnknownLegalEntityThrows()
+    {
+        this.parmExceptionExpected(true);
+
+        new McrhIntegrationService().getBatch('ZZ99', 'PUMP-MX400', 'BATCH-260421');
+    }
+
+    [SysTestMethod]
+    public void payloadHashIsStableAndDependsOnThePayload()
+    {
+        str first = McrhCommandHandler::hash('QC-DEMO-DUPLICATE|MOTOR-M300|1.0000|NL-DEMO-004|NL');
+
+        this.assertEquals(first, McrhCommandHandler::hash('QC-DEMO-DUPLICATE|MOTOR-M300|1.0000|NL-DEMO-004|NL'));
+        this.assertNotEqual(first, McrhCommandHandler::hash('QC-DEMO-DUPLICATE|MOTOR-M300|2.0000|NL-DEMO-004|NL'));
+        this.assertEquals(64, strLen(first));
+    }
+}

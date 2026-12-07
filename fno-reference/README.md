@@ -1,0 +1,145 @@
+# F&O reference (X++)
+
+> **Reference code, not compiled or deployed.** MCRH has no Dynamics 365 Finance & Operations
+> environment. The X++ in this folder was written against the integration contract and the
+> standard application as documented, and has never been through the X++ compiler, a build,
+> a database sync or a test run. Read it as a design in code, not as a working model.
+
+MCRH talks to F&O through one HTTP contract, [`integration/openapi.json`](../integration/openapi.json).
+In this repository that contract is served by a simulator inside the Azure Functions app
+(`src/Mcrh.Functions`). This folder shows what the F&O side of the same contract could look
+like: a custom service with one operation per simulator operation, and one business event.
+
+Background and trade-offs are in [`docs/fno-integration/`](../docs/fno-integration/):
+
+- [Choosing an integration pattern](../docs/fno-integration/choosing-an-integration-pattern.md)
+- [Dual-write design](../docs/fno-integration/dual-write-design.md)
+- [X++ notes](../docs/fno-integration/xpp-notes.md): design choices, what to verify first, known gaps
+
+## Files
+
+Each `.xpp` file holds the source of one class. In a real model each class is an `AxClass`
+XML file created by Visual Studio; plain source files are used here so the code reads well
+on GitHub.
+
+### `contracts/` — data contracts
+
+One class per OpenAPI schema, with the same member names.
+
+| Class | OpenAPI schema |
+|---|---|
+| `McrhProductSnapshotContract` | `ProductSnapshot` |
+| `McrhBatchSnapshotContract` | `BatchSnapshot` |
+| `McrhTraceabilityResponseContract` | `TraceabilityResponse` |
+| `McrhTraceabilityNodeContract` | `TraceabilityNode` |
+| `McrhTraceabilityEdgeContract` | `TraceabilityEdge` |
+| `McrhQualityInvestigationCommandContract` | `QualityInvestigationCommand` |
+| `McrhReplacementOrderCommandContract` | `ReplacementOrderCommand` |
+| `McrhCommandAcceptedContract` | `CommandAccepted` |
+
+### `services/` — custom service
+
+| Class | Purpose |
+|---|---|
+| `McrhIntegrationService` | The service class. Five operations; each validates the legal entity and runs inside `changecompany`. |
+| `McrhSnapshotReader` | Builds the product snapshot from `InventTable` and the batch snapshot from `InventBatch`. |
+| `McrhBatchQualityStatus` | Maps batch disposition status and quality orders to the four quality status values of the contract. |
+| `McrhSerialTraceabilityBuilder` | Builds the serial → batch → production order / sales order → customer graph from inventory transactions. |
+| `McrhCommandHandler` | Base class of the commands. Stores an idempotency receipt in the same transaction as the document. |
+| `McrhQualityInvestigationHandler` | Creates a nonconformance of type Customer and attaches the complaint text as a note. |
+| `McrhReplacementOrderHandler` | Creates a sales order with one line for the replacement item. |
+
+| OpenAPI operation | Service method |
+|---|---|
+| `getFnoProduct` | `getProduct(_legalEntity, _itemNumber)` |
+| `getFnoBatch` | `getBatch(_legalEntity, _itemNumber, _batchNumber)` |
+| `getFnoSerialTraceability` | `getSerialTraceability(_legalEntity, _serialNumber)` |
+| `createFnoQualityInvestigation` | `createQualityInvestigation(_legalEntity, _command, _idempotencyKey, _correlationId)` |
+| `createFnoReplacementOrder` | `createReplacementOrder(_legalEntity, _command, _idempotencyKey, _correlationId)` |
+
+The sixth F&O operation in the OpenAPI, `simulateFnoEvent`, has no service method. It is the
+simulator's stand-in for business event delivery.
+
+### `business-events/` — business event
+
+| Class | Purpose |
+|---|---|
+| `McrhBatchDispositionChangedBusinessEvent` | Raised when the disposition code of a batch changes. Corresponds to the `BatchStatusChanged` event type of the contract. |
+| `McrhBatchDispositionChangedBusinessEventContract` | Its payload: legal entity, item, batch, disposition code, quality status. |
+
+### `tests/`
+
+| File | Purpose |
+|---|---|
+| `McrhBatchQualityStatusTest.xpp` | SysTest unit tests of the status mapping. Not run, like the rest of the X++. |
+| `McrhIntegrationServiceTest.xpp` | SysTest tests of legal entity validation and the payload hash. Not run. |
+| `test_contracts.py` | Python test that does run. See below. |
+
+## The contract test
+
+`tests/test_contracts.py` is the only executable check in this folder. It cannot compile
+X++; it compares names between the X++ source, the OpenAPI document and the simulator
+fixtures:
+
+- the `DataMember` names of each data contract equal the properties of its OpenAPI schema;
+- every F&O operation in the OpenAPI has a method on `McrhIntegrationService`, with the
+  request and response contracts the OpenAPI declares;
+- every key used in the simulator fixtures and sample command payloads exists on the
+  contract that would carry it;
+- the business event payload covers the sample `BatchStatusChanged` event;
+- the status strings the X++ returns are exactly the enum values of the OpenAPI;
+- every `.xpp` file starts with the "not compiled or deployed" notice.
+
+It needs Python 3 and nothing else. From the repository root:
+
+```bash
+python3 -I fno-reference/tests/test_contracts.py
+```
+
+## What a deployment would take
+
+None of this was done. These are the steps for an F&O development environment.
+
+1. **Model.** Create a model in its own package (for example `McrhIntegration`) that
+   references the standard packages the code uses: Application Platform, Application
+   Foundation, Application Suite. Add a project for the model.
+2. **Classes.** Add each class in this folder to the project.
+3. **Metadata that is not in this folder.** X++ source cannot express these; they are
+   created in the designers:
+   - Table `McrhIntegrationReceipt`, saved per company, with fields `Operation`,
+     `IdempotencyKey`, `PayloadHash`, `CorrelationId`, `ExternalReference`, `AcceptedAtUtc`
+     and a unique index on (`Operation`, `IdempotencyKey`). The index is what makes the
+     commands idempotent.
+   - Table `McrhIntegrationParameters`, one record per company, with a `find()` method and
+     the fields `NonConformanceProblemTypeId` and `NoteDocuTypeId`, plus a parameters form.
+   - Label file `McrhIntegration` with the business event name, description and payload
+     field labels.
+4. **Service and service group.** Add a service `McrhIntegrationService` that points at the
+   class and exposes the five operations. Add it to a service group, for example
+   `McrhIntegrationServices`. Service groups are deployed automatically; the JSON endpoint
+   of an operation is
+   `https://<host>/api/services/McrhIntegrationServices/McrhIntegrationService/<operation>`
+   ([Custom service development](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/custom-services)).
+   As far as I know every operation of a JSON custom service, including a read, is called
+   with POST and a JSON body; confirm this on a development environment.
+5. **Security.** Create one privilege per group of operations (read snapshots, create
+   quality investigation, create replacement order), each granting only its service
+   operations as entry points. Put them in a duty and a role for the integration. Keep the
+   two command privileges separate so that an integration that only reads cannot create
+   documents.
+6. **Build and synchronise.** Build the model and synchronise the database. This also
+   rebuilds the business event catalog
+   ([Business events overview](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/business-events/home-page)).
+7. **Caller identity.** Register a Microsoft Entra application for the Azure Functions app,
+   add it under **System administration > Setup > Microsoft Entra applications** and map it
+   to a dedicated service user that has only the integration role and only the legal
+   entities MCRH serves
+   ([Service endpoints overview](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/services-home-page)).
+8. **Business event.** Add the call that sends the event to the code path that changes a
+   batch disposition code (see the X++ notes). In **System administration > Set up >
+   Business events**, create the endpoint, then activate the event for each legal entity
+   MCRH serves. Events are inactive until activated.
+9. **Caller.** Replace the simulator behind `/api/fno/...` in the Functions app with an HTTP
+   client for the custom service, and add a receiver for the business event.
+10. **Tests.** Run the two SysTest classes from Test Explorer. Add data-backed tests for the
+    reads and commands in a test company.

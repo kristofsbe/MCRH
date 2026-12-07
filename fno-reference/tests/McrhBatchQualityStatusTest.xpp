@@ -1,0 +1,39 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Unit tests of the batch quality status mapping. No test data is needed.
+/// </summary>
+[SysTestTarget(classStr(McrhBatchQualityStatus), UtilElementType::Class)]
+public final class McrhBatchQualityStatusTest extends SysTestCase
+{
+    [SysTestMethod]
+    public void availableBatchWithoutQualityOrdersIsAvailable()
+    {
+        this.assertEquals('Available', McrhBatchQualityStatus::map(PdsStatus::Available, false, false));
+    }
+
+    [SysTestMethod]
+    public void unavailableBatchIsOnHold()
+    {
+        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, false));
+    }
+
+    [SysTestMethod]
+    public void openQualityOrderWinsOverDisposition()
+    {
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Available, true, true));
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Unavailable, true, false));
+    }
+
+    [SysTestMethod]
+    public void passedQualityOrderReleasesAnAvailableBatch()
+    {
+        this.assertEquals('Released', McrhBatchQualityStatus::map(PdsStatus::Available, false, true));
+    }
+
+    [SysTestMethod]
+    public void passedQualityOrderDoesNotReleaseAnUnavailableBatch()
+    {
+        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, true));
+    }
+}
