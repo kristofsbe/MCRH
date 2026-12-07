@@ -14,10 +14,11 @@ public interface IFnoClient
 }
 
 /// <summary>
-/// Calls the F&amp;O API over HTTP. Locally the base URL points at the simulator endpoints in this
-/// same Functions app (<c>/api/fno/...</c>); against a real F&amp;O it would point at the custom
-/// service described in <c>fno-reference/</c>. HTTP status codes are classified into
-/// retryable and permanent <see cref="PlatformException"/>s; the client itself never retries.
+/// Calls the simulator's F&amp;O API (<c>/api/fno/...</c>) over HTTP; locally the base URL points at
+/// this same Functions app. A real F&amp;O custom service (see <c>fno-reference/</c>) is called with
+/// POST and an Entra ID token, so it would get its own <see cref="IFnoClient"/> implementation.
+/// HTTP status codes are classified into retryable and permanent <see cref="PlatformException"/>s;
+/// the client itself never retries.
 /// </summary>
 public sealed class HttpFnoClient : IFnoClient
 {

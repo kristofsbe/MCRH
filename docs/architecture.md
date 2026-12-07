@@ -130,8 +130,10 @@ fixtures ([integration/simulator-fixtures](../integration/simulator-fixtures)): 
 20 batches and serial traceability graphs in two legal entities, BE01 and NL01. The same batch
 number exists in both on purpose (`PUMP-MX400 / BATCH-260421`), so legal-entity scoping is tested.
 
-The worker reaches it through `HttpFnoClient`, the same way it would reach a real F&O custom
-service; only `MCRH_FNO_BASE_URL` changes. Failure behaviour can be forced with the
+The worker reaches it through `IFnoClient`. `HttpFnoClient` speaks the simulator's REST shape;
+a real F&O custom service is called differently (POST to `/api/services/<group>/<service>/<operation>`
+with an Entra ID token), so connecting to F&O means a second `IFnoClient` implementation, not just
+a different URL. See [fno-integration/xpp-notes.md](fno-integration/xpp-notes.md). Failure behaviour can be forced with the
 `x-mcrh-simulation-mode` header (development only), and the fixture `throttledOnce` makes the
 first lookup of `BE01 / SENSOR-S200` per correlation ID return `429` with `Retry-After: 2`, which
 the end-to-end test uses. Commands (quality investigation, replacement order) and simulated
