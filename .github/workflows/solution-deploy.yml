@@ -1,0 +1,37 @@
+name: Solution deploy
+
+# Manual: packs MCRHCore and imports it into the environment given by the repository secrets
+# PP_ENVIRONMENT_URL, PP_APP_ID, PP_CLIENT_SECRET and PP_TENANT_ID (an app registration that is
+# an application user with System Administrator in that environment).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    uses: ./.github/workflows/solution.yml
+
+  import:
+    needs: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MCRHCore
+          path: out
+
+      - uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Import solution
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ secrets.PP_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: out/MCRHCore.zip
+          publish-changes: true
+          activate-plugins: true
+          run-asynchronously: true

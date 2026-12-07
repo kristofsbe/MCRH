@@ -1,0 +1,70 @@
+name: Solution
+
+# Builds the plug-ins and PCF controls and packs solution/MCRHCore with pac,
+# to prove the solution source still packs. Also called by solution-deploy.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          # .NET 8 builds the repo (global.json); the pac CLI tool runs on .NET 10.
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Install Power Platform CLI
+        run: |
+          dotnet tool install --global Microsoft.PowerApps.CLI.Tool --version 2.16.1
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build PCF controls
+        run: pnpm --filter @mcrh/pcf-closure-readiness --filter @mcrh/pcf-batch-impact run build:production
+
+      - name: Copy PCF build output into the solution
+        run: |
+          solution/sync-controls.sh
+          if ! git diff --quiet -- solution/MCRHCore/Controls; then
+            echo "::warning::The committed PCF files in solution/MCRHCore/Controls differ from a fresh build. Run solution/sync-controls.sh and commit."
+            git diff --stat -- solution/MCRHCore/Controls
+          fi
+
+      - name: Build plug-in package
+        run: dotnet build src/Mcrh.Plugins -c Release
+
+      - name: Pack solution
+        run: solution/pack.sh "$RUNNER_TEMP/MCRHCore.zip" Unmanaged
+
+      - name: Validate sample data against the solution
+        run: node data/sample/import-sample-data.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MCRHCore
+          path: ${{ runner.temp }}/MCRHCore.zip
+          if-no-files-found: error
