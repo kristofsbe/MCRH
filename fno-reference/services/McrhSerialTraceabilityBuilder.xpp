@@ -50,7 +50,7 @@ public final class McrhSerialTraceabilityBuilder
 
         while select inventBatchId from inventDim
             where inventDim.inventSerialId == serialNumber
-            join RecId from inventTrans
+            join StatusIssue from inventTrans
                 where inventTrans.inventDimId == inventDim.inventDimId
                    && inventTrans.ItemId      == itemId
             join ReferenceCategory, ReferenceId from transOrigin
@@ -73,14 +73,21 @@ public final class McrhSerialTraceabilityBuilder
                     break;
 
                 case InventTransType::Sales:
-                    orderNode = this.addNode('SalesOrder', 'SALES', transOrigin.ReferenceId);
-                    this.addEdge(serialNode, orderNode, 'ShippedOn');
-
-                    custAccount = SalesTable::find(transOrigin.ReferenceId).CustAccount;
-                    if (custAccount)
+                    // Only a delivered or invoiced issue is a shipment. Return order lines
+                    // and credit notes are sales transactions too, but receipts, and an
+                    // order that is still open has shipped nothing.
+                    if (inventTrans.StatusIssue == StatusIssue::Deducted
+                        || inventTrans.StatusIssue == StatusIssue::Sold)
                     {
-                        customerNode = this.addNode('CustomerAccount', 'CUSTOMER', custAccount);
-                        this.addEdge(orderNode, customerNode, 'SoldTo');
+                        orderNode = this.addNode('SalesOrder', 'SALES', transOrigin.ReferenceId);
+                        this.addEdge(serialNode, orderNode, 'ShippedOn');
+
+                        custAccount = SalesTable::find(transOrigin.ReferenceId).CustAccount;
+                        if (custAccount)
+                        {
+                            customerNode = this.addNode('CustomerAccount', 'CUSTOMER', custAccount);
+                            this.addEdge(orderNode, customerNode, 'SoldTo');
+                        }
                     }
                     break;
             }
