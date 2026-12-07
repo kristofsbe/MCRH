@@ -1,0 +1,22 @@
+packages:
+  - "src/pcf-closure-readiness"
+  - "src/pcf-batch-impact"
+  - "src/traceability-app"
+  - "src/traceability-app/power-app"
+  - "src/intake-web"
+
+strictPeerDependencies: true
+autoInstallPeers: false
+
+# pcf-scripts pulls in OpenTelemetry packages that only accept @opentelemetry/api <1.10.
+overrides:
+  "@opentelemetry/api": "1.9.1"
+
+# No dependency needs its install script: esbuild ships prebuilt binaries and the
+# rest are optional native helpers pulled in by @microsoft/power-apps.
+allowBuilds:
+  "@azure/msal-node-extensions": false
+  "@azure/msal-node-runtime": false
+  "@parcel/watcher": false
+  esbuild: false
+  keytar: false
