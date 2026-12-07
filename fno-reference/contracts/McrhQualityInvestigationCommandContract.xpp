@@ -1,0 +1,57 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Request of createQualityInvestigation. Mirrors the OpenAPI schema QualityInvestigationCommand.
+/// </summary>
+[DataContract]
+public final class McrhQualityInvestigationCommandContract
+{
+    private str complaintReference;
+    private ItemId itemNumber;
+    private InventBatchId batchNumber;
+    private InventSerialId serialNumber;
+    private str reason;
+    private utcdatetime requestedAtUtc;
+
+    [DataMember('complaintReference')]
+    public str parmComplaintReference(str _complaintReference = complaintReference)
+    {
+        complaintReference = _complaintReference;
+        return complaintReference;
+    }
+
+    [DataMember('itemNumber')]
+    public ItemId parmItemNumber(ItemId _itemNumber = itemNumber)
+    {
+        itemNumber = _itemNumber;
+        return itemNumber;
+    }
+
+    [DataMember('batchNumber')]
+    public InventBatchId parmBatchNumber(InventBatchId _batchNumber = batchNumber)
+    {
+        batchNumber = _batchNumber;
+        return batchNumber;
+    }
+
+    [DataMember('serialNumber')]
+    public InventSerialId parmSerialNumber(InventSerialId _serialNumber = serialNumber)
+    {
+        serialNumber = _serialNumber;
+        return serialNumber;
+    }
+
+    [DataMember('reason')]
+    public str parmReason(str _reason = reason)
+    {
+        reason = _reason;
+        return reason;
+    }
+
+    [DataMember('requestedAtUtc')]
+    public utcdatetime parmRequestedAtUtc(utcdatetime _requestedAtUtc = requestedAtUtc)
+    {
+        requestedAtUtc = _requestedAtUtc;
+        return requestedAtUtc;
+    }
+}

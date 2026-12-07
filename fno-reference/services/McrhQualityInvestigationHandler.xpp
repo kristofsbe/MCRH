@@ -1,0 +1,117 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Creates the F&O side of an MCRH quality investigation: a nonconformance of type
+/// Customer for the item and, when given, the batch and serial number.
+/// </summary>
+/// <remarks>
+/// The complaint text is stored as a document note on the nonconformance. The problem
+/// type and the note document type come from McrhIntegrationParameters.
+/// A quality user creates quality orders from the nonconformance when testing is needed.
+/// </remarks>
+public final class McrhQualityInvestigationHandler extends McrhCommandHandler
+{
+    private McrhQualityInvestigationCommandContract command;
+
+    public static McrhQualityInvestigationHandler construct(
+        McrhQualityInvestigationCommandContract _command,
+        str _idempotencyKey,
+        str _correlationId)
+    {
+        if (!_command)
+        {
+            throw error("The quality investigation command is required.");
+        }
+
+        McrhQualityInvestigationHandler handler = new McrhQualityInvestigationHandler();
+
+        handler.command = _command;
+        handler.idempotencyKey = _idempotencyKey;
+        handler.correlationId = _correlationId;
+        return handler;
+    }
+
+    protected str operation()
+    {
+        return 'createQualityInvestigation';
+    }
+
+    protected str payloadText()
+    {
+        // requestedAtUtc is left out: a retry may carry a new timestamp for the same request.
+        return strFmt(
+            '%1|%2|%3|%4|%5',
+            command.parmComplaintReference(),
+            command.parmItemNumber(),
+            command.parmBatchNumber(),
+            command.parmSerialNumber(),
+            command.parmReason());
+    }
+
+    protected str createDocument()
+    {
+        this.validateCommand();
+
+        McrhIntegrationParameters parameters = McrhIntegrationParameters::find();
+        InventDim                 inventDim;
+
+        inventDim.inventBatchId  = command.parmBatchNumber();
+        inventDim.inventSerialId = command.parmSerialNumber();
+        inventDim = InventDim::findOrCreate(inventDim);
+
+        InventNonConformanceTable nonConformance;
+
+        nonConformance.initValue();
+        nonConformance.InventNonConformanceID   = NumberSeq::newGetNum(InventParameters::numRefInventNonConformanceID()).num();
+        nonConformance.InventNonConformanceType = InventNonConformanceType::Customer;
+        nonConformance.InventTestProblemTypeId  = parameters.NonConformanceProblemTypeId;
+        nonConformance.ItemId                   = command.parmItemNumber();
+        nonConformance.InventDimId              = inventDim.inventDimId;
+
+        if (!nonConformance.validateWrite())
+        {
+            throw error("The nonconformance failed validation.");
+        }
+
+        nonConformance.insert();
+        this.attachNote(nonConformance, parameters.NoteDocuTypeId);
+
+        return nonConformance.InventNonConformanceID;
+    }
+
+    private void validateCommand()
+    {
+        if (!command.parmComplaintReference() || !command.parmReason())
+        {
+            throw error("The complaint reference and the reason are required.");
+        }
+
+        if (!InventTable::exist(command.parmItemNumber()))
+        {
+            throw error(strFmt("Item %1 does not exist in legal entity %2.", command.parmItemNumber(), curExt()));
+        }
+
+        if (command.parmBatchNumber() && !InventBatch::exist(command.parmBatchNumber(), command.parmItemNumber()))
+        {
+            throw error(strFmt("Batch %1 does not exist for item %2.", command.parmBatchNumber(), command.parmItemNumber()));
+        }
+
+        if (command.parmSerialNumber() && !InventSerial::exist(command.parmSerialNumber(), command.parmItemNumber()))
+        {
+            throw error(strFmt("Serial number %1 does not exist for item %2.", command.parmSerialNumber(), command.parmItemNumber()));
+        }
+    }
+
+    private void attachNote(InventNonConformanceTable _nonConformance, DocuTypeId _docuTypeId)
+    {
+        DocuRef docuRef;
+
+        docuRef.RefCompanyId = _nonConformance.DataAreaId;
+        docuRef.RefTableId   = _nonConformance.TableId;
+        docuRef.RefRecId     = _nonConformance.RecId;
+        docuRef.TypeId       = _docuTypeId;
+        docuRef.Name         = command.parmComplaintReference();
+        docuRef.Notes        = command.parmReason();
+        docuRef.insert();
+    }
+}

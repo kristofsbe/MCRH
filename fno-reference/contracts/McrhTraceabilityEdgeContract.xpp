@@ -1,0 +1,43 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// One directed edge of the serial traceability graph. Mirrors the OpenAPI schema TraceabilityEdge.
+/// </summary>
+[DataContract]
+public final class McrhTraceabilityEdgeContract
+{
+    private str sourceNodeId;
+    private str targetNodeId;
+    private str relationship;
+
+    public static McrhTraceabilityEdgeContract newFromValues(str _sourceNodeId, str _targetNodeId, str _relationship)
+    {
+        McrhTraceabilityEdgeContract edge = new McrhTraceabilityEdgeContract();
+
+        edge.parmSourceNodeId(_sourceNodeId);
+        edge.parmTargetNodeId(_targetNodeId);
+        edge.parmRelationship(_relationship);
+        return edge;
+    }
+
+    [DataMember('sourceNodeId')]
+    public str parmSourceNodeId(str _sourceNodeId = sourceNodeId)
+    {
+        sourceNodeId = _sourceNodeId;
+        return sourceNodeId;
+    }
+
+    [DataMember('targetNodeId')]
+    public str parmTargetNodeId(str _targetNodeId = targetNodeId)
+    {
+        targetNodeId = _targetNodeId;
+        return targetNodeId;
+    }
+
+    [DataMember('relationship')]
+    public str parmRelationship(str _relationship = relationship)
+    {
+        relationship = _relationship;
+        return relationship;
+    }
+}

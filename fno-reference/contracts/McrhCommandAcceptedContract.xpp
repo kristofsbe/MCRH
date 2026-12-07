@@ -1,0 +1,41 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Response of both commands. Mirrors the OpenAPI schema CommandAccepted.
+/// </summary>
+[DataContract]
+public final class McrhCommandAcceptedContract
+{
+    private str externalReference;
+    private str correlationId;
+    private str state;
+    private utcdatetime acceptedAtUtc;
+
+    [DataMember('externalReference')]
+    public str parmExternalReference(str _externalReference = externalReference)
+    {
+        externalReference = _externalReference;
+        return externalReference;
+    }
+
+    [DataMember('correlationId')]
+    public str parmCorrelationId(str _correlationId = correlationId)
+    {
+        correlationId = _correlationId;
+        return correlationId;
+    }
+
+    [DataMember('state')]
+    public str parmState(str _state = state)
+    {
+        state = _state;
+        return state;
+    }
+
+    [DataMember('acceptedAtUtc')]
+    public utcdatetime parmAcceptedAtUtc(utcdatetime _acceptedAtUtc = acceptedAtUtc)
+    {
+        acceptedAtUtc = _acceptedAtUtc;
+        return acceptedAtUtc;
+    }
+}

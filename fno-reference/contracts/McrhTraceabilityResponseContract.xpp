@@ -1,0 +1,53 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Response of getSerialTraceability. Mirrors the OpenAPI schema TraceabilityResponse.
+/// </summary>
+[DataContract]
+public final class McrhTraceabilityResponseContract
+{
+    private DataAreaId legalEntity;
+    private InventSerialId serialNumber;
+    private List nodes;
+    private List edges;
+    private utcdatetime retrievedAtUtc;
+
+    [DataMember('legalEntity')]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+    [DataMember('serialNumber')]
+    public InventSerialId parmSerialNumber(InventSerialId _serialNumber = serialNumber)
+    {
+        serialNumber = _serialNumber;
+        return serialNumber;
+    }
+
+    [DataMember('nodes'),
+     AifCollectionType('return', Types::Class, classStr(McrhTraceabilityNodeContract)),
+     AifCollectionType('_nodes', Types::Class, classStr(McrhTraceabilityNodeContract))]
+    public List parmNodes(List _nodes = nodes)
+    {
+        nodes = _nodes;
+        return nodes;
+    }
+
+    [DataMember('edges'),
+     AifCollectionType('return', Types::Class, classStr(McrhTraceabilityEdgeContract)),
+     AifCollectionType('_edges', Types::Class, classStr(McrhTraceabilityEdgeContract))]
+    public List parmEdges(List _edges = edges)
+    {
+        edges = _edges;
+        return edges;
+    }
+
+    [DataMember('retrievedAtUtc')]
+    public utcdatetime parmRetrievedAtUtc(utcdatetime _retrievedAtUtc = retrievedAtUtc)
+    {
+        retrievedAtUtc = _retrievedAtUtc;
+        return retrievedAtUtc;
+    }
+}

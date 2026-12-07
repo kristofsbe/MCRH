@@ -1,0 +1,57 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Request of createReplacementOrder. Mirrors the OpenAPI schema ReplacementOrderCommand.
+/// </summary>
+[DataContract]
+public final class McrhReplacementOrderCommandContract
+{
+    private str complaintReference;
+    private ItemId itemNumber;
+    private SalesQty quantity;
+    private CustAccount customerAccountNumber;
+    private str shipToCountryCode;
+    private utcdatetime requestedAtUtc;
+
+    [DataMember('complaintReference')]
+    public str parmComplaintReference(str _complaintReference = complaintReference)
+    {
+        complaintReference = _complaintReference;
+        return complaintReference;
+    }
+
+    [DataMember('itemNumber')]
+    public ItemId parmItemNumber(ItemId _itemNumber = itemNumber)
+    {
+        itemNumber = _itemNumber;
+        return itemNumber;
+    }
+
+    [DataMember('quantity')]
+    public SalesQty parmQuantity(SalesQty _quantity = quantity)
+    {
+        quantity = _quantity;
+        return quantity;
+    }
+
+    [DataMember('customerAccountNumber')]
+    public CustAccount parmCustomerAccountNumber(CustAccount _customerAccountNumber = customerAccountNumber)
+    {
+        customerAccountNumber = _customerAccountNumber;
+        return customerAccountNumber;
+    }
+
+    [DataMember('shipToCountryCode')]
+    public str parmShipToCountryCode(str _shipToCountryCode = shipToCountryCode)
+    {
+        shipToCountryCode = _shipToCountryCode;
+        return shipToCountryCode;
+    }
+
+    [DataMember('requestedAtUtc')]
+    public utcdatetime parmRequestedAtUtc(utcdatetime _requestedAtUtc = requestedAtUtc)
+    {
+        requestedAtUtc = _requestedAtUtc;
+        return requestedAtUtc;
+    }
+}

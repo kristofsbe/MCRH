@@ -1,0 +1,57 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Response of getProduct. Mirrors the OpenAPI schema ProductSnapshot.
+/// </summary>
+[DataContract]
+public final class McrhProductSnapshotContract
+{
+    private DataAreaId legalEntity;
+    private ItemId itemNumber;
+    private str productName;
+    private str productFamily;
+    private str lifecycleState;
+    private utcdatetime modifiedAtUtc;
+
+    [DataMember('legalEntity')]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+    [DataMember('itemNumber')]
+    public ItemId parmItemNumber(ItemId _itemNumber = itemNumber)
+    {
+        itemNumber = _itemNumber;
+        return itemNumber;
+    }
+
+    [DataMember('productName')]
+    public str parmProductName(str _productName = productName)
+    {
+        productName = _productName;
+        return productName;
+    }
+
+    [DataMember('productFamily')]
+    public str parmProductFamily(str _productFamily = productFamily)
+    {
+        productFamily = _productFamily;
+        return productFamily;
+    }
+
+    [DataMember('lifecycleState')]
+    public str parmLifecycleState(str _lifecycleState = lifecycleState)
+    {
+        lifecycleState = _lifecycleState;
+        return lifecycleState;
+    }
+
+    [DataMember('modifiedAtUtc')]
+    public utcdatetime parmModifiedAtUtc(utcdatetime _modifiedAtUtc = modifiedAtUtc)
+    {
+        modifiedAtUtc = _modifiedAtUtc;
+        return modifiedAtUtc;
+    }
+}

@@ -1,0 +1,142 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Builds the traceability graph of one serial number from its inventory transactions:
+/// serial -> batch -> item, batch -> production order, serial -> sales order -> customer.
+/// Reads the current company; McrhIntegrationService sets it.
+/// </summary>
+public final class McrhSerialTraceabilityBuilder
+{
+    private InventSerialId serialNumber;
+    private List           nodes;
+    private List           edges;
+    private Set            added;
+
+    public static McrhSerialTraceabilityBuilder construct(InventSerialId _serialNumber)
+    {
+        McrhSerialTraceabilityBuilder builder = new McrhSerialTraceabilityBuilder();
+
+        builder.serialNumber = _serialNumber;
+        builder.nodes = new List(Types::Class);
+        builder.edges = new List(Types::Class);
+        builder.added = new Set(Types::String);
+        return builder;
+    }
+
+    /// <returns>The graph, or null when the serial number is unknown in this legal entity.</returns>
+    public McrhTraceabilityResponseContract build()
+    {
+        ItemId itemId = this.itemOfSerial();
+
+        if (!itemId)
+        {
+            return null;
+        }
+
+        str serialNode = this.addNode('Serial', 'SERIAL', serialNumber);
+        str itemNode   = this.addNode('Item', 'ITEM', itemId);
+        str batchNode;
+        str orderNode;
+        str customerNode;
+        CustAccount custAccount;
+
+        InventDim         inventDim;
+        InventTrans       inventTrans;
+        InventTransOrigin transOrigin;
+
+        while select inventBatchId from inventDim
+            where inventDim.inventSerialId == serialNumber
+            join RecId from inventTrans
+                where inventTrans.inventDimId == inventDim.inventDimId
+                   && inventTrans.ItemId      == itemId
+            join ReferenceCategory, ReferenceId from transOrigin
+                where transOrigin.RecId == inventTrans.InventTransOrigin
+        {
+            batchNode = '';
+
+            if (inventDim.inventBatchId)
+            {
+                batchNode = this.addNode('Batch', 'BATCH', inventDim.inventBatchId);
+                this.addEdge(serialNode, batchNode, 'ProducedFromBatch');
+                this.addEdge(batchNode, itemNode, 'BatchOfItem');
+            }
+
+            switch (transOrigin.ReferenceCategory)
+            {
+                case InventTransType::Production:
+                    orderNode = this.addNode('ProductionOrder', 'PROD', transOrigin.ReferenceId);
+                    this.addEdge(batchNode ? batchNode : serialNode, orderNode, 'ProducedBy');
+                    break;
+
+                case InventTransType::Sales:
+                    orderNode = this.addNode('SalesOrder', 'SALES', transOrigin.ReferenceId);
+                    this.addEdge(serialNode, orderNode, 'ShippedOn');
+
+                    custAccount = SalesTable::find(transOrigin.ReferenceId).CustAccount;
+                    if (custAccount)
+                    {
+                        customerNode = this.addNode('CustomerAccount', 'CUSTOMER', custAccount);
+                        this.addEdge(orderNode, customerNode, 'SoldTo');
+                    }
+                    break;
+            }
+        }
+
+        McrhTraceabilityResponseContract graph = new McrhTraceabilityResponseContract();
+
+        graph.parmLegalEntity(curExt());
+        graph.parmSerialNumber(serialNumber);
+        graph.parmNodes(nodes);
+        graph.parmEdges(edges);
+        graph.parmRetrievedAtUtc(DateTimeUtil::utcNow());
+        return graph;
+    }
+
+    /// <summary>
+    /// A serial number is registered per item. The contract looks it up by serial number
+    /// only, so the same serial number on two items in one legal entity is rejected.
+    /// </summary>
+    private ItemId itemOfSerial()
+    {
+        InventSerial inventSerial;
+        ItemId       itemId;
+        int          matches;
+
+        while select ItemId from inventSerial
+            where inventSerial.InventSerialId == serialNumber
+        {
+            itemId = inventSerial.ItemId;
+            matches++;
+        }
+
+        if (matches > 1)
+        {
+            throw error(strFmt(
+                "Serial number %1 is registered for more than one item in legal entity %2.",
+                serialNumber,
+                curExt()));
+        }
+
+        return itemId;
+    }
+
+    private str addNode(str _nodeType, str _idPrefix, str _label)
+    {
+        str nodeId = strFmt('%1-%2-%3', curExt(), _idPrefix, _label);
+
+        if (added.add(nodeId))
+        {
+            nodes.addEnd(McrhTraceabilityNodeContract::newFromValues(nodeId, _nodeType, _label));
+        }
+
+        return nodeId;
+    }
+
+    private void addEdge(str _sourceNodeId, str _targetNodeId, str _relationship)
+    {
+        if (added.add(strFmt('%1>%2>%3', _sourceNodeId, _targetNodeId, _relationship)))
+        {
+            edges.addEnd(McrhTraceabilityEdgeContract::newFromValues(_sourceNodeId, _targetNodeId, _relationship));
+        }
+    }
+}

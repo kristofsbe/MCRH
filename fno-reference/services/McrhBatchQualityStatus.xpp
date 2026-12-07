@@ -1,0 +1,62 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Maps a batch to the four quality status values of the contract:
+/// Available, OnHold, InvestigationRequired, Released.
+/// </summary>
+/// <remarks>
+/// F&O has no field with these four values. The mapping combines the batch disposition
+/// status (available or unavailable) with the quality orders of the batch.
+/// Used by the batch snapshot and by the batch disposition business event, so both
+/// report the same value.
+/// </remarks>
+public final class McrhBatchQualityStatus
+{
+    public static str fromBatch(InventBatch _inventBatch)
+    {
+        PdsStatus dispositionStatus = PdsDispositionMaster::find(_inventBatch.PdsDispositionCode).Status;
+
+        return McrhBatchQualityStatus::map(
+            dispositionStatus,
+            McrhBatchQualityStatus::hasQualityOrder(_inventBatch, InventTestOrderStatus::Open),
+            McrhBatchQualityStatus::hasQualityOrder(_inventBatch, InventTestOrderStatus::Pass));
+    }
+
+    /// <summary>
+    /// The mapping rule without database access, so it can be unit tested.
+    /// </summary>
+    public static str map(PdsStatus _dispositionStatus, boolean _hasOpenQualityOrder, boolean _hasPassedQualityOrder)
+    {
+        if (_hasOpenQualityOrder)
+        {
+            return 'InvestigationRequired';
+        }
+
+        if (_dispositionStatus == PdsStatus::Unavailable)
+        {
+            return 'OnHold';
+        }
+
+        if (_hasPassedQualityOrder)
+        {
+            return 'Released';
+        }
+
+        return 'Available';
+    }
+
+    private static boolean hasQualityOrder(InventBatch _inventBatch, InventTestOrderStatus _orderStatus)
+    {
+        InventQualityOrderTable qualityOrder;
+        InventDim               inventDim;
+
+        select firstonly RecId from qualityOrder
+            where qualityOrder.ItemId      == _inventBatch.itemId
+               && qualityOrder.OrderStatus == _orderStatus
+            exists join inventDim
+                where inventDim.inventDimId   == qualityOrder.InventDimId
+                   && inventDim.inventBatchId == _inventBatch.inventBatchId;
+
+        return qualityOrder.RecId != 0;
+    }
+}

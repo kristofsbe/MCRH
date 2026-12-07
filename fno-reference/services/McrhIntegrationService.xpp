@@ -1,0 +1,103 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Custom service that MCRH would call instead of the local F&O simulator.
+/// One operation per F&O operation in integration/openapi.json.
+/// </summary>
+/// <remarks>
+/// Every operation takes the legal entity as an argument and runs inside changecompany.
+/// The default company of the service user is never used: the same item or batch number
+/// can exist in two legal entities with different data.
+/// The read operations return null when the record does not exist in that legal entity;
+/// the caller turns null into HTTP 404.
+/// </remarks>
+public class McrhIntegrationService
+{
+    public McrhProductSnapshotContract getProduct(DataAreaId _legalEntity, ItemId _itemNumber)
+    {
+        McrhProductSnapshotContract snapshot;
+
+        changecompany (McrhIntegrationService::validateLegalEntity(_legalEntity))
+        {
+            snapshot = McrhSnapshotReader::product(_itemNumber);
+        }
+
+        return snapshot;
+    }
+
+    public McrhBatchSnapshotContract getBatch(
+        DataAreaId _legalEntity,
+        ItemId _itemNumber,
+        InventBatchId _batchNumber)
+    {
+        McrhBatchSnapshotContract snapshot;
+
+        changecompany (McrhIntegrationService::validateLegalEntity(_legalEntity))
+        {
+            snapshot = McrhSnapshotReader::batch(_itemNumber, _batchNumber);
+        }
+
+        return snapshot;
+    }
+
+    public McrhTraceabilityResponseContract getSerialTraceability(
+        DataAreaId _legalEntity,
+        InventSerialId _serialNumber)
+    {
+        McrhTraceabilityResponseContract graph;
+
+        changecompany (McrhIntegrationService::validateLegalEntity(_legalEntity))
+        {
+            graph = McrhSerialTraceabilityBuilder::construct(_serialNumber).build();
+        }
+
+        return graph;
+    }
+
+    public McrhCommandAcceptedContract createQualityInvestigation(
+        DataAreaId _legalEntity,
+        McrhQualityInvestigationCommandContract _command,
+        str _idempotencyKey,
+        str _correlationId)
+    {
+        McrhCommandAcceptedContract accepted;
+
+        changecompany (McrhIntegrationService::validateLegalEntity(_legalEntity))
+        {
+            accepted = McrhQualityInvestigationHandler::construct(_command, _idempotencyKey, _correlationId).run();
+        }
+
+        return accepted;
+    }
+
+    public McrhCommandAcceptedContract createReplacementOrder(
+        DataAreaId _legalEntity,
+        McrhReplacementOrderCommandContract _command,
+        str _idempotencyKey,
+        str _correlationId)
+    {
+        McrhCommandAcceptedContract accepted;
+
+        changecompany (McrhIntegrationService::validateLegalEntity(_legalEntity))
+        {
+            accepted = McrhReplacementOrderHandler::construct(_command, _idempotencyKey, _correlationId).run();
+        }
+
+        return accepted;
+    }
+
+    private static DataAreaId validateLegalEntity(DataAreaId _legalEntity)
+    {
+        if (!_legalEntity)
+        {
+            throw error("The legal entity is required.");
+        }
+
+        if (!CompanyInfo::findDataArea(_legalEntity).RecId)
+        {
+            throw error(strFmt("Legal entity %1 does not exist.", _legalEntity));
+        }
+
+        return _legalEntity;
+    }
+}

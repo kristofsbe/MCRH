@@ -1,0 +1,118 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Base class of the two commands. Makes a command idempotent: the same idempotency key
+/// creates one document, however often the caller retries.
+/// </summary>
+/// <remarks>
+/// McrhIntegrationReceipt is a company-specific table with a unique index on
+/// (Operation, IdempotencyKey). The receipt is inserted in the same transaction as the
+/// document, so either both exist or neither does. If two requests with the same key run
+/// at the same time, the second insert fails on the unique index and its transaction,
+/// including its document, is rolled back.
+/// </remarks>
+public abstract class McrhCommandHandler
+{
+    protected str idempotencyKey;
+    protected str correlationId;
+
+    /// <summary>Name stored on the receipt, for example 'createReplacementOrder'.</summary>
+    protected abstract str operation()
+    {
+    }
+
+    /// <summary>The business content of the command as one string. Used to detect a reused key.</summary>
+    protected abstract str payloadText()
+    {
+    }
+
+    /// <summary>Creates the F&O document inside the caller's transaction.</summary>
+    /// <returns>The document number, returned to MCRH as the external reference.</returns>
+    protected abstract str createDocument()
+    {
+    }
+
+    public McrhCommandAcceptedContract run()
+    {
+        if (!idempotencyKey)
+        {
+            throw error("The idempotency key is required.");
+        }
+
+        McrhIntegrationReceipt receipt;
+        str                    payloadHash = McrhCommandHandler::hash(this.payloadText());
+        boolean                created;
+
+        try
+        {
+            ttsbegin;
+
+            receipt = this.findReceipt();
+
+            if (!receipt)
+            {
+                receipt.Operation         = this.operation();
+                receipt.IdempotencyKey    = idempotencyKey;
+                receipt.PayloadHash       = payloadHash;
+                receipt.CorrelationId     = correlationId;
+                receipt.ExternalReference = this.createDocument();
+                receipt.AcceptedAtUtc     = DateTimeUtil::utcNow();
+                receipt.insert();
+                created = true;
+            }
+
+            ttscommit;
+        }
+        catch (Exception::DuplicateKeyException)
+        {
+            // A concurrent request with the same key committed first. This transaction
+            // was rolled back, so read the receipt the other request wrote.
+            receipt = this.findReceipt();
+
+            if (!receipt)
+            {
+                throw error("The command failed on a duplicate key that is not the idempotency receipt.");
+            }
+        }
+
+        if (!created && receipt.PayloadHash != payloadHash)
+        {
+            throw error(strFmt(
+                "Idempotency key %1 was already used for a different %2 request.",
+                idempotencyKey,
+                this.operation()));
+        }
+
+        McrhCommandAcceptedContract accepted = new McrhCommandAcceptedContract();
+
+        accepted.parmExternalReference(receipt.ExternalReference);
+        accepted.parmCorrelationId(correlationId);
+        accepted.parmState(created ? 'Accepted' : 'Duplicate');
+        accepted.parmAcceptedAtUtc(receipt.AcceptedAtUtc);
+        return accepted;
+    }
+
+    public static str hash(str _text)
+    {
+        System.Byte[] bytes;
+
+        using (System.Security.Cryptography.SHA256 sha256 = System.Security.Cryptography.SHA256::Create())
+        {
+            bytes = sha256.ComputeHash(System.Text.Encoding::get_UTF8().GetBytes(_text));
+        }
+
+        return strRem(System.BitConverter::ToString(bytes), '-');
+    }
+
+    private McrhIntegrationReceipt findReceipt()
+    {
+        McrhIntegrationReceipt receipt;
+        str                    operationName = this.operation();
+
+        select firstonly receipt
+            where receipt.Operation      == operationName
+               && receipt.IdempotencyKey == idempotencyKey;
+
+        return receipt;
+    }
+}

@@ -1,0 +1,134 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Creates a sales order with one line for the replacement item.
+/// The MCRH complaint reference is stored as the customer reference of the order.
+/// </summary>
+/// <remarks>
+/// Prices, delivery address, site and warehouse come from the standard defaulting of the
+/// customer and the item. The command only says what to ship and to whom.
+/// </remarks>
+public final class McrhReplacementOrderHandler extends McrhCommandHandler
+{
+    private McrhReplacementOrderCommandContract command;
+
+    public static McrhReplacementOrderHandler construct(
+        McrhReplacementOrderCommandContract _command,
+        str _idempotencyKey,
+        str _correlationId)
+    {
+        if (!_command)
+        {
+            throw error("The replacement order command is required.");
+        }
+
+        McrhReplacementOrderHandler handler = new McrhReplacementOrderHandler();
+
+        handler.command = _command;
+        handler.idempotencyKey = _idempotencyKey;
+        handler.correlationId = _correlationId;
+        return handler;
+    }
+
+    protected str operation()
+    {
+        return 'createReplacementOrder';
+    }
+
+    protected str payloadText()
+    {
+        // requestedAtUtc is left out: a retry may carry a new timestamp for the same request.
+        return strFmt(
+            '%1|%2|%3|%4|%5',
+            command.parmComplaintReference(),
+            command.parmItemNumber(),
+            num2Str(command.parmQuantity(), 0, 4, DecimalSeparator::Dot, ThousandSeparator::None),
+            command.parmCustomerAccountNumber(),
+            command.parmShipToCountryCode());
+    }
+
+    protected str createDocument()
+    {
+        this.validateCommand();
+
+        SalesTable salesTable;
+
+        salesTable.initValue(SalesType::Sales);
+        salesTable.SalesId     = NumberSeq::newGetNum(SalesParameters::numRefSalesId()).num();
+        salesTable.CustAccount = command.parmCustomerAccountNumber();
+        salesTable.initFromCustTable();
+        salesTable.CustomerRef = command.parmComplaintReference();
+
+        this.validateShipToCountry(salesTable);
+
+        if (!salesTable.validateWrite())
+        {
+            throw error("The replacement sales order failed validation.");
+        }
+
+        salesTable.insert();
+
+        SalesLine salesLine;
+
+        salesLine.SalesId  = salesTable.SalesId;
+        salesLine.ItemId   = command.parmItemNumber();
+        salesLine.SalesQty = command.parmQuantity();
+
+        // Validates the line and defaults it from the order header and the item,
+        // including inventory quantity, charges and price.
+        salesLine.createLine(true, true, true, true, true, true);
+
+        return salesTable.SalesId;
+    }
+
+    private void validateCommand()
+    {
+        if (!command.parmComplaintReference())
+        {
+            throw error("The complaint reference is required.");
+        }
+
+        if (command.parmQuantity() <= 0)
+        {
+            throw error("The quantity must be greater than zero.");
+        }
+
+        if (!CustTable::exist(command.parmCustomerAccountNumber()))
+        {
+            throw error(strFmt(
+                "Customer account %1 does not exist in legal entity %2.",
+                command.parmCustomerAccountNumber(),
+                curExt()));
+        }
+
+        if (!InventTable::exist(command.parmItemNumber()))
+        {
+            throw error(strFmt("Item %1 does not exist in legal entity %2.", command.parmItemNumber(), curExt()));
+        }
+    }
+
+    /// <summary>
+    /// The command carries a two-letter country code, not an address. The order ships to
+    /// the customer's default delivery address, so the command is rejected when that
+    /// address is in another country.
+    /// </summary>
+    private void validateShipToCountry(SalesTable _salesTable)
+    {
+        if (!command.parmShipToCountryCode())
+        {
+            return;
+        }
+
+        LogisticsPostalAddress deliveryAddress = LogisticsPostalAddress::findRecId(_salesTable.DeliveryPostalAddress);
+        str isoCode = LogisticsAddressCountryRegion::find(deliveryAddress.CountryRegionId).ISOcode;
+
+        if (isoCode != command.parmShipToCountryCode())
+        {
+            throw error(strFmt(
+                "The delivery address of customer %1 is in %2, but the command asks to ship to %3.",
+                _salesTable.CustAccount,
+                isoCode,
+                command.parmShipToCountryCode()));
+        }
+    }
+}

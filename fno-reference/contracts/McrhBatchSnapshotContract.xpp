@@ -1,0 +1,73 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Response of getBatch. Mirrors the OpenAPI schema BatchSnapshot.
+/// </summary>
+[DataContract]
+public final class McrhBatchSnapshotContract
+{
+    private DataAreaId legalEntity;
+    private ItemId itemNumber;
+    private InventBatchId batchNumber;
+    private ProdId productionOrderNumber;
+    private date manufacturingDate;
+    private str qualityStatus;
+    private SalesIdBase salesOrderNumber;
+    private CustAccount customerAccountNumber;
+
+    [DataMember('legalEntity')]
+    public DataAreaId parmLegalEntity(DataAreaId _legalEntity = legalEntity)
+    {
+        legalEntity = _legalEntity;
+        return legalEntity;
+    }
+
+    [DataMember('itemNumber')]
+    public ItemId parmItemNumber(ItemId _itemNumber = itemNumber)
+    {
+        itemNumber = _itemNumber;
+        return itemNumber;
+    }
+
+    [DataMember('batchNumber')]
+    public InventBatchId parmBatchNumber(InventBatchId _batchNumber = batchNumber)
+    {
+        batchNumber = _batchNumber;
+        return batchNumber;
+    }
+
+    [DataMember('productionOrderNumber')]
+    public ProdId parmProductionOrderNumber(ProdId _productionOrderNumber = productionOrderNumber)
+    {
+        productionOrderNumber = _productionOrderNumber;
+        return productionOrderNumber;
+    }
+
+    [DataMember('manufacturingDate')]
+    public date parmManufacturingDate(date _manufacturingDate = manufacturingDate)
+    {
+        manufacturingDate = _manufacturingDate;
+        return manufacturingDate;
+    }
+
+    [DataMember('qualityStatus')]
+    public str parmQualityStatus(str _qualityStatus = qualityStatus)
+    {
+        qualityStatus = _qualityStatus;
+        return qualityStatus;
+    }
+
+    [DataMember('salesOrderNumber')]
+    public SalesIdBase parmSalesOrderNumber(SalesIdBase _salesOrderNumber = salesOrderNumber)
+    {
+        salesOrderNumber = _salesOrderNumber;
+        return salesOrderNumber;
+    }
+
+    [DataMember('customerAccountNumber')]
+    public CustAccount parmCustomerAccountNumber(CustAccount _customerAccountNumber = customerAccountNumber)
+    {
+        customerAccountNumber = _customerAccountNumber;
+        return customerAccountNumber;
+    }
+}

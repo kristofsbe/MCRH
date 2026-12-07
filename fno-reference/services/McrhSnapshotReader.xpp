@@ -1,0 +1,96 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// Builds the product and batch snapshots from the standard inventory tables.
+/// All methods read the current company; McrhIntegrationService sets it.
+/// </summary>
+public final class McrhSnapshotReader
+{
+    public static McrhProductSnapshotContract product(ItemId _itemId)
+    {
+        InventTable inventTable = InventTable::find(_itemId);
+
+        if (!inventTable)
+        {
+            return null;
+        }
+
+        McrhProductSnapshotContract snapshot = new McrhProductSnapshotContract();
+
+        snapshot.parmLegalEntity(inventTable.DataAreaId);
+        snapshot.parmItemNumber(inventTable.ItemId);
+        snapshot.parmProductName(inventTable.defaultProductName());
+        snapshot.parmProductFamily(InventItemGroup::find(inventTable.itemGroupId()).Name);
+        snapshot.parmLifecycleState(McrhSnapshotReader::lifecycleState(inventTable));
+        snapshot.parmModifiedAtUtc(inventTable.ModifiedDateTime);
+
+        return snapshot;
+    }
+
+    public static McrhBatchSnapshotContract batch(ItemId _itemId, InventBatchId _batchId)
+    {
+        InventBatch inventBatch = InventBatch::find(_batchId, _itemId);
+
+        if (!inventBatch)
+        {
+            return null;
+        }
+
+        McrhBatchSnapshotContract snapshot = new McrhBatchSnapshotContract();
+
+        snapshot.parmLegalEntity(inventBatch.DataAreaId);
+        snapshot.parmItemNumber(inventBatch.itemId);
+        snapshot.parmBatchNumber(inventBatch.inventBatchId);
+        snapshot.parmManufacturingDate(inventBatch.prodDate);
+        snapshot.parmQualityStatus(McrhBatchQualityStatus::fromBatch(inventBatch));
+        snapshot.parmProductionOrderNumber(McrhSnapshotReader::producingOrder(_itemId, _batchId));
+
+        // salesOrderNumber and customerAccountNumber stay empty on purpose. A batch is
+        // normally shipped on many sales orders, so one value per batch would be a guess.
+        // The serial traceability operation returns the sales order of one serial number.
+        return snapshot;
+    }
+
+    /// <summary>
+    /// Maps the item to the three lifecycle values of the contract.
+    /// Stopped for sales wins over the product lifecycle state.
+    /// </summary>
+    private static str lifecycleState(InventTable _inventTable)
+    {
+        if (InventItemSalesSetup::findDefault(_inventTable.ItemId).Stopped)
+        {
+            return 'Blocked';
+        }
+
+        EcoResProductLifecycleState lifecycleState =
+            EcoResProductLifecycleState::find(_inventTable.ProductLifecycleStateId);
+
+        if (lifecycleState && !lifecycleState.IsActiveForPlanning)
+        {
+            return 'Discontinued';
+        }
+
+        return 'Active';
+    }
+
+    /// <summary>
+    /// Finds the production order that received the batch into inventory.
+    /// </summary>
+    private static ProdId producingOrder(ItemId _itemId, InventBatchId _batchId)
+    {
+        InventTransOrigin transOrigin;
+        InventTrans       inventTrans;
+        InventDim         inventDim;
+
+        select firstonly ReferenceId from transOrigin
+            where transOrigin.ItemId            == _itemId
+               && transOrigin.ReferenceCategory == InventTransType::Production
+            exists join inventTrans
+                where inventTrans.InventTransOrigin == transOrigin.RecId
+            exists join inventDim
+                where inventDim.inventDimId   == inventTrans.inventDimId
+                   && inventDim.inventBatchId == _batchId;
+
+        return transOrigin.ReferenceId;
+    }
+}

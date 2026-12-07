@@ -1,0 +1,43 @@
+// Reference code: not compiled or deployed. See fno-reference/README.md.
+
+/// <summary>
+/// One node of the serial traceability graph. Mirrors the OpenAPI schema TraceabilityNode.
+/// </summary>
+[DataContract]
+public final class McrhTraceabilityNodeContract
+{
+    private str nodeId;
+    private str nodeType;
+    private str label;
+
+    public static McrhTraceabilityNodeContract newFromValues(str _nodeId, str _nodeType, str _label)
+    {
+        McrhTraceabilityNodeContract node = new McrhTraceabilityNodeContract();
+
+        node.parmNodeId(_nodeId);
+        node.parmNodeType(_nodeType);
+        node.parmLabel(_label);
+        return node;
+    }
+
+    [DataMember('nodeId')]
+    public str parmNodeId(str _nodeId = nodeId)
+    {
+        nodeId = _nodeId;
+        return nodeId;
+    }
+
+    [DataMember('nodeType')]
+    public str parmNodeType(str _nodeType = nodeType)
+    {
+        nodeType = _nodeType;
+        return nodeType;
+    }
+
+    [DataMember('label')]
+    public str parmLabel(str _label = label)
+    {
+        label = _label;
+        return label;
+    }
+}
