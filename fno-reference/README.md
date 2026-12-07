@@ -43,8 +43,8 @@ One class per OpenAPI schema, with the same member names.
 |---|---|
 | `McrhIntegrationService` | The service class. Five operations; each validates the legal entity and runs inside `changecompany`. |
 | `McrhSnapshotReader` | Builds the product snapshot from `InventTable` and the batch snapshot from `InventBatch`. |
-| `McrhBatchQualityStatus` | Maps batch disposition status and quality orders to the four quality status values of the contract. |
-| `McrhSerialTraceabilityBuilder` | Builds the serial → batch → production order / sales order → customer graph from inventory transactions. |
+| `McrhBatchQualityStatus` | Maps batch disposition status and open, failed and passed quality orders to the four quality status values of the contract. |
+| `McrhSerialTraceabilityBuilder` | Builds the serial → batch → production order / sales order → customer graph from inventory transactions. Sales returns are left out. |
 | `McrhCommandHandler` | Base class of the commands. Stores an idempotency receipt in the same transaction as the document. |
 | `McrhQualityInvestigationHandler` | Creates a nonconformance of type Customer and attaches the complaint text as a note. |
 | `McrhReplacementOrderHandler` | Creates a sales order with one line for the replacement item. |
@@ -60,12 +60,21 @@ One class per OpenAPI schema, with the same member names.
 The sixth F&O operation in the OpenAPI, `simulateFnoEvent`, has no service method. It is the
 simulator's stand-in for business event delivery.
 
+Every legal entity that leaves through a contract is upper-cased with `strUpr()`. F&O is
+expected to return the company ID in lower case (`be01`); the contract and MCRH's snapshot
+keys use `BE01`.
+
 ### `business-events/` — business event
 
 | Class | Purpose |
 |---|---|
 | `McrhBatchDispositionChangedBusinessEvent` | Raised when the disposition code of a batch changes. Corresponds to the `BatchStatusChanged` event type of the contract. |
 | `McrhBatchDispositionChangedBusinessEventContract` | Its payload: legal entity, item, batch, disposition code, quality status. |
+
+This one event is not enough to keep a batch snapshot current. The quality status also
+changes when a quality order is opened, passes or fails, and that does not touch the
+disposition code. Those changes need their own event or a scheduled re-read; see the
+[X++ notes](../docs/fno-integration/xpp-notes.md).
 
 ### `tests/`
 
@@ -78,17 +87,25 @@ simulator's stand-in for business event delivery.
 ## The contract test
 
 `tests/test_contracts.py` is the only executable check in this folder. It cannot compile
-X++; it compares names between the X++ source, the OpenAPI document and the simulator
-fixtures:
+X++; it reads the X++ as text and compares names and literal values with the OpenAPI
+document, the simulator fixtures and the Bruno collection:
 
 - the `DataMember` names of each data contract equal the properties of its OpenAPI schema;
 - every F&O operation in the OpenAPI has a method on `McrhIntegrationService`, with the
   request and response contracts the OpenAPI declares;
 - every key used in the simulator fixtures, and in the command request bodies of the Bruno
   collection, exists on the contract that would carry it;
+- the node types of the traceability builder are exactly the `nodeType` enum of the
+  OpenAPI, its relationship names are exactly those in the fixtures, and every fixture
+  node ID is what the builder would produce for that node (`BE01-SERIAL-...`);
+- the legal entity is upper case in the fixtures and events, and the classes that fill a
+  contract never read a company ID without `strUpr()`;
 - the business event payload covers the `BatchStatusChanged` events of the Bruno collection;
-- the status strings the X++ returns are exactly the enum values of the OpenAPI;
+- the status and state strings the X++ returns are exactly the enum values of the OpenAPI;
 - every `.xpp` file starts with the "not compiled or deployed" notice.
+
+It proves that the names and literals line up. It cannot prove that the X++ compiles or
+that a query returns the right rows.
 
 It needs Python 3 and nothing else. From the repository root:
 
@@ -138,7 +155,9 @@ None of this was done. These are the steps for an F&O development environment.
 8. **Business event.** Add the call that sends the event to the code path that changes a
    batch disposition code (see the X++ notes). In **System administration > Set up >
    Business events**, create the endpoint, then activate the event for each legal entity
-   MCRH serves. Events are inactive until activated.
+   MCRH serves. Events are inactive until activated. Write and send a second event for
+   quality-order changes, or schedule a re-read of the batches on open complaints; the
+   disposition event alone misses them.
 9. **Caller.** The Functions app reaches F&O through the `IFnoClient` interface. Its
    current implementation, `HttpFnoClient`, speaks the simulator's REST routes. Add a second
    implementation that calls the custom service (POST, JSON body, Microsoft Entra token)
