@@ -9,6 +9,9 @@
 /// status (available or unavailable) with the quality orders of the batch.
 /// Used by the batch snapshot and by the batch disposition business event, so both
 /// report the same value.
+/// A failed quality order on a batch that is still available is reported as
+/// InvestigationRequired, not OnHold: F&O has not blocked the batch, and somebody has to
+/// decide what happens to it.
 /// </remarks>
 public final class McrhBatchQualityStatus
 {
@@ -19,13 +22,18 @@ public final class McrhBatchQualityStatus
         return McrhBatchQualityStatus::map(
             dispositionStatus,
             McrhBatchQualityStatus::hasQualityOrder(_inventBatch, InventTestOrderStatus::Open),
+            McrhBatchQualityStatus::hasQualityOrder(_inventBatch, InventTestOrderStatus::Fail),
             McrhBatchQualityStatus::hasQualityOrder(_inventBatch, InventTestOrderStatus::Pass));
     }
 
     /// <summary>
     /// The mapping rule without database access, so it can be unit tested.
     /// </summary>
-    public static str map(PdsStatus _dispositionStatus, boolean _hasOpenQualityOrder, boolean _hasPassedQualityOrder)
+    public static str map(
+        PdsStatus _dispositionStatus,
+        boolean _hasOpenQualityOrder,
+        boolean _hasFailedQualityOrder,
+        boolean _hasPassedQualityOrder)
     {
         if (_hasOpenQualityOrder)
         {
@@ -35,6 +43,13 @@ public final class McrhBatchQualityStatus
         if (_dispositionStatus == PdsStatus::Unavailable)
         {
             return 'OnHold';
+        }
+
+        // A failed order wins over a passed one. A retest that passes on a second order
+        // does not clear it; see the known gaps in docs/fno-integration/xpp-notes.md.
+        if (_hasFailedQualityOrder)
+        {
+            return 'InvestigationRequired';
         }
 
         if (_hasPassedQualityOrder)

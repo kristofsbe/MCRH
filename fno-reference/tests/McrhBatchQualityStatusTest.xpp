@@ -2,6 +2,7 @@
 
 /// <summary>
 /// Unit tests of the batch quality status mapping. No test data is needed.
+/// The arguments of map are: disposition status, open order, failed order, passed order.
 /// </summary>
 [SysTestTarget(classStr(McrhBatchQualityStatus), UtilElementType::Class)]
 public final class McrhBatchQualityStatusTest extends SysTestCase
@@ -9,31 +10,50 @@ public final class McrhBatchQualityStatusTest extends SysTestCase
     [SysTestMethod]
     public void availableBatchWithoutQualityOrdersIsAvailable()
     {
-        this.assertEquals('Available', McrhBatchQualityStatus::map(PdsStatus::Available, false, false));
+        this.assertEquals('Available', McrhBatchQualityStatus::map(PdsStatus::Available, false, false, false));
     }
 
     [SysTestMethod]
     public void unavailableBatchIsOnHold()
     {
-        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, false));
+        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, false, false));
     }
 
     [SysTestMethod]
-    public void openQualityOrderWinsOverDisposition()
+    public void openQualityOrderWinsOverEverythingElse()
     {
-        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Available, true, true));
-        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Unavailable, true, false));
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Available, true, false, true));
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Unavailable, true, false, false));
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Unavailable, true, true, true));
+    }
+
+    [SysTestMethod]
+    public void failedQualityOrderOnAnAvailableBatchRequiresInvestigation()
+    {
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Available, false, true, false));
+    }
+
+    [SysTestMethod]
+    public void failedQualityOrderWinsOverAPassedOne()
+    {
+        this.assertEquals('InvestigationRequired', McrhBatchQualityStatus::map(PdsStatus::Available, false, true, true));
+    }
+
+    [SysTestMethod]
+    public void failedQualityOrderOnAnUnavailableBatchIsOnHold()
+    {
+        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, true, false));
     }
 
     [SysTestMethod]
     public void passedQualityOrderReleasesAnAvailableBatch()
     {
-        this.assertEquals('Released', McrhBatchQualityStatus::map(PdsStatus::Available, false, true));
+        this.assertEquals('Released', McrhBatchQualityStatus::map(PdsStatus::Available, false, false, true));
     }
 
     [SysTestMethod]
     public void passedQualityOrderDoesNotReleaseAnUnavailableBatch()
     {
-        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, true));
+        this.assertEquals('OnHold', McrhBatchQualityStatus::map(PdsStatus::Unavailable, false, false, true));
     }
 }
