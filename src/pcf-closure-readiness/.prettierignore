@@ -1,0 +1,7 @@
+coverage/
+node_modules/
+bin/
+obj/
+out/
+package-lock.json
+ClosureReadiness/generated/

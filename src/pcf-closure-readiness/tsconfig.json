@@ -1,0 +1,8 @@
+{
+  "extends": "./node_modules/pcf-scripts/tsconfig_base.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "typeRoots": ["node_modules/@types"]
+  },
+  "include": ["ClosureReadiness/**/*.ts"]
+}
