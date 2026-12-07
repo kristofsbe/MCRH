@@ -118,9 +118,11 @@ user ([Service endpoints overview][svc-overview]).
 It fits **commands and targeted lookups**, where the caller wants a clear answer and
 controls its own retries.
 
-This is the pattern MCRH models. The Dataverse app never calls F&O directly: an Azure
-Functions app sits in between, takes work from a queue, asks F&O (in this repository, the
-simulator), retries on 429 and transient errors, and writes the result to Dataverse.
+This is the pattern MCRH models. The Dataverse app never calls F&O directly. A plug-in
+writes an integration request row; an Azure Functions app picks up due rows, puts them on a
+queue and calls the F&O API over HTTP (in this repository, the simulator endpoints of the
+same Functions app). It retries on 429 and transient errors with backoff, honours
+`Retry-After`, and writes the result to Dataverse.
 
 ## Comparison
 
@@ -276,7 +278,7 @@ created in needs 4 and 5 would use the same route with their own events.
 | Serial traceability | Custom service read | Simulator endpoint |
 | Quality investigation | Custom service command, idempotent | Simulator endpoint |
 | Replacement order | Custom service command, idempotent | Simulator endpoint |
-| Batch or document status change | Business event → Service Bus → Function | Simulator endpoint `POST /api/fno/events/simulate` |
+| Batch or document status change | Business event → Service Bus → Function | Simulator endpoint `POST /api/fno/events/simulate`, which accepts and deduplicates the event only |
 | Product master in an organisation that already has dual-write | Standard dual-write product maps | Not built; see [dual-write-design.md](dual-write-design.md) |
 | Live batch status on a form | Virtual entity | Not built |
 
@@ -298,13 +300,17 @@ created in needs 4 and 5 would use the same route with their own events.
    operation of the reference custom service in [`fno-reference/`](../../fno-reference/),
    and a test checks that the names still match.
 
-Three limits of the simulator are worth knowing:
+Four limits of what runs in this repository are worth knowing:
 
-- The queue worker in the Functions app processes product and batch enrichment only. The
-  two commands and the event endpoint are served by the simulator and reachable through
-  the custom connector and the Bruno collection, but no queued work item calls them.
-- The worker reads the simulator's data in-process. It does not make an HTTP call to the
-  simulator endpoints, so the HTTP client that a real F&O service needs is not written.
+- The queue worker processes product and batch enrichment only. The traceability read,
+  the two commands and the event endpoint are served by the simulator and reachable
+  through the custom connector and the Bruno collection, but no queued work item calls
+  them.
+- The event endpoint accepts an event and rejects a duplicate. Nothing yet updates a
+  batch snapshot or a complaint when an event arrives.
+- The worker's HTTP client speaks the simulator's REST routes. A real custom service is
+  called differently (POST with a JSON body and a Microsoft Entra token), so it needs a
+  second client behind the same interface.
 - The simulator returns the stored result for a repeated idempotency key without comparing
   the request body. The reference X++ rejects a reused key with a different body.
 

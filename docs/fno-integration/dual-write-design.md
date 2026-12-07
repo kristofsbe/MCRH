@@ -65,7 +65,7 @@ added to the standard map ([Customize table and column mappings][dw-custom]).
 4. The closure warning "ERP snapshot older than 24 hours" no longer fits product data,
    because a running map keeps the row current. It is replaced by monitoring of the map
    (section 7). It still applies to the batch snapshot.
-5. Batch enrichment, traceability, both commands and the event receiver do not change.
+5. Batch enrichment, the traceability read and the two commands do not change.
 
 ## 3. Source of truth and keys
 
@@ -221,7 +221,7 @@ leaves Dataverse behind without an error.
 | Activity log and errors per map | Dual-write workspace | Review after every change to a map |
 | Error thresholds | Alert settings: notify, pause or stop a map after a number of errors in a period ([Error management][dw-errors]) | Pause on repeated application errors, notify the integration owner |
 | Queued records while paused | **Queued records** tab | Watch the count against the limits below |
-| Completeness | MCRH reconciliation job | Compare product counts per legal entity on a schedule; report differences, never auto-correct |
+| Completeness | A scheduled comparison, to be built | Compare product counts per legal entity; report differences, never auto-correct |
 
 ### Recovery
 
@@ -235,8 +235,8 @@ leaves Dataverse behind without an error.
 | A map change made things worse | A changed map is saved with a publisher and a version number ([Customize table and column mappings][dw-custom]). Go back to the previous version |
 | Dataverse and F&O disagree after an incident | F&O is right. Rerun initial sync with F&O as master |
 
-MCRH's own retry logic (queue, backoff, failure rows, reconciliation timer) does not apply
-to dual-write. It keeps doing its job for the batch read and the commands.
+MCRH's own retry logic (integration request rows, queue, backoff, failure rows) does not
+apply to dual-write. It keeps doing its job for the batch read.
 
 ## 8. Security
 
