@@ -7,5 +7,5 @@
     "lib": ["ES2022", "DOM"],
     "skipLibCheck": true
   },
-  "include": ["ClosureReadiness/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": ["ClosureReadiness/**/*.ts", "tests/**/*.ts", "vitest.config.mts"]
 }

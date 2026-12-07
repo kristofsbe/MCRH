@@ -43,7 +43,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.ts", "vitest.config.ts"],
+    files: ["tests/**/*.ts", "vitest.config.mts"],
     languageOptions: {
       globals: globals.node,
     },

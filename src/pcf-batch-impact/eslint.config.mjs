@@ -26,7 +26,7 @@ export default [
         ecmaVersion: 2020,
         sourceType: "module",
         projectService: {
-          allowDefaultProject: ["eslint.config.mjs", "vitest.config.ts"],
+          allowDefaultProject: ["eslint.config.mjs", "vitest.config.mts"],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -37,7 +37,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.ts", "vitest.config.ts"],
+    files: ["tests/**/*.ts", "vitest.config.mts"],
     languageOptions: {
       globals: {
         ...globals.browser,
