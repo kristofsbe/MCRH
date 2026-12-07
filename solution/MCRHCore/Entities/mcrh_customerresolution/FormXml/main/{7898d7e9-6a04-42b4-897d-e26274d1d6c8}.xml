@@ -7,32 +7,122 @@
     <FormActivationState>1</FormActivationState>
     <form>
       <tabs>
-        <tab verticallayout="true" id="{1bc400d1-75b9-4138-a9a5-475eb47356a2}" IsUserDefined="1">
+        <tab name="tab_general" id="f92d01dd-4f9f-4782-9f88-ff8e79be3748" IsUserDefined="0" locklevel="0" showlabel="true">
           <labels>
             <label description="General" languagecode="1033" />
           </labels>
           <columns>
-            <column width="100%">
+            <column width="50%">
               <sections>
-                <section showlabel="false" showbar="false" IsUserDefined="0" id="{62eef1cc-dbc7-4e17-a632-9c8db5929cab}">
+                <section name="sec_resolution" id="b21e19b4-89f3-4301-8d1b-7000bbdd9a72" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
                   <labels>
-                    <label description="General" languagecode="1033" />
+                    <label description="Resolution" languagecode="1033" />
                   </labels>
                   <rows>
                     <row>
-                      <cell id="{7c20d589-832b-4e72-99a0-86ccd09802ca}">
+                      <cell id="{3a0bd9db-0b45-4e5c-959c-7385e483bb45}" locklevel="0" colspan="1" rowspan="1" labelid="{cd4c8182-4112-44af-b2cc-c08d8e9db241}">
                         <labels>
                           <label description="Name" languagecode="1033" />
                         </labels>
-                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="mcrh_name" />
+                        <control id="mcrh_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_name" disabled="false" />
                       </cell>
                     </row>
                     <row>
-                      <cell id="{44009c4f-7114-48f6-9ebe-6b61572b6d18}">
+                      <cell id="{4175bd2c-9fb3-4a88-8416-d0494456e247}" locklevel="0" colspan="1" rowspan="1" labelid="{4e0da1d9-8ab3-4aa7-855e-efddc9456fe9}">
+                        <labels>
+                          <label description="Quality Complaint" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_qualitycomplaintid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="mcrh_qualitycomplaintid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{03ef7ebc-7241-40ec-9745-c275f4802eb1}" locklevel="0" colspan="1" rowspan="1" labelid="{c9a7f4dd-e7bb-4c1a-aa1e-cc9bdd0846b9}">
+                        <labels>
+                          <label description="Resolution Type" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_resolutiontype" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_resolutiontype" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{887a1847-af52-4471-bbbc-ae0bd2cad89f}" locklevel="0" colspan="1" rowspan="1" labelid="{a9207933-9827-4997-be79-b0c14fce1439}">
+                        <labels>
+                          <label description="Credit Reference" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_creditreference" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_creditreference" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{56d42f0b-2e8f-4aaf-8d91-7d70044b2b1c}" locklevel="0" colspan="1" rowspan="1" labelid="{7d50f4c0-6c2e-448a-b8d6-6d39b5ff826e}">
+                        <labels>
+                          <label description="Replacement Reference" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_replacementreference" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="mcrh_replacementreference" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{832c30d0-bc8e-4586-a14c-35d2859e9ba1}" locklevel="0" colspan="1" rowspan="1" labelid="{e84d9bf8-591e-4ea6-b025-f89a567d891e}">
                         <labels>
                           <label description="Owner" languagecode="1033" />
                         </labels>
-                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="sec_message" id="1ef0059a-91fc-40c5-8f68-9a4600ef488b" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Customer Message" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{73473d7b-a03f-4234-bb86-95dbe740e2f2}" locklevel="0" colspan="1" rowspan="1" labelid="{9bafec00-f182-4bc0-97e1-2caae7c667a5}">
+                        <labels>
+                          <label description="Proposed Message" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_proposedmessage" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="mcrh_proposedmessage" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{037295ce-e8f4-49c8-b433-2706d00725e0}" locklevel="0" colspan="1" rowspan="1" labelid="{21a1aced-7fb6-4ff8-9d5b-57a9f3003fbd}">
+                        <labels>
+                          <label description="Approved Message" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_approvedmessage" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="mcrh_approvedmessage" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+            <column width="50%">
+              <sections>
+                <section name="sec_approval" id="7360040b-297e-455e-b7a6-0d0a14acee44" IsUserDefined="0" locklevel="0" showlabel="true" showbar="false" layout="varwidth" celllabelalignment="Left" celllabelposition="Left" columns="1" labelwidth="115">
+                  <labels>
+                    <label description="Approval" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{66025a88-0e32-456b-b5a5-63c6e46730b1}" locklevel="0" colspan="1" rowspan="1" labelid="{a76d213a-69f9-4fc5-88a1-c3e0948a4172}">
+                        <labels>
+                          <label description="Approval Status" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_approvalstatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_approvalstatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c2041fdf-5657-49a1-9b0d-826a753a22a0}" locklevel="0" colspan="1" rowspan="1" labelid="{771394f6-765d-4853-a670-ce72d892f554}">
+                        <labels>
+                          <label description="Approval Comments" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_approvalcomments" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="mcrh_approvalcomments" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1125ff3a-2231-4da3-95e2-5b60b3504b0b}" locklevel="0" colspan="1" rowspan="1" labelid="{8d9d5ca0-de5d-4559-ac1d-66f78dc2b150}">
+                        <labels>
+                          <label description="Communicated At" languagecode="1033" />
+                        </labels>
+                        <control id="mcrh_communicatedatutc" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="mcrh_communicatedatutc" disabled="false" />
                       </cell>
                     </row>
                   </rows>
@@ -42,6 +132,30 @@
           </columns>
         </tab>
       </tabs>
+      <header id="{685a7224-ea26-4cc3-8748-4452deb3b382}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{97d9c248-545d-4144-9f90-206e938a5846}" showlabel="true" labelid="{b9a488d3-65b5-46f8-845a-476c4f85c2d5}">
+              <labels>
+                <label description="Resolution Type" languagecode="1033" />
+              </labels>
+              <control id="header_mcrh_resolutiontype" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_resolutiontype" disabled="false" />
+            </cell>
+            <cell id="{0d536057-edb9-46b0-b008-050f087b77c6}" showlabel="true" labelid="{88a820cf-1de0-4ad3-80ce-43d4f09e8273}">
+              <labels>
+                <label description="Approval Status" languagecode="1033" />
+              </labels>
+              <control id="header_mcrh_approvalstatus" classid="{3EF39988-22BB-4F0B-BBBE-64B5A3748AEE}" datafieldname="mcrh_approvalstatus" disabled="false" />
+            </cell>
+            <cell id="{6eda6287-1873-490b-b257-7bc776a57b4f}" showlabel="true" labelid="{ebeb77ff-d8b5-4445-98ed-a4c026c59417}">
+              <labels>
+                <label description="Owner" languagecode="1033" />
+              </labels>
+              <control id="header_ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" disabled="false" />
+            </cell>
+          </row>
+        </rows>
+      </header>
     </form>
     <IsCustomizable>1</IsCustomizable>
     <CanBeDeleted>1</CanBeDeleted>
@@ -49,7 +163,7 @@
       <LocalizedName description="Information" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="A form for this entity." languagecode="1033" />
+      <Description description="MCRH customer resolution form" languagecode="1033" />
     </Descriptions>
   </systemform>
 </forms>
