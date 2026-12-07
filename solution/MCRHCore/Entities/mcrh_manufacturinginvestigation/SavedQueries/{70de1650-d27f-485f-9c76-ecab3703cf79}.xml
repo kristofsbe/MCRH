@@ -10,8 +10,15 @@
     <layoutxml>
       <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="result" id="mcrh_manufacturinginvestigationid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_qualitycomplaintid" width="150" />
+          <cell name="mcrh_status" width="125" />
+          <cell name="mcrh_level" width="125" />
+          <cell name="mcrh_assignedinvestigatorid" width="150" />
+          <cell name="mcrh_rootcauseconfirmed" width="100" />
+          <cell name="mcrh_startedatutc" width="140" />
+          <cell name="mcrh_completedatutc" width="140" />
+          <cell name="ownerid" width="150" />
         </row>
       </grid>
     </layoutxml>
@@ -21,8 +28,15 @@
         <entity name="mcrh_manufacturinginvestigation">
           <attribute name="mcrh_manufacturinginvestigationid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_qualitycomplaintid" />
+          <attribute name="mcrh_status" />
+          <attribute name="mcrh_level" />
+          <attribute name="mcrh_assignedinvestigatorid" />
+          <attribute name="mcrh_rootcauseconfirmed" />
+          <attribute name="mcrh_startedatutc" />
+          <attribute name="mcrh_completedatutc" />
+          <attribute name="ownerid" />
+          <order attribute="createdon" descending="true" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>

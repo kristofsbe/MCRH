@@ -10,8 +10,14 @@
     <layoutxml>
       <grid name="resultset" jump="mcrh_name" select="1" icon="1" preview="1">
         <row name="result" id="mcrh_investigationtaskid">
-          <cell name="mcrh_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="mcrh_name" width="200" />
+          <cell name="mcrh_manufacturinginvestigationid" width="150" />
+          <cell name="mcrh_type" width="125" />
+          <cell name="mcrh_mandatory" width="100" />
+          <cell name="mcrh_status" width="125" />
+          <cell name="mcrh_dueatutc" width="140" />
+          <cell name="mcrh_completedatutc" width="140" />
+          <cell name="ownerid" width="150" />
         </row>
       </grid>
     </layoutxml>
@@ -21,13 +27,20 @@
         <entity name="mcrh_investigationtask">
           <attribute name="mcrh_investigationtaskid" />
           <attribute name="mcrh_name" />
-          <attribute name="createdon" />
-          <order attribute="mcrh_name" descending="false" />
+          <attribute name="mcrh_manufacturinginvestigationid" />
+          <attribute name="mcrh_type" />
+          <attribute name="mcrh_mandatory" />
+          <attribute name="mcrh_status" />
+          <attribute name="mcrh_dueatutc" />
+          <attribute name="mcrh_completedatutc" />
+          <attribute name="ownerid" />
+          <order attribute="mcrh_dueatutc" descending="false" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />
           </filter>
           <filter type="or" isquickfindfields="1">
             <condition attribute="mcrh_name" operator="like" value="{0}" />
+            <condition attribute="mcrh_manufacturinginvestigationid" operator="like" value="{0}" />
           </filter>
         </entity>
       </fetch>
