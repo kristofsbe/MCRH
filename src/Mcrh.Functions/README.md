@@ -39,4 +39,4 @@ partial or malformed configuration stops the app at startup rather than falling 
 ## Test
 
 `dotnet test Mcrh.sln` runs the unit tests in `tests/Mcrh.Functions.Tests`;
-`node --test tests/e2e/` runs the end-to-end tests against the Docker stack.
+`node --test tests/e2e/*.test.mjs` runs the end-to-end tests against the Docker stack.

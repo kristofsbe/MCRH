@@ -36,7 +36,7 @@ Have the [architecture animation](media/mcrh-architecture.mp4) and
    can see.
 6. **Legal entities.** Submit `NL01 / PUMP-MX400 / BATCH-260421`. The batch status is `OnHold`,
    not `InvestigationRequired` as in BE01: same batch number, different company.
-7. **Tests.** `node --test tests/e2e/` runs these scenarios automatically; CI runs them on every push.
+7. **Tests.** `node --test tests/e2e/*.test.mjs` runs these scenarios automatically; CI runs them on every push.
 
 ## Part 2: in Dataverse
 

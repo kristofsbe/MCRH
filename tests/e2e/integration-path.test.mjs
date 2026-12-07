@@ -1,6 +1,6 @@
 // End-to-end test of the local integration path, against the docker compose stack:
 // intake site -> submitComplaint -> outbox row -> dispatcher -> queue -> F&O simulator -> snapshots.
-// Run with: docker compose up -d --build && node --test tests/e2e/
+// Run with: docker compose up --build --wait && node --test tests/e2e/*.test.mjs
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";

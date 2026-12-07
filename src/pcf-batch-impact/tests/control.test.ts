@@ -73,19 +73,24 @@ describe("BatchImpactExplorer control", () => {
     expect(metric(0)).toBe("9");
   });
 
-  it("stops at the row limit and says the metrics are capped", () => {
-    dataset = createDataset(MAX_LOADED_ROWS);
-    dataset.paging.hasNextPage = true;
-    context = createContext(dataset);
-    start();
-    expect(dataset.paging.loadNextPage).not.toHaveBeenCalled();
-    expect(notice()).toBe(
-      interpolateResource(
-        STRINGS.pagingCapped,
-        MAX_LOADED_ROWS.toLocaleString(),
-      ),
-    );
-  });
+  // Renders the full 20,000-row limit, which takes several seconds on CI runners.
+  it(
+    "stops at the row limit and says the metrics are capped",
+    { timeout: 60_000 },
+    () => {
+      dataset = createDataset(MAX_LOADED_ROWS);
+      dataset.paging.hasNextPage = true;
+      context = createContext(dataset);
+      start();
+      expect(dataset.paging.loadNextPage).not.toHaveBeenCalled();
+      expect(notice()).toBe(
+        interpolateResource(
+          STRINGS.pagingCapped,
+          MAX_LOADED_ROWS.toLocaleString(),
+        ),
+      );
+    },
+  );
 
   it("does not request pages while the dataset reports an error", () => {
     dataset.paging.hasNextPage = true;

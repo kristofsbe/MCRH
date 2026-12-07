@@ -11,6 +11,6 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
-    "test:e2e": "node --test tests/e2e/"
+    "test:e2e": "node --test tests/e2e/*.test.mjs"
   }
 }
