@@ -1,4 +1,6 @@
 using Mcrh.Functions.Contracts;
+using Mcrh.Functions.Dataverse;
+using Mcrh.Functions.Infrastructure;
 using Mcrh.Functions.Services;
 using Mcrh.Functions.Simulation;
 using Mcrh.Functions.Validation;
@@ -10,12 +12,14 @@ namespace Mcrh.Functions.Functions;
 public sealed class HttpApiFunctions
 {
   private readonly IntakeService intake;
+  private readonly IDataverseClient dataverse;
   private readonly FnoSimulatorService simulatorService;
   private readonly SimulationEngine simulation;
 
-  public HttpApiFunctions(IntakeService intake, FnoSimulatorService simulatorService, SimulationEngine simulation)
+  public HttpApiFunctions(IntakeService intake, IDataverseClient dataverse, FnoSimulatorService simulatorService, SimulationEngine simulation)
   {
     this.intake = intake;
+    this.dataverse = dataverse;
     this.simulatorService = simulatorService;
     this.simulation = simulation;
   }
@@ -29,6 +33,30 @@ public sealed class HttpApiFunctions
       return await HttpFunctionSupport.CreateResponseAsync(request, headerError!, cancellationToken);
     var (body, bodyError) = await HttpFunctionSupport.ReadJsonAsync<PublicComplaintRequest>(request, correlationId, cancellationToken);
     var result = bodyError ?? await intake.SubmitAsync(body!, correlationId, idempotencyKey, cancellationToken);
+    return await HttpFunctionSupport.CreateResponseAsync(request, result, cancellationToken);
+  }
+
+  /// <summary>Integration status of one complaint: state, attempts, last error and the F&amp;O snapshots.</summary>
+  [Function("getComplaintStatus")]
+  public async Task<HttpResponseData> GetComplaintStatusAsync(
+      [HttpTrigger(AuthorizationLevel.Function, "get", Route = "complaints/{complaintReference}")] HttpRequestData request,
+      string complaintReference,
+      CancellationToken cancellationToken)
+  {
+    if (!HttpFunctionSupport.TryReadHeaders(request, false, out var correlationId, out _, out var headerError))
+      return await HttpFunctionSupport.CreateResponseAsync(request, headerError!, cancellationToken);
+    ApiResult result;
+    try
+    {
+      var status = await dataverse.GetComplaintStatusAsync(complaintReference, cancellationToken);
+      result = status is null
+          ? ApiResult.Problem(404, FailureCategory.NotFound, correlationId, "The complaint was not found.")
+          : ApiResult.Success(200, status, correlationId);
+    }
+    catch (PlatformException exception)
+    {
+      result = ApiResult.FromPlatformException(exception, correlationId);
+    }
     return await HttpFunctionSupport.CreateResponseAsync(request, result, cancellationToken);
   }
 
@@ -115,6 +143,6 @@ public sealed class HttpApiFunctions
   private async Task<ApiResult> ExecuteWithSimulationAsync(HttpRequestData request, string correlationId, Func<SimulationMode, Task<ApiResult>> execute)
   {
     try { return await execute(HttpFunctionSupport.ReadSimulationMode(request, simulation)); }
-    catch (SimulationException exception) { return ApiResult.FromSimulationException(exception, correlationId); }
+    catch (PlatformException exception) { return ApiResult.FromPlatformException(exception, correlationId); }
   }
 }

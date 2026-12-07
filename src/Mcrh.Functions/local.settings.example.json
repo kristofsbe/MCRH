@@ -4,13 +4,18 @@
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
     "AZURE_FUNCTIONS_ENVIRONMENT": "Development",
+    "MCRH_DISPATCH_SCHEDULE": "*/5 * * * * *",
+    "MCRH_RETRY_BASE_SECONDS": "2",
+    "MCRH_STALE_CLAIM_SECONDS": "60",
+    "MCRH_INTEGRATION_MAX_ATTEMPTS": "5",
+    "MCRH_FNO_BASE_URL": "http://localhost:7071",
+    "MCRH_FNO_FUNCTION_KEY": "",
+    "MCRH_ALLOW_SIMULATION_MODES": "true",
+    "MCRH_DEFAULT_LEGAL_ENTITY": "BE01",
     "MCRH_DATAVERSE_URL": "",
     "MCRH_TENANT_ID": "",
     "MCRH_CLIENT_ID": "",
     "MCRH_CLIENT_SECRET": "",
-    "MCRH_DEFAULT_LEGAL_ENTITY": "BE01",
-    "MCRH_LOG_LEVEL": "Information",
-    "MCRH_ALLOW_SIMULATION_MODES": "true",
     "APPLICATIONINSIGHTS_CONNECTION_STRING": ""
   }
 }

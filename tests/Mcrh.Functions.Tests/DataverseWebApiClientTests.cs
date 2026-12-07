@@ -1,3 +1,4 @@
+using Mcrh.Functions.Infrastructure;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -70,32 +71,65 @@ public sealed class DataverseWebApiClientTests
   }
 
   [Fact]
-  public async Task Attempt_start_and_completion_update_request_fields_and_parent_complaint_in_atomic_changesets()
+  public async Task Claiming_updates_each_due_row_with_if_match_and_skips_rows_claimed_elsewhere()
   {
-    var handler = new RecordingHttpHandler();
+    var handler = new RecordingHttpHandler
+    {
+      ResponseFactory = request =>
+      {
+        if (request.Method == HttpMethod.Get)
+          return JsonResponse("""
+            {"value":[
+              {"@odata.etag":"W/\"101\"","mcrh_name":"REQ-1","mcrh_operation":100000000,"mcrh_correlationid":"corr-1","mcrh_idempotencykey":"IDEM-1","mcrh_legalentity":"BE01","mcrh_attemptcount":0,"mcrh_qualitycomplaintid":{"mcrh_itemnumber":"PUMP-MX400","mcrh_batchnumber":"BATCH-260421"}},
+              {"@odata.etag":"W/\"202\"","mcrh_name":"REQ-2","mcrh_operation":100000000,"mcrh_correlationid":"corr-2","mcrh_idempotencykey":"IDEM-2","mcrh_legalentity":"BE01","mcrh_attemptcount":2,"mcrh_qualitycomplaintid":{"mcrh_itemnumber":"VALVE-V100"}}
+            ]}
+            """);
+        var body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+        var status = body.Contains("IDEM-2", StringComparison.Ordinal) ? "412 Precondition Failed" : "204 No Content";
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+          Content = new StringContent($"Content-Type: application/http\r\n\r\nHTTP/1.1 {status}\r\nContent-Type: application/http\r\n\r\nHTTP/1.1 204 No Content\r\n", Encoding.UTF8, "multipart/mixed"),
+        };
+      },
+    };
     var client = CreateClient(handler);
 
-    await client.MarkIntegrationAttemptStartedAsync("IDEM-001", 2, Now, CancellationToken.None);
-    await client.MarkIntegrationCompleteAsync("IDEM-001", 2, Now.AddMinutes(1), CancellationToken.None);
+    var claimed = await client.ClaimDueIntegrationRequestsAsync(Now, Now.AddMinutes(-5), 20, CancellationToken.None);
 
-    Assert.Equal(2, handler.Requests.Count);
-    var started = handler.Requests[0];
-    Assert.Equal(HttpMethod.Post, started.Method);
-    Assert.EndsWith("/api/data/v9.2/$batch", started.Uri.AbsoluteUri, StringComparison.Ordinal);
-    Assert.Contains("multipart/mixed", started.ContentType, StringComparison.OrdinalIgnoreCase);
-    Assert.Contains("mcrh_qualitycomplaintid", started.Body, StringComparison.Ordinal);
-    Assert.Contains("mcrh_idempotencykey='IDEM-001'", started.Body, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_integrationstate\":100000002", started.Body, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_state\":100000002", started.Body, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_attemptcount\":2", started.Body, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_lastattemptatutc\":\"2026-07-14T00:15:00+00:00\"", started.Body, StringComparison.Ordinal);
+    var item = Assert.Single(claimed);
+    Assert.Equal(("REQ-1", 1, "BATCH-260421"), (item.RequestReference, item.Attempt, item.BatchNumber));
+    var query = Uri.UnescapeDataString(handler.Requests[0].Uri.Query);
+    Assert.Contains("mcrh_state eq 100000001 and (mcrh_nextattemptatutc eq null or mcrh_nextattemptatutc le 2026-07-14T00:15:00", query, StringComparison.Ordinal);
+    Assert.Contains("mcrh_state eq 100000002 and mcrh_lastattemptatutc lt 2026-07-14T00:10:00", query, StringComparison.Ordinal);
+    Assert.Contains("$top=20", query, StringComparison.Ordinal);
+    var claim = handler.Requests[1].Body;
+    Assert.Contains("If-Match: W/\"101\"", claim, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_state\":100000002", claim, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_attemptcount\":1", claim, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_integrationstate\":100000002", claim, StringComparison.Ordinal);
+  }
 
-    var completed = handler.Requests[1].Body;
-    Assert.Contains("\"mcrh_integrationstate\":100000003", completed, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_state\":100000003", completed, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_attemptcount\":2", completed, StringComparison.Ordinal);
-    Assert.Contains("\"mcrh_completedatutc\":\"2026-07-14T00:16:00+00:00\"", completed, StringComparison.Ordinal);
-    Assert.DoesNotContain("/api/data/v9.2/mcrh_qualitycomplaints(", completed, StringComparison.Ordinal);
+  [Fact]
+  public async Task Completing_upserts_snapshots_by_alternate_key_and_links_them_to_the_complaint()
+  {
+    var handler = new RecordingHttpHandler
+    {
+      ResponseFactory = request => request.Method == HttpMethod.Patch ? new HttpResponseMessage(HttpStatusCode.NoContent) : null!,
+    };
+    var client = CreateClient(handler);
+    var data = new StubSimulatorDataRepository();
+
+    await client.CompleteEnrichmentAsync(IntegrationProcessorTests.WorkItem() with { Attempt = 2 }, data.Product!, data.Batch, Now, CancellationToken.None);
+
+    Assert.Equal(3, handler.Requests.Count);
+    Assert.Contains("mcrh_productsnapshots(mcrh_legalentity='BE01',mcrh_itemnumber='PUMP-MX400')", Uri.UnescapeDataString(handler.Requests[0].Uri.AbsoluteUri), StringComparison.Ordinal);
+    Assert.Contains("mcrh_batchsnapshots(mcrh_legalentity='BE01',mcrh_itemnumber='PUMP-MX400',mcrh_batchnumber='BATCH-260421')", Uri.UnescapeDataString(handler.Requests[1].Uri.AbsoluteUri), StringComparison.Ordinal);
+    var changeset = handler.Requests[2].Body.Replace("\\u0027", "'", StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_productsnapshotid@odata.bind\":\"/mcrh_productsnapshots(mcrh_legalentity='BE01',mcrh_itemnumber='PUMP-MX400')\"", changeset, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_batchsnapshotid@odata.bind\":", changeset, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_integrationstate\":100000003", changeset, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_state\":100000003", changeset, StringComparison.Ordinal);
+    Assert.Contains("\"mcrh_attemptcount\":2", changeset, StringComparison.Ordinal);
   }
 
   [Theory]
@@ -127,29 +161,6 @@ public sealed class DataverseWebApiClientTests
   }
 
   [Fact]
-  public async Task Reconciliation_selects_due_pending_and_abandoned_in_progress_work_and_increments_attempt()
-  {
-    var handler = new RecordingHttpHandler
-    {
-      ResponseFactory = _ => JsonResponse("""
-        {"value":[{"mcrh_name":"REQ-RECONCILE","mcrh_operation":100000000,"mcrh_correlationid":"correlation-reconcile","mcrh_idempotencykey":"IDEM-RECONCILE","mcrh_legalentity":"BE01","mcrh_attemptcount":3,"mcrh_lastattemptatutc":"2026-07-13T23:30:00Z","mcrh_qualitycomplaintid":{"mcrh_itemnumber":"PUMP-MX400","mcrh_batchnumber":"BATCH-260421","mcrh_serialnumber":"SN-MX400-BE-001"}}]}
-        """),
-    };
-    var client = CreateClient(handler);
-
-    var candidates = await client.GetReconciliationCandidatesAsync(Now.AddMinutes(-10), Now, CancellationToken.None);
-
-    var candidate = Assert.Single(candidates);
-    Assert.Equal(4, candidate.WorkItem.Attempt);
-    Assert.Equal("REQ-RECONCILE", candidate.WorkItem.RequestReference);
-    Assert.Equal("IDEM-RECONCILE", candidate.WorkItem.IdempotencyKey);
-    var query = Uri.UnescapeDataString(Assert.Single(handler.Requests).Uri.Query);
-    Assert.Contains("mcrh_state eq 100000001", query, StringComparison.Ordinal);
-    Assert.Contains("mcrh_nextattemptatutc", query, StringComparison.Ordinal);
-    Assert.Contains("mcrh_state eq 100000002", query, StringComparison.Ordinal);
-  }
-
-  [Fact]
   public async Task Atomic_lifecycle_batch_surfaces_an_inner_retryable_failure()
   {
     var handler = new RecordingHttpHandler
@@ -161,8 +172,8 @@ public sealed class DataverseWebApiClientTests
     };
     var client = CreateClient(handler);
 
-    var exception = await Assert.ThrowsAsync<SimulationException>(() =>
-        client.MarkIntegrationAttemptStartedAsync("IDEM-THROTTLED", 1, Now, CancellationToken.None));
+    var exception = await Assert.ThrowsAsync<PlatformException>(() =>
+        client.RecordIntegrationFailureAsync(new IntegrationFailure("REQ", "IDEM-THROTTLED", "corr", FailureCategory.Unknown, false, null, "Synthetic.", Now, 1, null), CancellationToken.None));
 
     Assert.Equal(FailureCategory.Throttling, exception.Category);
     Assert.True(exception.Retryable);
@@ -208,7 +219,7 @@ public sealed class DataverseWebApiClientTests
           request.RequestUri!,
           request.Content?.Headers.ContentType?.ToString() ?? string.Empty,
           request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken)));
-      return ResponseFactory?.Invoke(request) ?? BatchSuccess(request);
+      return ResponseFactory?.Invoke(request) is { } response ? response : BatchSuccess(request);
     }
 
     private static HttpResponseMessage BatchSuccess(HttpRequestMessage request)

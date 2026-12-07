@@ -1,3 +1,4 @@
+using Mcrh.Functions.Infrastructure;
 using System.Diagnostics;
 using Mcrh.Functions.Configuration;
 using Mcrh.Functions.Contracts;
@@ -25,7 +26,7 @@ public sealed class SimulationEngineTests
   [Fact]
   public void Rejects_an_unknown_mode_as_non_retryable_validation_failure()
   {
-    var exception = Assert.Throws<SimulationException>(() => EnabledEngine().ParseAndValidate("unknown"));
+    var exception = Assert.Throws<PlatformException>(() => EnabledEngine().ParseAndValidate("unknown"));
 
     Assert.Equal(FailureCategory.Validation, exception.Category);
     Assert.False(exception.Retryable);
@@ -39,7 +40,7 @@ public sealed class SimulationEngineTests
     var engine = new SimulationEngine(new McrhOptions { AllowSimulationModes = false });
 
     Assert.Equal(SimulationMode.Success, engine.ParseAndValidate(null));
-    var exception = Assert.Throws<SimulationException>(() => engine.ParseAndValidate("success"));
+    var exception = Assert.Throws<PlatformException>(() => engine.ParseAndValidate("success"));
     Assert.Equal(FailureCategory.PermanentContract, exception.Category);
     Assert.False(exception.Retryable);
     Assert.Equal(400, exception.StatusCode);
@@ -56,7 +57,7 @@ public sealed class SimulationEngineTests
   [Fact]
   public async Task Not_found_is_non_retryable_and_maps_to_404()
   {
-    var exception = await Assert.ThrowsAsync<SimulationException>(
+    var exception = await Assert.ThrowsAsync<PlatformException>(
         () => EnabledEngine().ApplyBeforeResultAsync(SimulationMode.NotFound, CancellationToken.None));
 
     Assert.Equal(FailureCategory.NotFound, exception.Category);
@@ -67,7 +68,7 @@ public sealed class SimulationEngineTests
   [Fact]
   public async Task Throttled_is_retryable_and_carries_retry_after()
   {
-    var exception = await Assert.ThrowsAsync<SimulationException>(
+    var exception = await Assert.ThrowsAsync<PlatformException>(
         () => EnabledEngine().ApplyBeforeResultAsync(SimulationMode.Throttled, CancellationToken.None));
 
     Assert.Equal(FailureCategory.Throttling, exception.Category);
@@ -79,7 +80,7 @@ public sealed class SimulationEngineTests
   [Fact]
   public async Task Transient_failure_is_retryable()
   {
-    var exception = await Assert.ThrowsAsync<SimulationException>(
+    var exception = await Assert.ThrowsAsync<PlatformException>(
         () => EnabledEngine().ApplyBeforeResultAsync(SimulationMode.TransientFailure, CancellationToken.None));
 
     Assert.Equal(FailureCategory.TransientPlatform, exception.Category);
@@ -90,7 +91,7 @@ public sealed class SimulationEngineTests
   [Fact]
   public async Task Permanent_failure_is_not_retryable()
   {
-    var exception = await Assert.ThrowsAsync<SimulationException>(
+    var exception = await Assert.ThrowsAsync<PlatformException>(
         () => EnabledEngine().ApplyBeforeResultAsync(SimulationMode.PermanentFailure, CancellationToken.None));
 
     Assert.Equal(FailureCategory.PermanentContract, exception.Category);

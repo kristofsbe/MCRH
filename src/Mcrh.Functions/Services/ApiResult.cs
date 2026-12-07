@@ -1,3 +1,4 @@
+using Mcrh.Functions.Infrastructure;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Simulation;
 
@@ -18,7 +19,7 @@ public sealed record ApiResult(int StatusCode, object Body, string CorrelationId
           detail,
           retryAfterSeconds), correlationId, "application/problem+json", retryAfterSeconds);
 
-  public static ApiResult FromSimulationException(SimulationException exception, string correlationId) =>
+  public static ApiResult FromPlatformException(PlatformException exception, string correlationId) =>
       Problem(exception.StatusCode, exception.Category, correlationId, exception.SafeMessage, retryAfterSeconds: exception.RetryAfterSeconds);
 
   private static string Code(FailureCategory category) => category switch

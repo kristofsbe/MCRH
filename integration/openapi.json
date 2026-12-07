@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
-  "info": {"title":"MCRH Integration API","version":"1.0.0","description":"Frozen public-intake and executable F&O simulator contract. Internal Dataverse identifiers are never public DTO fields.","license":{"name":"All rights reserved; see repository","url":"https://github.com/schockaertks/MCRH"}},
-  "servers": [{"url":"https://{functionAppHost}","description":"Configured Azure Functions host","variables":{"functionAppHost":{"default":"func-mcrh-dev-placeholder.azurewebsites.net"}}}],
+  "info": {"title":"MCRH Integration API","version":"1.0.0","description":"Public complaint intake, complaint integration status, and the F&O API simulated locally by the MCRH Functions app. Internal Dataverse identifiers are never part of a response.","license":{"name":"MIT","url":"https://opensource.org/licenses/MIT"}},
+  "servers": [{"url":"http://localhost:7071","description":"Local Functions host (func start or docker compose)"}],
   "security": [{"functionKey":[]}],
   "paths": {
     "/api/intake/complaints": {
@@ -9,6 +9,12 @@
         "operationId":"submitComplaint","summary":"Submit a public quality complaint","security":[],"parameters":[{"$ref":"#/components/parameters/CorrelationId"},{"$ref":"#/components/parameters/IdempotencyKey"}],
         "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PublicComplaintRequest"}}}},
         "responses":{"202":{"description":"Accepted","headers":{"x-correlation-id":{"$ref":"#/components/headers/CorrelationId"}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/PublicComplaintAccepted"}}}},"400":{"$ref":"#/components/responses/Problem"},"409":{"$ref":"#/components/responses/Problem"},"429":{"$ref":"#/components/responses/Problem"},"500":{"$ref":"#/components/responses/Problem"}}
+      }
+    },
+    "/api/complaints/{complaintReference}": {
+      "get": {
+        "operationId":"getComplaintStatus","summary":"Get the integration status and F&O snapshots of a complaint","parameters":[{"$ref":"#/components/parameters/ComplaintReference"},{"$ref":"#/components/parameters/CorrelationId"}],
+        "responses":{"200":{"description":"Complaint found","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ComplaintIntegrationStatus"}}}},"404":{"$ref":"#/components/responses/Problem"},"500":{"$ref":"#/components/responses/Problem"}}
       }
     },
     "/api/fno/{legalEntity}/products/{itemNumber}": {
@@ -58,6 +64,7 @@
       "IdempotencyKey":{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string","minLength":1,"maxLength":100},"description":"Caller-generated opaque idempotency key."},
       "SimulationMode":{"name":"x-mcrh-simulation-mode","in":"header","required":false,"schema":{"$ref":"#/components/schemas/SimulationMode"},"description":"Development-only simulator behavior; rejected when simulation modes are disabled."},
       "LegalEntity":{"name":"legalEntity","in":"path","required":true,"schema":{"type":"string","pattern":"^[A-Z0-9]{2,8}$"}},
+      "ComplaintReference":{"name":"complaintReference","in":"path","required":true,"schema":{"type":"string","maxLength":40}},
       "ItemNumber":{"name":"itemNumber","in":"path","required":true,"schema":{"type":"string","minLength":1,"maxLength":50}},
       "BatchNumber":{"name":"batchNumber","in":"path","required":true,"schema":{"type":"string","minLength":1,"maxLength":50}},
       "SerialNumber":{"name":"serialNumber","in":"path","required":true,"schema":{"type":"string","minLength":1,"maxLength":50}}
@@ -79,6 +86,7 @@
       "CommandAccepted":{"type":"object","additionalProperties":false,"required":["externalReference","correlationId","state","acceptedAtUtc"],"properties":{"externalReference":{"type":"string"},"correlationId":{"type":"string"},"state":{"type":"string","enum":["Accepted","Duplicate"]},"acceptedAtUtc":{"type":"string","format":"date-time"}}},
       "SimulatedEventRequest":{"type":"object","additionalProperties":false,"required":["externalEventId","eventType","legalEntity","occurredAtUtc","payload"],"properties":{"externalEventId":{"type":"string","minLength":1,"maxLength":100},"eventType":{"type":"string","enum":["QualityOrderUpdated","BatchStatusChanged","ReplacementOrderUpdated"]},"legalEntity":{"type":"string"},"occurredAtUtc":{"type":"string","format":"date-time"},"payload":{"type":"object","additionalProperties":true}}},
       "EventAccepted":{"type":"object","additionalProperties":false,"required":["externalEventId","correlationId","acceptedAtUtc"],"properties":{"externalEventId":{"type":"string"},"correlationId":{"type":"string"},"acceptedAtUtc":{"type":"string","format":"date-time"}}},
+      "ComplaintIntegrationStatus":{"type":"object","additionalProperties":false,"required":["complaintReference","legalEntity","itemNumber","integrationState","attempts"],"properties":{"complaintReference":{"type":"string"},"legalEntity":{"type":"string"},"itemNumber":{"type":"string"},"batchNumber":{"type":"string"},"integrationState":{"type":"string","enum":["notRequired","pending","inProgress","complete","failed"]},"attempts":{"type":"integer","minimum":0},"lastError":{"type":"string"},"nextAttemptAtUtc":{"type":"string","format":"date-time"},"product":{"$ref":"#/components/schemas/ProductSnapshot"},"batch":{"$ref":"#/components/schemas/BatchSnapshot"},"snapshotRetrievedAtUtc":{"type":"string","format":"date-time"}}},
       "ProblemDetails":{"type":"object","additionalProperties":false,"required":["type","title","status","code","correlationId"],"properties":{"type":{"type":"string","format":"uri-reference"},"title":{"type":"string"},"status":{"type":"integer","minimum":400,"maximum":599},"detail":{"type":"string"},"code":{"type":"string","enum":["VALIDATION","AUTHENTICATION","AUTHORIZATION","NOT_FOUND","THROTTLED","TRANSIENT_PLATFORM","PERMANENT_CONTRACT","DUPLICATE","UNKNOWN"]},"correlationId":{"type":"string"},"retryAfterSeconds":{"type":"integer","minimum":0}}}
     }
   }

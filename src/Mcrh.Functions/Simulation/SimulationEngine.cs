@@ -10,25 +10,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Mcrh.Functions.Simulation;
 
-public sealed class SimulationException : Exception
-{
-  public SimulationException(FailureCategory category, bool retryable, int statusCode, string safeMessage, int? retryAfterSeconds = null)
-      : base(safeMessage)
-  {
-    Category = category;
-    Retryable = retryable;
-    StatusCode = statusCode;
-    SafeMessage = safeMessage;
-    RetryAfterSeconds = retryAfterSeconds;
-  }
-
-  public FailureCategory Category { get; }
-  public bool Retryable { get; }
-  public int StatusCode { get; }
-  public string SafeMessage { get; }
-  public int? RetryAfterSeconds { get; }
-}
-
 public interface IIdempotencyStore
 {
   Task<bool> TryAddAsync(string operation, string key, string externalReference, CancellationToken cancellationToken);
@@ -49,7 +30,11 @@ public sealed class InMemoryIdempotencyStore : IIdempotencyStore
 public sealed record SimulatorFixtureSet(
     IReadOnlyList<ProductSnapshot> Products,
     IReadOnlyList<BatchSnapshot> Batches,
-    IReadOnlyList<TraceabilityFixture> Traceability);
+    IReadOnlyList<TraceabilityFixture> Traceability,
+    IReadOnlyList<ProductKey>? ThrottledOnce = null);
+
+/// <summary>Product whose first lookup per correlation ID returns 429, to demonstrate retry.</summary>
+public sealed record ProductKey(string LegalEntity, string ItemNumber);
 
 public sealed record TraceabilityFixture(
     string LegalEntity,
@@ -62,6 +47,7 @@ public interface ISimulatorDataRepository
   ProductSnapshot? GetProduct(string legalEntity, string itemNumber);
   BatchSnapshot? GetBatch(string legalEntity, string itemNumber, string batchNumber);
   TraceabilityFixture? GetTraceability(string legalEntity, string serialNumber);
+  bool IsThrottledOnce(string legalEntity, string itemNumber);
 }
 
 public sealed class JsonSimulatorDataRepository : ISimulatorDataRepository
@@ -96,6 +82,9 @@ public sealed class JsonSimulatorDataRepository : ISimulatorDataRepository
   public TraceabilityFixture? GetTraceability(string legalEntity, string serialNumber) =>
       fixtures.Traceability.FirstOrDefault(x => x.LegalEntity == legalEntity && x.SerialNumber == serialNumber);
 
+  public bool IsThrottledOnce(string legalEntity, string itemNumber) =>
+      fixtures.ThrottledOnce?.Any(x => x.LegalEntity == legalEntity && x.ItemNumber == itemNumber) == true;
+
   private static SimulatorFixtureSet BuiltInFixtures()
   {
     var modified = new DateTimeOffset(2026, 7, 1, 8, 0, 0, TimeSpan.Zero);
@@ -116,7 +105,7 @@ public sealed class SimulationEngine
   {
     if (string.IsNullOrWhiteSpace(raw)) return SimulationMode.Success;
     if (!options.AllowSimulationModes)
-      throw new SimulationException(FailureCategory.PermanentContract, false, 400, "Simulation modes are disabled.");
+      throw new PlatformException(FailureCategory.PermanentContract, false, 400, "Simulation modes are disabled.");
 
     return raw switch
     {
@@ -127,7 +116,7 @@ public sealed class SimulationEngine
       "transient-failure" => SimulationMode.TransientFailure,
       "permanent-failure" => SimulationMode.PermanentFailure,
       "duplicate" => SimulationMode.Duplicate,
-      _ => throw new SimulationException(FailureCategory.Validation, false, 400, "The simulation mode is invalid."),
+      _ => throw new PlatformException(FailureCategory.Validation, false, 400, "The simulation mode is invalid."),
     };
   }
 
@@ -138,18 +127,18 @@ public sealed class SimulationEngine
       case SimulationMode.NotFound:
         throw NotFound();
       case SimulationMode.Throttled:
-        throw new SimulationException(FailureCategory.Throttling, true, 429, "The simulator is throttling this request.", 2);
+        throw new PlatformException(FailureCategory.Throttling, true, 429, "The simulator is throttling this request.", 2);
       case SimulationMode.Delayed:
         await Task.Delay(options.SimulationDelayMilliseconds, cancellationToken);
         break;
       case SimulationMode.TransientFailure:
-        throw new SimulationException(FailureCategory.TransientPlatform, true, 500, "A transient simulator failure occurred.");
+        throw new PlatformException(FailureCategory.TransientPlatform, true, 500, "A transient simulator failure occurred.");
       case SimulationMode.PermanentFailure:
-        throw new SimulationException(FailureCategory.PermanentContract, false, 500, "The simulator rejected the request contract.");
+        throw new PlatformException(FailureCategory.PermanentContract, false, 500, "The simulator rejected the request contract.");
     }
   }
 
-  public static SimulationException NotFound() =>
+  public static PlatformException NotFound() =>
       new(FailureCategory.NotFound, false, 404, "The requested synthetic record was not found.");
 
   public static string DeterministicReference(string prefix, string key)

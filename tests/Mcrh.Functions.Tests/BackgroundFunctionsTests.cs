@@ -1,43 +1,61 @@
 using System.Text.Json;
-using Azure.Storage.Queues.Models;
 using Mcrh.Functions.Configuration;
 using Mcrh.Functions.Functions;
 using Mcrh.Functions.Infrastructure;
 using Mcrh.Functions.Services;
-using Mcrh.Functions.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Mcrh.Functions.Tests;
 
 public sealed class BackgroundFunctionsTests
 {
+  private static readonly DateTimeOffset Now = new(2026, 7, 14, 9, 0, 0, TimeSpan.Zero);
+
   [Fact]
-  public async Task Queue_dequeue_count_advances_the_persisted_attempt_number()
+  public async Task Dispatcher_claims_due_requests_and_emits_one_queue_message_each()
+  {
+    var dataverse = new RecordingDataverseClient { DueItems = [IntegrationProcessorTests.WorkItem(), IntegrationProcessorTests.WorkItem() with { IdempotencyKey = "worker-key-002" }] };
+    var functions = Create(dataverse, new McrhOptions { StaleClaimSeconds = 300, DispatchBatchSize = 20 });
+
+    var messages = await functions.DispatchIntegrationRequestsAsync(null!, CancellationToken.None);
+
+    Assert.Equal((Now, Now.AddMinutes(-5), 20), dataverse.ClaimArguments);
+    Assert.Equal(2, messages.Length);
+    var first = JsonSerializer.Deserialize<Contracts.IntegrationWorkItem>(messages[0], McrhJson.Options);
+    Assert.Equal(IntegrationProcessorTests.WorkItem(), first);
+  }
+
+  [Fact]
+  public async Task Queue_worker_processes_a_valid_message()
   {
     var dataverse = new RecordingDataverseClient();
-    var clock = new FakeClock(new DateTimeOffset(2026, 7, 14, 0, 30, 0, TimeSpan.Zero));
-    var telemetry = new McrhTelemetry();
-    var processor = new IntegrationProcessor(
-        dataverse,
-        new StubSimulatorDataRepository(),
-        new SimulationEngine(new McrhOptions { AllowSimulationModes = true }),
-        clock,
-        telemetry,
-        NullLogger<IntegrationProcessor>.Instance);
-    var reconciliation = new ReconciliationService(
-        dataverse,
-        processor,
-        new McrhOptions(),
-        clock,
-        telemetry,
-        NullLogger<ReconciliationService>.Instance);
-    var functions = new BackgroundFunctions(processor, reconciliation, NullLogger<BackgroundFunctions>.Instance);
-    var body = BinaryData.FromString(JsonSerializer.Serialize(IntegrationProcessorTests.WorkItem(), McrhJson.Options));
-    var message = QueuesModelFactory.QueueMessage("message-id", "receipt", body, 3, clock.UtcNow, clock.UtcNow.AddDays(1), clock.UtcNow);
+    var message = JsonSerializer.Serialize(IntegrationProcessorTests.WorkItem(), McrhJson.Options);
 
-    await functions.ProcessIntegrationRequestAsync(message, CancellationToken.None);
+    await Create(dataverse, new McrhOptions()).ProcessIntegrationRequestAsync(message, CancellationToken.None);
 
-    Assert.Equal(3, Assert.Single(dataverse.Starts).Attempt);
-    Assert.Equal(3, Assert.Single(dataverse.Completions).Attempt);
+    Assert.Single(dataverse.Completions);
+  }
+
+  [Theory]
+  [InlineData("not json")]
+  [InlineData("{}")]
+  [InlineData("""{"requestReference":"R","operation":"enrichProductBatch","correlationId":"","idempotencyKey":"K","legalEntity":"BE01","itemNumber":"X","attempt":1}""")]
+  public async Task Queue_worker_discards_invalid_messages_without_touching_dataverse(string message)
+  {
+    var dataverse = new RecordingDataverseClient();
+
+    await Create(dataverse, new McrhOptions()).ProcessIntegrationRequestAsync(message, CancellationToken.None);
+
+    Assert.Empty(dataverse.Completions);
+    Assert.Empty(dataverse.Failures);
+  }
+
+  private static BackgroundFunctions Create(RecordingDataverseClient dataverse, McrhOptions options)
+  {
+    var clock = new FakeClock(Now);
+    return new BackgroundFunctions(
+        new IntegrationDispatcher(dataverse, options, clock, NullLogger<IntegrationDispatcher>.Instance),
+        new IntegrationProcessor(dataverse, new StubFnoClient(), options, clock, new McrhTelemetry(), NullLogger<IntegrationProcessor>.Instance),
+        NullLogger<BackgroundFunctions>.Instance);
   }
 }

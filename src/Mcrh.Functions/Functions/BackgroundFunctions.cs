@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Azure.Storage.Queues.Models;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Infrastructure;
 using Mcrh.Functions.Services;
@@ -10,43 +9,48 @@ namespace Mcrh.Functions.Functions;
 
 public sealed class BackgroundFunctions
 {
+  public const string QueueName = "mcrh-integration-requests";
+
+  private readonly IntegrationDispatcher dispatcher;
   private readonly IntegrationProcessor processor;
-  private readonly ReconciliationService reconciliation;
   private readonly ILogger<BackgroundFunctions> logger;
 
-  public BackgroundFunctions(IntegrationProcessor processor, ReconciliationService reconciliation, ILogger<BackgroundFunctions> logger)
+  public BackgroundFunctions(IntegrationDispatcher dispatcher, IntegrationProcessor processor, ILogger<BackgroundFunctions> logger)
   {
+    this.dispatcher = dispatcher;
     this.processor = processor;
-    this.reconciliation = reconciliation;
     this.logger = logger;
+  }
+
+  /// <summary>Polls the outbox on MCRH_DISPATCH_SCHEDULE and enqueues one message per claimed request.</summary>
+  [Function("dispatchIntegrationRequests")]
+  [QueueOutput(QueueName, Connection = "AzureWebJobsStorage")]
+  public async Task<string[]> DispatchIntegrationRequestsAsync(
+      [TimerTrigger("%MCRH_DISPATCH_SCHEDULE%")] TimerInfo timer,
+      CancellationToken cancellationToken)
+  {
+    var items = await dispatcher.ClaimDueAsync(cancellationToken);
+    return items.Select(item => JsonSerializer.Serialize(item, McrhJson.Options)).ToArray();
   }
 
   [Function("processIntegrationRequest")]
   public async Task ProcessIntegrationRequestAsync(
-      [QueueTrigger("mcrh-integration-requests", Connection = "AzureWebJobsStorage")] QueueMessage message,
+      [QueueTrigger(QueueName, Connection = "AzureWebJobsStorage")] string message,
       CancellationToken cancellationToken)
   {
     IntegrationWorkItem? item;
-    try { item = JsonSerializer.Deserialize<IntegrationWorkItem>(message.Body.ToString(), McrhJson.Options); }
-    catch (JsonException)
-    {
-      logger.LogError("Discarding a permanently invalid integration queue message. No payload content or exception detail was logged.");
-      return;
-    }
-    if (item is null || string.IsNullOrWhiteSpace(item.RequestReference) || string.IsNullOrWhiteSpace(item.CorrelationId) || string.IsNullOrWhiteSpace(item.IdempotencyKey))
-    {
-      logger.LogError("Discarding a permanently invalid integration queue message with missing routing fields. No payload content was logged.");
-      return;
-    }
-    await processor.ProcessAsync(item with { Attempt = Math.Max(item.Attempt, checked((int)message.DequeueCount)) }, cancellationToken);
-  }
+    try { item = JsonSerializer.Deserialize<IntegrationWorkItem>(message, McrhJson.Options); }
+    catch (JsonException) { item = null; }
 
-  [Function("reconcileIntegrationRequests")]
-  public async Task ReconcileIntegrationRequestsAsync(
-      [TimerTrigger("0 */5 * * * *", RunOnStartup = false)] TimerInfo timer,
-      CancellationToken cancellationToken)
-  {
-    var processed = await reconciliation.ReconcileAsync(cancellationToken);
-    logger.LogInformation("Integration reconciliation completed. ProcessedCount={ProcessedCount} IsPastDue={IsPastDue}", processed, timer.IsPastDue);
+    if (item is null || string.IsNullOrWhiteSpace(item.IdempotencyKey) || string.IsNullOrWhiteSpace(item.CorrelationId))
+    {
+      logger.LogError("Discarding an invalid integration queue message.");
+      return;
+    }
+
+    // Classified failures are recorded on the request and retried by the dispatcher.
+    // Anything else (e.g. Dataverse unreachable while recording) throws, so the queue retries the
+    // message and the stale-claim rule picks the request up again if that also fails.
+    await processor.ProcessAsync(item, cancellationToken);
   }
 }

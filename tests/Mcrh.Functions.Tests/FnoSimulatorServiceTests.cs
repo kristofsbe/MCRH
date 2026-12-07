@@ -197,8 +197,23 @@ public sealed class FnoSimulatorServiceTests
     Assert.Equal("correlation-event-mode", problem.CorrelationId);
   }
 
-  private static FnoSimulatorService CreateService() => new(
-      new StubSimulatorDataRepository(),
+  [Fact]
+  public async Task A_throttled_once_product_returns_429_on_the_first_call_per_correlation_only()
+  {
+    var service = CreateService(new StubSimulatorDataRepository { ThrottledOnce = true });
+
+    var first = await service.GetProductAsync("BE01", "PUMP-MX400", "correlation-a", SimulationMode.Success, CancellationToken.None);
+    var retry = await service.GetProductAsync("BE01", "PUMP-MX400", "correlation-a", SimulationMode.Success, CancellationToken.None);
+    var otherCorrelation = await service.GetProductAsync("BE01", "PUMP-MX400", "correlation-b", SimulationMode.Success, CancellationToken.None);
+
+    Assert.Equal(429, first.StatusCode);
+    Assert.Equal(2, first.RetryAfterSeconds);
+    Assert.Equal(200, retry.StatusCode);
+    Assert.Equal(429, otherCorrelation.StatusCode);
+  }
+
+  private static FnoSimulatorService CreateService(StubSimulatorDataRepository? data = null) => new(
+      data ?? new StubSimulatorDataRepository(),
       new InMemoryIdempotencyStore(),
       new SimulationEngine(new McrhOptions { AllowSimulationModes = true, SimulationDelayMilliseconds = 1 }),
       new FakeClock(Now),

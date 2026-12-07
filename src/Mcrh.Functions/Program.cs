@@ -39,10 +39,11 @@ var host = new HostBuilder()
               .LogWarning("Explicit local-development mode selected; using the process-local Dataverse adapter.");
         return new InMemoryDataverseClient();
       });
+      services.AddHttpClient<IFnoClient, HttpFnoClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
       services.AddSingleton<IntakeService>();
       services.AddSingleton<FnoSimulatorService>();
       services.AddSingleton<IntegrationProcessor>();
-      services.AddSingleton<ReconciliationService>();
+      services.AddSingleton<IntegrationDispatcher>();
     })
     .Build();
 

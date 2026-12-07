@@ -9,6 +9,7 @@ public sealed class FunctionMetadataTests
   public static TheoryData<string, string, string, AuthorizationLevel> HttpOperations => new()
     {
         { "submitComplaint", "post", "intake/complaints", AuthorizationLevel.Anonymous },
+        { "getComplaintStatus", "get", "complaints/{complaintReference}", AuthorizationLevel.Function },
         { "getFnoProduct", "get", "fno/{legalEntity}/products/{itemNumber}", AuthorizationLevel.Function },
         { "getFnoBatch", "get", "fno/{legalEntity}/products/{itemNumber}/batches/{batchNumber}", AuthorizationLevel.Function },
         { "getFnoSerialTraceability", "get", "fno/{legalEntity}/serials/{serialNumber}/traceability", AuthorizationLevel.Function },
@@ -19,7 +20,7 @@ public sealed class FunctionMetadataTests
 
   [Theory]
   [MemberData(nameof(HttpOperations))]
-  public void Http_function_metadata_matches_frozen_openapi(
+  public void Http_function_routes_and_auth_levels_match_openapi(
       string operationId,
       string method,
       string route,
@@ -38,7 +39,7 @@ public sealed class FunctionMetadataTests
   }
 
   [Fact]
-  public void Http_provider_exposes_exactly_the_seven_frozen_operations()
+  public void Http_functions_are_exactly_the_documented_operations()
   {
     var operationIds = PublicFunctions()
         .Select(entry => entry.Attribute.Name)
@@ -67,16 +68,12 @@ public sealed class FunctionMetadataTests
   }
 
   [Fact]
-  public void Reconciliation_timer_runs_every_five_minutes_and_not_on_startup()
+  public void Dispatcher_schedule_comes_from_configuration()
   {
-    var method = typeof(BackgroundFunctions).GetMethod(nameof(BackgroundFunctions.ReconcileIntegrationRequestsAsync));
-    Assert.NotNull(method);
-    Assert.Equal("reconcileIntegrationRequests", method!.GetCustomAttribute<FunctionAttribute>()!.Name);
+    var method = typeof(BackgroundFunctions).GetMethod(nameof(BackgroundFunctions.DispatchIntegrationRequestsAsync))!;
     var trigger = method.GetParameters()[0].GetCustomAttribute<TimerTriggerAttribute>();
 
-    Assert.NotNull(trigger);
-    Assert.Equal("0 */5 * * * *", trigger!.Schedule);
-    Assert.False(trigger.RunOnStartup);
+    Assert.Equal("%MCRH_DISPATCH_SCHEDULE%", trigger!.Schedule);
   }
 
   private static IReadOnlyList<(MethodInfo Method, FunctionAttribute Attribute)> PublicFunctions() =>

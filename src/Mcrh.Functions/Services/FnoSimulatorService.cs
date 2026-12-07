@@ -15,6 +15,7 @@ public sealed class FnoSimulatorService
   private readonly IClock clock;
   private readonly McrhTelemetry telemetry;
   private readonly ILogger<FnoSimulatorService> logger;
+  private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> throttledCorrelations = new(StringComparer.Ordinal);
 
   public FnoSimulatorService(ISimulatorDataRepository data, IIdempotencyStore idempotency, SimulationEngine simulation, IClock clock, McrhTelemetry telemetry, ILogger<FnoSimulatorService> logger)
   {
@@ -26,8 +27,14 @@ public sealed class FnoSimulatorService
     this.logger = logger;
   }
 
-  public Task<ApiResult> GetProductAsync(string legalEntity, string itemNumber, string correlationId, SimulationMode mode, CancellationToken cancellationToken) =>
-      ExecuteQueryAsync("getFnoProduct", correlationId, mode, () => data.GetProduct(legalEntity, itemNumber), cancellationToken);
+  public Task<ApiResult> GetProductAsync(string legalEntity, string itemNumber, string correlationId, SimulationMode mode, CancellationToken cancellationToken)
+  {
+    // Fixture-driven throttling: the first lookup of a "throttledOnce" product per correlation ID
+    // gets a 429 with Retry-After, so the retry path can be shown without request headers.
+    if (mode == SimulationMode.Success && data.IsThrottledOnce(legalEntity, itemNumber) && throttledCorrelations.TryAdd(correlationId, 0))
+      mode = SimulationMode.Throttled;
+    return ExecuteQueryAsync("getFnoProduct", correlationId, mode, () => data.GetProduct(legalEntity, itemNumber), cancellationToken);
+  }
 
   public Task<ApiResult> GetBatchAsync(string legalEntity, string itemNumber, string batchNumber, string correlationId, SimulationMode mode, CancellationToken cancellationToken) =>
       ExecuteQueryAsync("getFnoBatch", correlationId, mode, () => data.GetBatch(legalEntity, itemNumber, batchNumber), cancellationToken);
@@ -41,7 +48,7 @@ public sealed class FnoSimulatorService
       telemetry.RecordRequest("getFnoSerialTraceability", "success");
       return ApiResult.Success(200, new TraceabilityResponse(fixture.LegalEntity, fixture.SerialNumber, fixture.Nodes, fixture.Edges, clock.UtcNow), correlationId);
     }
-    catch (SimulationException exception) { return HandleFailure("getFnoSerialTraceability", correlationId, exception); }
+    catch (PlatformException exception) { return HandleFailure("getFnoSerialTraceability", correlationId, exception); }
   }
 
   public Task<ApiResult> CreateQualityInvestigationAsync(string legalEntity, QualityInvestigationCommand request, string correlationId, string idempotencyKey, SimulationMode mode, CancellationToken cancellationToken) =>
@@ -65,7 +72,7 @@ public sealed class FnoSimulatorService
       logger.LogInformation("Synthetic event accepted. CorrelationId={CorrelationId} ExternalEventId={ExternalEventId} EventType={EventType}", correlationId, request.ExternalEventId, request.EventType);
       return ApiResult.Success(202, new EventAccepted(request.ExternalEventId!, correlationId, clock.UtcNow), correlationId);
     }
-    catch (SimulationException exception) { return HandleFailure("simulateFnoEvent", correlationId, exception); }
+    catch (PlatformException exception) { return HandleFailure("simulateFnoEvent", correlationId, exception); }
     catch (RequestFailedException) { return HandleFailure("simulateFnoEvent", correlationId, IdempotencyUnavailable()); }
   }
 
@@ -78,7 +85,7 @@ public sealed class FnoSimulatorService
       telemetry.RecordRequest(operation, "success");
       return ApiResult.Success(200, result, correlationId);
     }
-    catch (SimulationException exception) { return HandleFailure(operation, correlationId, exception); }
+    catch (PlatformException exception) { return HandleFailure(operation, correlationId, exception); }
     catch (RequestFailedException) { return HandleFailure(operation, correlationId, IdempotencyUnavailable()); }
   }
 
@@ -107,7 +114,7 @@ public sealed class FnoSimulatorService
       telemetry.RecordRequest(operation, "accepted");
       return ApiResult.Success(201, new CommandAccepted(reference, correlationId, "Accepted", clock.UtcNow), correlationId);
     }
-    catch (SimulationException exception) { return HandleFailure(operation, correlationId, exception); }
+    catch (PlatformException exception) { return HandleFailure(operation, correlationId, exception); }
     catch (RequestFailedException) { return HandleFailure(operation, correlationId, IdempotencyUnavailable()); }
   }
 
@@ -123,20 +130,20 @@ public sealed class FnoSimulatorService
   {
     if (mode is SimulationMode.Duplicate) return;
     if (mode is SimulationMode.NotFound)
-      throw new SimulationException(FailureCategory.NotFound, false, 400, "A referenced synthetic record was not found.");
+      throw new PlatformException(FailureCategory.NotFound, false, 400, "A referenced synthetic record was not found.");
     await simulation.ApplyBeforeResultAsync(mode, cancellationToken);
   }
 
-  private ApiResult HandleFailure(string operation, string correlationId, SimulationException exception)
+  private ApiResult HandleFailure(string operation, string correlationId, PlatformException exception)
   {
     telemetry.RecordFailure(operation, exception.Category, exception.Retryable);
     logger.LogWarning("Simulator operation failed deterministically. Operation={Operation} CorrelationId={CorrelationId} Category={Category} Retryable={Retryable}", operation, correlationId, exception.Category, exception.Retryable);
-    return ApiResult.FromSimulationException(exception, correlationId);
+    return ApiResult.FromPlatformException(exception, correlationId);
   }
 
   private static ApiResult ValidationProblem(string correlationId, IReadOnlyList<string> errors) =>
       ApiResult.Problem(400, FailureCategory.Validation, correlationId, "The request is invalid.", string.Join(" ", errors));
 
-  private static SimulationException IdempotencyUnavailable() =>
+  private static PlatformException IdempotencyUnavailable() =>
       new(FailureCategory.TransientPlatform, true, 500, "The simulator idempotency store is temporarily unavailable.");
 }

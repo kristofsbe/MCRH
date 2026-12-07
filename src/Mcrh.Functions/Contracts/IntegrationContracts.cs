@@ -8,6 +8,16 @@ public enum IntegrationOperation
   Reconcile,
 }
 
+public enum IntegrationState
+{
+  NotRequired,
+  Pending,
+  InProgress,
+  Complete,
+  Failed,
+}
+
+/// <summary>Queue message for one claimed attempt of an integration request (an outbox row).</summary>
 public sealed record IntegrationWorkItem(
     string RequestReference,
     IntegrationOperation Operation,
@@ -17,10 +27,7 @@ public sealed record IntegrationWorkItem(
     string ItemNumber,
     string? BatchNumber,
     string? SerialNumber,
-    int Attempt,
-    SimulationMode SimulationMode = SimulationMode.Success);
-
-public sealed record ReconciliationCandidate(IntegrationWorkItem WorkItem, DateTimeOffset LastAttemptAtUtc);
+    int Attempt);
 
 public enum FailureCategory
 {
@@ -65,3 +72,17 @@ public sealed record ComplaintCreateModel(
     string IdempotencyKey);
 
 public sealed record ComplaintCreateResult(string ComplaintReference, bool Duplicate);
+
+/// <summary>Integration view of one complaint, returned by GET /api/complaints/{reference}.</summary>
+public sealed record ComplaintIntegrationStatus(
+    string ComplaintReference,
+    string LegalEntity,
+    string ItemNumber,
+    string? BatchNumber,
+    IntegrationState IntegrationState,
+    int Attempts,
+    string? LastError,
+    DateTimeOffset? NextAttemptAtUtc,
+    ProductSnapshot? Product,
+    BatchSnapshot? Batch,
+    DateTimeOffset? SnapshotRetrievedAtUtc);

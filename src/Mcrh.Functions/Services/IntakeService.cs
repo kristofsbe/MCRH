@@ -61,11 +61,11 @@ public sealed class IntakeService
       logger.LogInformation("Public intake accepted. CorrelationId={CorrelationId} ComplaintReference={ComplaintReference}", correlationId, result.ComplaintReference);
       return ApiResult.Success(202, new PublicComplaintAccepted(result.ComplaintReference, correlationId, acceptedAt), correlationId);
     }
-    catch (SimulationException exception)
+    catch (PlatformException exception)
     {
       telemetry.RecordFailure("submitComplaint", exception.Category, exception.Retryable);
       logger.LogWarning("Public intake Dataverse operation failed safely. CorrelationId={CorrelationId} Category={Category} Retryable={Retryable}", correlationId, exception.Category, exception.Retryable);
-      return ApiResult.FromSimulationException(exception, correlationId);
+      return ApiResult.FromPlatformException(exception, correlationId);
     }
     catch (Exception exception)
     {

@@ -1,6 +1,7 @@
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Dataverse;
 using Mcrh.Functions.Infrastructure;
+using Mcrh.Functions.Services;
 using Mcrh.Functions.Simulation;
 
 namespace Mcrh.Functions.Tests;
@@ -47,23 +48,23 @@ internal sealed class StubSimulatorDataRepository : ISimulatorDataRepository
 
   public TraceabilityFixture? GetTraceability(string legalEntity, string serialNumber) =>
       Traceability is { } value && value.LegalEntity == legalEntity && value.SerialNumber == serialNumber ? value : null;
+
+  internal bool ThrottledOnce { get; set; }
+
+  public bool IsThrottledOnce(string legalEntity, string itemNumber) => ThrottledOnce;
 }
 
 internal sealed class RecordingDataverseClient : IDataverseClient
 {
   internal ComplaintCreateResult ComplaintResult { get; set; } = new("QC-DEMO-001", false);
   internal Exception? CreateComplaintException { get; set; }
-  internal Exception? ProductUpsertException { get; set; }
+  internal Exception? CompleteException { get; set; }
   internal ComplaintCreateModel? CreatedComplaint { get; private set; }
-  internal List<ProductSnapshot> Products { get; } = [];
-  internal List<BatchSnapshot> Batches { get; } = [];
-  internal List<(string RequestIdempotencyKey, int Attempt, DateTimeOffset StartedAtUtc)> Starts { get; } = [];
-  internal List<(string RequestIdempotencyKey, int Attempt, DateTimeOffset CompletedAtUtc)> Completions { get; } = [];
+  internal List<(IntegrationWorkItem Item, ProductSnapshot Product, BatchSnapshot? Batch, DateTimeOffset CompletedAtUtc)> Completions { get; } = [];
   internal List<IntegrationFailure> Failures { get; } = [];
-  internal List<string> LifecycleTransitions { get; } = [];
-  internal IReadOnlyList<ReconciliationCandidate> Candidates { get; set; } = [];
-  internal DateTimeOffset? RequestedStaleBeforeUtc { get; private set; }
-  internal DateTimeOffset? RequestedEligibleAtUtc { get; private set; }
+  internal IReadOnlyList<IntegrationWorkItem> DueItems { get; set; } = [];
+  internal (DateTimeOffset Now, DateTimeOffset StaleBefore, int MaxCount)? ClaimArguments { get; private set; }
+  internal ComplaintIntegrationStatus? Status { get; set; }
 
   public Task<ComplaintCreateResult> CreateComplaintAsync(ComplaintCreateModel complaint, CancellationToken cancellationToken)
   {
@@ -72,44 +73,51 @@ internal sealed class RecordingDataverseClient : IDataverseClient
     return Task.FromResult(ComplaintResult);
   }
 
-  public Task UpsertProductSnapshotAsync(ProductSnapshot product, DateTimeOffset retrievedAtUtc, CancellationToken cancellationToken)
+  public Task<IReadOnlyList<IntegrationWorkItem>> ClaimDueIntegrationRequestsAsync(DateTimeOffset nowUtc, DateTimeOffset staleClaimBeforeUtc, int maxCount, CancellationToken cancellationToken)
   {
-    if (ProductUpsertException is not null) return Task.FromException(ProductUpsertException);
-    Products.Add(product);
-    return Task.CompletedTask;
+    ClaimArguments = (nowUtc, staleClaimBeforeUtc, maxCount);
+    return Task.FromResult(DueItems);
   }
 
-  public Task UpsertBatchSnapshotAsync(BatchSnapshot batch, DateTimeOffset retrievedAtUtc, CancellationToken cancellationToken)
+  public Task CompleteEnrichmentAsync(IntegrationWorkItem item, ProductSnapshot product, BatchSnapshot? batch, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
   {
-    Batches.Add(batch);
-    return Task.CompletedTask;
-  }
-
-  public Task MarkIntegrationAttemptStartedAsync(string requestIdempotencyKey, int attempt, DateTimeOffset startedAtUtc, CancellationToken cancellationToken)
-  {
-    Starts.Add((requestIdempotencyKey, attempt, startedAtUtc));
-    LifecycleTransitions.Add("InProgress");
-    return Task.CompletedTask;
-  }
-
-  public Task MarkIntegrationCompleteAsync(string requestIdempotencyKey, int attempt, DateTimeOffset completedAtUtc, CancellationToken cancellationToken)
-  {
-    Completions.Add((requestIdempotencyKey, attempt, completedAtUtc));
-    LifecycleTransitions.Add("Complete");
+    if (CompleteException is not null) return Task.FromException(CompleteException);
+    Completions.Add((item, product, batch, completedAtUtc));
     return Task.CompletedTask;
   }
 
   public Task RecordIntegrationFailureAsync(IntegrationFailure failure, CancellationToken cancellationToken)
   {
     Failures.Add(failure);
-    LifecycleTransitions.Add(failure.Retryable ? "Pending" : "Failed");
     return Task.CompletedTask;
   }
 
-  public Task<IReadOnlyList<ReconciliationCandidate>> GetReconciliationCandidatesAsync(DateTimeOffset staleBeforeUtc, DateTimeOffset eligibleAtUtc, CancellationToken cancellationToken)
+  public Task<ComplaintIntegrationStatus?> GetComplaintStatusAsync(string complaintReference, CancellationToken cancellationToken) =>
+      Task.FromResult(Status);
+}
+
+/// <summary>F&amp;O client that answers from the stub repository unless a failure is queued.</summary>
+internal sealed class StubFnoClient : IFnoClient
+{
+  private readonly StubSimulatorDataRepository data = new();
+  internal Queue<PlatformException> ProductFailures { get; } = new();
+  internal int ProductCalls { get; private set; }
+  internal int BatchCalls { get; private set; }
+
+  public Task<ProductSnapshot> GetProductAsync(string legalEntity, string itemNumber, string correlationId, CancellationToken cancellationToken)
   {
-    RequestedStaleBeforeUtc = staleBeforeUtc;
-    RequestedEligibleAtUtc = eligibleAtUtc;
-    return Task.FromResult(Candidates);
+    ProductCalls++;
+    if (ProductFailures.TryDequeue(out var failure)) return Task.FromException<ProductSnapshot>(failure);
+    return data.GetProduct(legalEntity, itemNumber) is { } product
+        ? Task.FromResult(product)
+        : Task.FromException<ProductSnapshot>(new PlatformException(FailureCategory.NotFound, false, 404, "Not found."));
+  }
+
+  public Task<BatchSnapshot> GetBatchAsync(string legalEntity, string itemNumber, string batchNumber, string correlationId, CancellationToken cancellationToken)
+  {
+    BatchCalls++;
+    return data.GetBatch(legalEntity, itemNumber, batchNumber) is { } batch
+        ? Task.FromResult(batch)
+        : Task.FromException<BatchSnapshot>(new PlatformException(FailureCategory.NotFound, false, 404, "Not found."));
   }
 }

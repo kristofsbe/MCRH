@@ -99,7 +99,7 @@ public sealed class IntakeServiceTests
   {
     var dataverse = new RecordingDataverseClient
     {
-      CreateComplaintException = new SimulationException(category, retryable, status, "Safe public message.", 12),
+      CreateComplaintException = new PlatformException(category, retryable, status, "Safe public message.", 12),
     };
     var service = CreateService(dataverse);
 

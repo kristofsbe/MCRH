@@ -21,6 +21,9 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.5" OutputItemType="Analyzer" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../Mcrh.Domain/Mcrh.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="../../integration/simulator-fixtures/simulator-fixtures.json" Link="simulator-fixtures.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

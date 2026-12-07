@@ -22,6 +22,7 @@ public sealed class OpenApiProjectionTests
         { typeof(SimulatedEventRequest), "SimulatedEventRequest" },
         { typeof(EventAccepted), "EventAccepted" },
         { typeof(ProblemDetails), "ProblemDetails" },
+        { typeof(ComplaintIntegrationStatus), "ComplaintIntegrationStatus" },
     };
 
   [Theory]

@@ -1,3 +1,4 @@
+using Mcrh.Functions.Infrastructure;
 using Mcrh.Functions.Contracts;
 using Mcrh.Functions.Services;
 using Mcrh.Functions.Simulation;
@@ -31,14 +32,14 @@ public sealed class ApiResultTests
   [Fact]
   public void Simulation_exception_preserves_safe_retry_metadata()
   {
-    var exception = new SimulationException(
+    var exception = new PlatformException(
         FailureCategory.Throttling,
         retryable: true,
         statusCode: 429,
         safeMessage: "The synthetic service is throttled.",
         retryAfterSeconds: 30);
 
-    var result = ApiResult.FromSimulationException(exception, "correlation-429");
+    var result = ApiResult.FromPlatformException(exception, "correlation-429");
 
     var problem = Assert.IsType<ProblemDetails>(result.Body);
     Assert.Equal(429, result.StatusCode);

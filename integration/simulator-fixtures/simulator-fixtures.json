@@ -96,5 +96,8 @@
         {"sourceNodeId":"NL01-SALES-NL-SO-2003","targetNodeId":"NL01-CUSTOMER-NL-DEMO-004","relationship":"SoldTo"}
       ]
     }
+  ],
+  "throttledOnce": [
+    {"legalEntity":"BE01","itemNumber":"SENSOR-S200"}
   ]
 }
