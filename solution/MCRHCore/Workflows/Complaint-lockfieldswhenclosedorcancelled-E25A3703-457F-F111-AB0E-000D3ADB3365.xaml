@@ -21,6 +21,8 @@
           <Variable x:TypeArguments="x:Object" Name="ConditionBranchStep2_1" />
           <Variable x:TypeArguments="x:Object" Name="ConditionBranchStep2_2" />
           <Variable x:TypeArguments="x:Object" Name="ConditionBranchStep2_3" />
+          <Variable x:TypeArguments="x:Boolean" Default="False" Name="True" />
+          <Variable x:TypeArguments="x:Object" Name="ConditionBranchStep3_1" />
         </sco:Collection>
         <sco:Collection x:TypeArguments="Activity" x:Key="Activities">
           <mxswa:GetEntityProperty Attribute="mcrh_lifecycle" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" Value="[ConditionBranchStep2_1]">
@@ -108,9 +110,6 @@
                     <Sequence DisplayName="SetDisplayModeStep21: New Action">
                       <mcwc:SetDisplayMode ControlId="mcrh_perceivedseverity" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="True" />
                     </Sequence>
-                    <Sequence DisplayName="SetDisplayModeStep20: New Action">
-                      <mcwc:SetDisplayMode ControlId="mcrh_lifecycle" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="True" />
-                    </Sequence>
                     <Sequence DisplayName="SetDisplayModeStep19: New Action">
                       <mcwc:SetDisplayMode ControlId="mcrh_legalentity" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="True" />
                     </Sequence>
@@ -167,6 +166,122 @@
               </mxswa:ActivityReference>
               <x:Null x:Key="Else" />
               <x:String x:Key="Description">New Condition</x:String>
+            </mxswa:ActivityReference.Properties>
+          </mxswa:ActivityReference>
+          <mxswa:ActivityReference AssemblyQualifiedName="Microsoft.Crm.Workflow.Activities.EvaluateExpression, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" DisplayName="EvaluateExpression">
+            <mxswa:ActivityReference.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="ExpressionOperator">CreateCrmType</InArgument>
+              <InArgument x:TypeArguments="s:Object[]" x:Key="Parameters">[New Object() { Microsoft.Xrm.Sdk.Workflow.WorkflowPropertyType.Boolean, "true" }]</InArgument>
+              <InArgument x:TypeArguments="s:Type" x:Key="TargetType">
+                <mxswa:ReferenceLiteral x:TypeArguments="s:Type" Value="x:Boolean" />
+              </InArgument>
+              <OutArgument x:TypeArguments="x:Object" x:Key="Result">[ConditionBranchStep3_1]</OutArgument>
+            </mxswa:ActivityReference.Arguments>
+          </mxswa:ActivityReference>
+          <mxswa:ActivityReference AssemblyQualifiedName="Microsoft.Crm.Workflow.Activities.ConditionBranch, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" DisplayName="ConditionBranchStep3">
+            <mxswa:ActivityReference.Arguments>
+              <InArgument x:TypeArguments="x:Boolean" x:Key="Condition">[True]</InArgument>
+            </mxswa:ActivityReference.Arguments>
+            <mxswa:ActivityReference.Properties>
+              <mxswa:ActivityReference x:Key="Then" AssemblyQualifiedName="Microsoft.Crm.Workflow.Activities.Composite, Microsoft.Crm.Workflow, Version=9.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" DisplayName="ConditionBranchStep3">
+                <mxswa:ActivityReference.Properties>
+                  <sco:Collection x:TypeArguments="Variable" x:Key="Variables" />
+                  <sco:Collection x:TypeArguments="Activity" x:Key="Activities">
+                    <Sequence DisplayName="SetDisplayModeStep32: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_name" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep33: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_accountid" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep34: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_warningcount" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep35: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_sourcepage" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep36: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_source" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep37: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_serialnumber" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep38: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_rootcausesummary" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep39: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_rootcausecategory" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep40: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_responsedueatutc" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep41: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_reportername" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep42: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_reporteremail" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep43: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_productsnapshotid" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep44: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_perceivedseverity" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep45: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_legalentity" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep46: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_lastcustomercommunicationatutc" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep47: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_itemnumber" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep48: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_integrationstate" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep49: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_idempotencykey" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep50: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_description" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep51: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_customerimpact" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep52: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_correlationid" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep53: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_contactid" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep54: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_consentaccepted" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep55: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_company" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep56: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_closurereadiness" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep57: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_closureevaluatedatutc" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep58: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_calculatedrisk" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep59: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_blockercount" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep60: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_batchsnapshotid" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                    <Sequence DisplayName="SetDisplayModeStep61: New Action">
+                      <mcwc:SetDisplayMode ControlId="mcrh_batchnumber" ControlType="standard" Entity="[InputEntities(&quot;primaryEntity&quot;)]" EntityName="mcrh_qualitycomplaint" IsReadOnly="False" />
+                    </Sequence>
+                  </sco:Collection>
+                </mxswa:ActivityReference.Properties>
+              </mxswa:ActivityReference>
+              <x:Null x:Key="Else" />
+              <x:String x:Key="Description"></x:String>
             </mxswa:ActivityReference.Properties>
           </mxswa:ActivityReference>
         </sco:Collection>

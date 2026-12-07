@@ -58,7 +58,10 @@ implemented by the `EvaluateComplaintClosure` plug-in class. No request paramete
 - `Mcrh.BatchImpactExplorer` (dataset control) from `src/pcf-batch-impact`.
 
 **Business rules (8).** Each "require … when …" rule makes the columns required when its
-condition holds and sets them back to optional otherwise.
+condition holds and sets them back to optional otherwise. "Lock fields when closed or cancelled"
+makes 30 complaint columns read-only on the form while Lifecycle is Closed or Cancelled and
+editable again otherwise. Lifecycle itself is not locked, so when the PreValidation plug-in
+refuses a close the user can set Lifecycle back and the form unlocks without discarding changes.
 
 | Table | Rule |
 |---|---|
