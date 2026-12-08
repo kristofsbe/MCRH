@@ -185,6 +185,13 @@
   color: var(--mcrh-teal-dark);
 }
 
+/* The base hover colour equals these buttons' text colour, so they need their own. */
+.mcrh-button--secondary:hover,
+.mcrh-button--toggle:not(.is-active):hover,
+.mcrh-button--icon:hover {
+  background: #e6f0ed;
+}
+
 .mcrh-button--icon {
   font-size: 1.1rem;
   min-width: 2.5rem;

@@ -1,6 +1,6 @@
 {
   "name": "@mcrh/pcf-batch-impact",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Accessible dataset PCF for exploring Quality Complaint batch impact.",
   "scripts": {
