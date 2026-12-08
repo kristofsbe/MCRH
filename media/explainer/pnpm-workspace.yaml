@@ -3,3 +3,7 @@
 packages: []
 allowBuilds:
   esbuild: false
+
+# Security fix for the websocket library the Remotion renderer uses.
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.1"

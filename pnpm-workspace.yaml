@@ -11,6 +11,9 @@ autoInstallPeers: false
 # pcf-scripts pulls in OpenTelemetry packages that only accept @opentelemetry/api <1.10.
 overrides:
   "@opentelemetry/api": "1.9.1"
+  # Security fixes in transitive dev tooling (eslint, pcf-start, Power Apps CLI).
+  "ws@>=8.0.0 <8.23.0": "^8.23.1"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
 
 # No dependency needs its install script: esbuild ships prebuilt binaries and the
 # rest are optional native helpers pulled in by @microsoft/power-apps.
