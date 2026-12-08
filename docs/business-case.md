@@ -148,9 +148,10 @@ Where Customer Service is already deployed, the decision shifts in one of two wa
 - **No SLA calendars, queues, or email/approval flows.** Four flows using Office 365 Outlook and
   Approvals were removed so the solution depends on Dataverse only
   ([solution/README.md](../solution/README.md)).
-- **No RMA linkage or replacement pricing rules.** The reference F&O replacement command creates a
-  plain sales order rather than linking to a standard F&O return order (RMA), as noted in
-  [fno-integration/xpp-notes.md](fno-integration/xpp-notes.md).
+- **No return orders or replacement pricing.** The reference F&O replacement handler creates a
+  sales order with one line for the replacement item; returns (RMA) and pricing rules are not
+  modelled, and the serial traceability graph leaves sales returns out
+  ([fno-reference](../fno-reference)).
 - **Local Docker vs. Dataverse execution.** In local Docker mode, `InMemoryDataverseClient` writes
   outbox rows for integration testing but does not run Dataverse plug-ins; plug-in behaviour is
   verified through unit tests and smoke tests after solution import.
