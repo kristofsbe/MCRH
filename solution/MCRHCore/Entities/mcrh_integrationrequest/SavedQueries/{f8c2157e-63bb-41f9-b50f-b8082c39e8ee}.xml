@@ -45,10 +45,10 @@
     </fetchxml>
     <IntroducedVersion>1.0</IntroducedVersion>
     <LocalizedNames>
-      <LocalizedName description="Active Integration Requests" languagecode="1033" />
+      <LocalizedName description="Open Integration Requests" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
-      <Description description="MCRH contract view Active Integration Requests." languagecode="1033" />
+      <Description description="Integration requests that are pending, in progress or failed, by next attempt." languagecode="1033" />
     </Descriptions>
   </savedquery>
 </savedqueries>
