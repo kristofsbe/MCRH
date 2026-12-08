@@ -30,7 +30,7 @@ jobs:
           dotnet tool install --global Microsoft.PowerApps.CLI.Tool --version 2.16.1
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v4
         with:
