@@ -53,6 +53,14 @@ flowchart LR
 | Public intake site | `src/intake-web` | Node server (locally in Docker) |
 | X++ custom service and business event | `fno-reference` | Nowhere: reference code, not compiled |
 
+MCRH stores complaints in a custom table (`mcrh_qualitycomplaint`) rather than the Dynamics 365
+Customer Service Case (`incident`) table. Because `incident` is a restricted table requiring
+Customer Service licences and does not model manufacturing data (legal entity, batch, serial, ERP
+snapshots, structured investigations, and closure blockers), a custom table keeps plant quality
+users on Power Apps licensing at the cost of built-in SLAs, queues, entitlements, and omnichannel.
+See [business-case.md](business-case.md#why-a-custom-table-instead-of-the-case-table) for the full
+trade-off and how the design changes when Customer Service is already deployed.
+
 ## Complaint intake
 
 1. The intake site validates the form in the browser and again in its server endpoint, then

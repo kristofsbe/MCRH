@@ -72,6 +72,9 @@ flowchart LR
 See [docs/architecture.md](docs/architecture.md) for pipeline stages, the outbox state machine,
 retry policy, closure rules, security, and configuration.
 
+See [docs/business-case.md](docs/business-case.md) for the business scenario, requirements,
+fit-gap analysis, and why MCRH uses a custom table instead of Case.
+
 ## Quick start
 
 Requirements: Docker with Compose. No credentials are needed.
