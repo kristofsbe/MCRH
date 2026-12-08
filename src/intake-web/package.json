@@ -28,7 +28,7 @@
     "eslint": "9.39.5",
     "eslint-plugin-astro": "0.34.0",
     "globals": "17.3.0",
-    "happy-dom": "20.10.6",
+    "happy-dom": "21.0.4",
     "prettier": "3.9.5",
     "prettier-plugin-astro": "0.14.1",
     "typescript": "5.9.3",
