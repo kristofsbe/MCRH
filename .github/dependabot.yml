@@ -1,0 +1,8 @@
+# Keeps the GitHub Actions used by the workflows current. Package dependencies get
+# Dependabot security updates only (enabled in the repository settings).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
