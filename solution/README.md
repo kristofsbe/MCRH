@@ -283,4 +283,22 @@ versions raised to 1.0.1 it imported. Smoke test after publishing:
 - The lock business rule left the form read-only after the refused close, and most forms and
   views were defaults. Fixed afterwards (item 6 above).
 
-Screenshots from this import are in [docs/media/screens](../docs/media/screens).
+**2026-12-08, CI artifact of commit `6b350ae`, maker portal import over the same install.**
+Imported with 212 components and two expected warnings (the two flows were "deactivated and
+replaced"); no form, view or business rule failed. Batch Impact only updated after its version
+was raised to 1.0.2, because the environment already had a hand-edited 1.0.1 from the first
+import; the repository now ships 1.0.2. After Publish All, the model-driven app ran the old
+business rule for two more page loads. Smoke test:
+
+- Lock rule: setting Lifecycle to Closed locks 30 fields and leaves Lifecycle editable; after the
+  refused save, setting Lifecycle back unlocks them with nothing left to discard.
+- Investigation and task forms, their subgrids, the complaint subgrid sections and the system
+  views show the new columns; quick find for `BATCH-260421` returns the 5 matching complaints.
+- Batch Impact: Critical tiles, risk filter, risk sort and risk bars work.
+- Closure tab: the cached fields are hidden and the control shows counts, time and reasons.
+- Integration tab: shown for a Pending complaint, hidden for one set to Not Required.
+
+Not tested: the Open count with closed complaints in the view, and paging beyond 5,000 rows.
+Fixed after this import: duplicate view names and the sort button's hover colour.
+
+Screenshots from these imports are in [docs/media/screens](../docs/media/screens).

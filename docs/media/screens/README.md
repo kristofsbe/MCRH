@@ -8,7 +8,7 @@ in the Power Platform Developer environment, after importing the `MCRHCore` arti
 47946775966 (commit `6b350ae`) and publishing all customizations. For that import the Batch Impact
 control version was raised from 1.0.1 to 1.0.2 in a local copy of the artifact: the environment
 already had 1.0.1 from the previous import, and Dataverse kept the old bundle while the version
-stayed the same. The other images are from the first import on the same day (CI run 47940203370,
+stayed the same. The repository now ships Batch Impact 1.0.2. The other images are from the first import on the same day (CI run 47940203370,
 commit `e8eb40b`).
 
 | File | What it shows |

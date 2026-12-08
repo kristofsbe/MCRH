@@ -26,6 +26,19 @@ There is no real Dynamics 365 Finance & Operations (F&O) environment behind this
 executable simulator with synthetic fixtures stands in for F&O, alongside a written design for a
 real integration.
 
+## Screenshots
+
+From the Developer environment the solution was built and tested in, with synthetic data.
+
+| | |
+|---|---|
+| ![Closure Readiness control on the complaint form](docs/media/screens/complaint-form.png) | ![Batch Impact control on the Batch Cluster Complaints view](docs/media/screens/batch-impact.png) |
+| Closure Readiness control: blockers from the Custom API | Batch Impact control: complaints grouped by legal entity, item and batch |
+| ![Close refused by the PreValidation plug-in](docs/media/screens/closure-refused.png) | ![Investigation with its mandatory tasks](docs/media/screens/investigation-tasks.png) |
+| Closing with open blockers is refused by a plug-in | Investigation and mandatory tasks created by a plug-in |
+
+More in [docs/media/screens](docs/media/screens).
+
 ## How it works
 
 ```mermaid
@@ -143,9 +156,10 @@ an environment configured via repository secrets; it has not been run.
 - **Plug-ins do not run in Docker.** In local mode, the in-memory Dataverse client only writes the
   outbox row. Risk calculation, investigation setup, and closure rules run in the plug-ins, which
   are unit-tested but not part of the Docker stack.
-- **Cleaned solution not re-imported.** The solution in `solution/` packs with `pac`, but
-  has not been imported again after removing four flows, renaming the business rules, and cleaning
-  up roles, environment variables, and dependencies (see [solution/README.md](solution/README.md)).
+- **Imported over the original install only.** The cleaned solution was imported into the
+  Developer environment it was built in and smoke-tested there (results in
+  [solution/README.md](solution/README.md#import-results)), not into a fresh environment. The last
+  two fixes (duplicate views, a hover colour) came after that import.
 - **Unused environment variables.** The two environment variables in the solution are not read by
   any component yet.
 - **Opaque canvas app diffs.** The canvas app is a binary `.msapp`, so its changes do not show up
