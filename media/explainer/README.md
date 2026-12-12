@@ -1,4 +1,16 @@
-# MCRH architecture animation
+# MCRH walkthroughs
+
+## Complaint review
+
+The [34-second walkthrough](../../docs/media/complaint-review.mp4) follows the line-stop
+complaint in [four Power Apps screenshots](../../docs/media/screens/README.md).
+[Workflow.tsx](src/Workflow.tsx) defines the crops, highlights, captions and reading time.
+The screenshots are 1600 × 1000. Check the crop coordinates after replacing any capture.
+
+Run `pnpm render:workflow` here after installing the dependencies below. It reads the
+tracked screenshots directly and produces the 1600 × 900 MP4 and 960-pixel-wide README GIF.
+
+## Architecture animation
 
 A short **architecture animation** (about 76 seconds, 1920×1080, 30 fps) that follows one synthetic
 complaint through MCRH. It is drawn with boxes, arrows and labels — it is **not a screen recording**
@@ -14,7 +26,7 @@ Rendered outputs live in [`docs/media/`](../../docs/media/):
 | File | Use |
 | --- | --- |
 | `mcrh-architecture.mp4` | H.264 video, full resolution |
-| `mcrh-architecture.gif` | 960 px wide, 12 fps, for the README |
+| `mcrh-architecture.gif` | 960 px wide, 12 fps, technical walkthrough |
 | `mcrh-architecture-poster.png` | still of the plug-in pipeline scene |
 
 ## Scenes
@@ -40,7 +52,7 @@ repository workspace.
 ```sh
 cd media/explainer
 pnpm install            # or: pnpm install --ignore-workspace
-pnpm studio             # interactive preview in the browser
+pnpm studio --public-dir=../../docs/media/screens  # preview both compositions
 pnpm render:mp4         # → docs/media/mcrh-architecture.mp4
 pnpm render:gif         # → docs/media/mcrh-architecture.gif (from the MP4, ffmpeg palette)
 pnpm render:poster      # → docs/media/mcrh-architecture-poster.png

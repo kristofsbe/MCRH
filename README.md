@@ -1,186 +1,104 @@
-# MCRH: Manufacturing Complaint Resolution Hub
+# Manufacturing Complaint Resolution Hub (MCRH)
 
-A Dynamics 365 and Power Platform solution for manufacturing product complaints: public intake,
-async ERP enrichment via an outbox, and enforced closure checks in Dataverse.
+A pump fails and a customer’s production line stops. The quality manager needs to know **which other reports concern the same batch** and **whether the team has done enough to close this complaint**.
 
-![Architecture animation of the complaint flow](docs/media/mcrh-architecture.gif)
+MCRH is a Power Apps workspace for manufacturing complaints. It groups reports by company, product and batch. Dataverse creates an investigation for each complaint and blocks closure while required work remains open.
 
-*Architecture animation (not a screen recording) with synthetic data.
-[MP4 version](docs/media/mcrh-architecture.mp4). Source: [media/explainer](media/explainer).*
+[Watch the 34-second walkthrough (MP4)](docs/media/complaint-review.mp4?raw=true) · [Full-size screens](docs/media/screens/README.md) · [Try it locally](#try-it-locally)
 
-## What is in this repository
+![Power Apps walkthrough showing two critical pump complaints, the open investigation tasks, four reasons closure is blocked and Dataverse refusing the save](docs/media/complaint-review.gif)
 
-| Part | What it is | Where it runs |
+*Annotated captures from the Quality Operations app in a Power Platform Developer environment. This is a fictional client brief with synthetic data. An HTTP simulator supplies Dynamics 365 Finance & Operations (F&O) data.*
+
+## A shift in the quality office
+
+The manufacturer operates two companies, BE01 and NL01. Both use batch number `BATCH-260421` for the MX400 pump. The brief is to accept reports even when the company’s planning system (ERP) is slow, keep the companies’ records separate and give managers evidence for every closure decision.
+
+1. **Record the breakdown.** The customer reports the pump, batch and line stoppage on the [intake form](src/intake-web). The customer gets a reference while the product and batch lookup runs in the background. In Dataverse a critical complaint has a four-hour **response** target.
+2. **Check the pattern.** The [Batch Impact view](docs/media/screens/batch-impact.png) shows three BE01 complaints and two NL01 complaints. The manager opens the critical BE01 report marked *ClosureReview*. Treating all five as one production batch would send the investigator after the wrong units.
+3. **Review the work.** The [investigation](docs/media/screens/investigation-tasks.png) still has three open tasks covering containment, traceability and root cause. The [Closure tab](docs/media/screens/complaint-form.png) lists four blockers. The investigation and mandatory work are unfinished, the root cause is missing and the customer resolution still needs approval.
+4. **Decide whether to close.** The manager selects *Closed* and saves. [Dataverse refuses the change](docs/media/screens/closure-refused.png). The complaint stays open. Once the team clears the blockers, the same check allows closure. A warning, such as a late customer update, can remain.
+
+## Architecture
+
+![The intake Function creates a Dataverse complaint. Power Apps displays it and requests closure. An asynchronous plug-in writes a request for Azure Functions to queue, query the F&O simulator and link the returned snapshots.](docs/media/complaint-architecture.svg)
+
+| Decision | How it works | Trade-off |
 |---|---|---|
-| [Dataverse solution](solution/) | 11 custom tables, Quality Operations model-driven app, Mobile Quality Capture canvas app, 8 business rules, 5 security roles, 2 Dataverse-only cloud flows, custom connector | Built in and exported from a Power Platform Developer environment; packs with `pac` in CI |
-| [Plug-ins](src/Mcrh.Plugins) | 6 pipeline steps (PreValidation, PreOperation, sync and async PostOperation) and the closure Custom API | Dataverse sandbox; unit-tested on Linux |
-| [Domain rules](src/Mcrh.Domain) | Risk, response due dates, lifecycle, closure rules, and idempotency keys; no Dataverse dependency | Shared by the plug-ins and Azure Functions |
-| PCF controls: [Closure Readiness](src/pcf-closure-readiness), [Batch Impact](src/pcf-batch-impact) | Field control on the complaint form; dataset control on the Batch Cluster Complaints view | Model-driven app |
-| [Traceability Workbench](src/traceability-app) | React Power Apps code app showing the complaint → batch → serial graph, timeline, and closure status | Power Apps; synthetic demo mode runs locally |
-| [Azure Functions](src/Mcrh.Functions) | Complaint intake, integration outbox dispatcher and worker, status endpoint, and F&O API simulator | Locally in Docker (in-memory Dataverse) or against a real Dataverse environment |
-| [Intake site](src/intake-web) | Public complaint form built with Astro | Locally in Docker |
-| [F&O integration design](docs/fno-integration/) | Dual-write design, integration pattern decision guide, and X++ notes | Documentation |
-| [X++ reference](fno-reference/) | Custom service, data contracts, and business event | Reference code, **not compiled or deployed** |
+| Keep ERP calls off the save path | A Dataverse plug-in writes an Integration Request after the save. Azure Functions claims due requests, queues the work and retries temporary failures. | Batch facts arrive later. The request records attempts and errors so an operator can investigate a failed lookup. |
+| Check closure twice | The [form control](src/pcf-closure-readiness) calls a Custom API to explain blockers. A [plug-in](src/Mcrh.Plugins/ValidateComplaintTransition.cs) reads current records on save and applies the [same rules](src/Mcrh.Domain/ClosureEvaluator.cs) to app, flow and API updates. | The extra reads protect against a stale form. For example, an investigator can reopen a task after the manager last refreshed. |
+| Use a dedicated complaint table | Manufacturing investigations, batch links and corrective actions belong to the quality team. | The team gets a calculated response deadline. Native Customer Service routing and SLA calendars would need [a different design](docs/business-case.md#why-a-custom-table-instead-of-the-case-table). |
 
-There is no real Dynamics 365 Finance & Operations (F&O) environment behind this project. An
-executable simulator with synthetic fixtures stands in for F&O, alongside a written design for a
-real integration.
+[Architecture and retry policy](docs/architecture.md) · [Animated technical walkthrough](docs/media/mcrh-architecture.mp4?raw=true) · [Business case and access roles](docs/business-case.md)
 
-## Screenshots
+## Try it locally
 
-From the Developer environment the solution was built and tested in, with synthetic data.
+Both options use synthetic data and work without a Microsoft account. They run independently.
 
-| | |
-|---|---|
-| ![Closure Readiness control on the complaint form](docs/media/screens/complaint-form.png) | ![Batch Impact control on the Batch Cluster Complaints view](docs/media/screens/batch-impact.png) |
-| Closure Readiness control: blockers from the Custom API | Batch Impact control: complaints grouped by legal entity, item and batch |
-| ![Close refused by the PreValidation plug-in](docs/media/screens/closure-refused.png) | ![Investigation with its mandatory tasks](docs/media/screens/investigation-tasks.png) |
-| Closing with open blockers is refused by a plug-in | Investigation and mandatory tasks created by a plug-in |
+### Explore a complaint in the read-only Workbench
 
-More in [docs/media/screens](docs/media/screens).
+With Node.js 22 and pnpm, run from the repository root.
 
-## How it works
-
-```mermaid
-flowchart LR
-  Form[Intake site] -->|POST| Submit[submitComplaint]
-  Submit --> Complaint[(Quality Complaint)]
-  Complaint --> Plugins[Plug-ins] -->|async| Outbox[(Integration Request<br/>outbox)]
-  Dispatch[dispatcher<br/>timer] -->|claim| Outbox
-  Dispatch --> Queue[(queue)] --> Worker[worker]
-  Worker -->|HTTP, retry on 429| FnO[F&O simulator]
-  Worker -->|snapshots| Complaint
-  App[Model-driven app<br/>+ PCFs] --> API[Closure Custom API] --> Complaint
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @mcrh/traceability-app dev
 ```
 
-1. **Intake.** A customer submits a complaint on the intake site. An Azure Function validates the
-   request and creates the complaint in Dataverse, using the caller's `Idempotency-Key` to prevent
-   duplicates.
-2. **Plug-ins.** Sync plug-ins validate lifecycle transitions, calculate risk and the response due
-   date, and create the investigation with its mandatory tasks. An async plug-in writes a pending
-   integration request to the outbox table.
-3. **Outbox enrichment.** A timer Function claims due integration requests and queues them. The
-   worker calls the F&O API for product and batch data, retries `429` throttling and transient
-   errors with backoff, and writes snapshots back to the complaint. Permanent errors end in a
-   visible `Failed` state.
-4. **Batch triage.** The Batch Impact control groups complaints by legal entity, item, and batch
-   so repeat complaints on the same batch stand out.
-5. **Closure gate.** Closing a complaint is refused while the Custom API reports blockers: an
-   incomplete investigation, an open mandatory task, an unverified critical action, a missing root
-   cause, or an unapproved resolution on a high- or critical-risk complaint.
+Open <http://127.0.0.1:4173>. Select `QC-DEMO-CRITICAL` and follow the pump to its batch, serial and sales order. Switch to `QC-DEMO-READY` to see a case with no blockers. The [Workbench](src/traceability-app) has its own fixtures. The Power Apps wrapper reads complaint headers only.
 
-See [docs/architecture.md](docs/architecture.md) for pipeline stages, the outbox state machine,
-retry policy, closure rules, security, and configuration.
+### Exercise intake and background processing
 
-See [docs/business-case.md](docs/business-case.md) for the business scenario, requirements,
-fit-gap analysis, and why MCRH uses a custom table instead of Case.
+Start Docker Compose. This runs the actual Astro site and Azure Functions with Azurite, an in-memory Dataverse substitute and the F&O simulator. **The Dataverse plug-ins and the Quality Operations screens in the video require Power Platform.**
 
-## Quick start
-
-Requirements: Docker with Compose. No credentials are needed.
-
-1. Start the local stack:
-
-   ```bash
-   docker compose up --build --wait
-   ```
-
-2. Open <http://localhost:4321> and submit a complaint. Try these synthetic fixtures:
-   - `BE01` / `PUMP-MX400` / `BATCH-260421` — standard enrichment.
-   - `BE01` / `SENSOR-S200` / `BATCH-260601` — returns `429`, then succeeds on retry.
-   - Any unknown item (for example `UNKNOWN-ITEM`) — ends in `Failed` without retrying.
-
-3. Check integration progress using the returned complaint reference (the function key is a
-   local-only placeholder):
-
-   ```bash
-   curl -s http://localhost:7071/api/complaints/QC-20261207-XXXXXXXX \
-     -H "x-functions-key: local-dev-function-key-not-a-secret"
-   ```
-
-4. Run the end-to-end tests against the running stack:
-
-   ```bash
-   node --test tests/e2e/*.test.mjs
-   ```
-
-For a guided walkthrough, see [docs/demo.md](docs/demo.md). Every endpoint is also in the Bruno
-collection at [integration/bruno](integration/bruno).
-
-### Against a real Dataverse environment
-
-The Functions can run against a real Dataverse environment instead of the in-memory client:
-
-1. Import the solution ([solution/README.md](solution/README.md)).
-2. Create an Entra ID app registration and add it in Dataverse as an application user with the
-   **MCRH Azure Integration Application User** role.
-3. Set `MCRH_DATAVERSE_URL`, `MCRH_TENANT_ID`, `MCRH_CLIENT_ID`, and `MCRH_CLIENT_SECRET` (see
-   [src/Mcrh.Functions](src/Mcrh.Functions)).
-
-Once connected, the Dataverse plug-ins write the integration requests and the same dispatcher and
-worker process them.
-
-## How it is tested
-
-| What | How | Command / Workflow |
-|---|---|---|
-| Domain rules and plug-ins | xUnit with a fake `IOrganizationService` on Linux | `dotnet test Mcrh.sln` |
-| Functions, outbox, simulator, Web API client | xUnit with HTTP and Dataverse faked at the edges | `dotnet test Mcrh.sln` |
-| PCFs, code app, intake site | Vitest with jsdom / happy-dom | `pnpm install && pnpm test` |
-| Integration path | `node:test` against Docker: enrichment, 429 retry, permanent failure, legal-entity scoping, duplicate submission, key enforcement | `node --test tests/e2e/*.test.mjs` |
-| Solution | `pac solution pack` with the plug-in package and PCF bundles | [solution.yml](.github/workflows/solution.yml) |
-| Secrets | gitleaks over the full Git history | [ci.yml](.github/workflows/ci.yml) |
-
-All checks run in GitHub Actions on every push and pull request to `main`. A manual workflow
-([solution-deploy.yml](.github/workflows/solution-deploy.yml)) packs and imports the solution into
-an environment configured via repository secrets; it has not been run.
-
-## What I would do differently in production
-
-- **Push instead of poll.** Register a Dataverse service endpoint (Azure Service Bus) on
-  `Integration Request` create so the worker starts within seconds without waiting for a timer.
-  Keep the outbox row as the source of truth and the timer as a safety net for missed messages.
-- **Real F&O integration.** Read products and batches through OData or a custom service using an
-  Entra app registration, receive batch status changes as business events, and evaluate dual-write
-  or virtual entities for master data. [docs/fno-integration](docs/fno-integration/) covers the
-  trade-offs per entity.
-- **Identity and secrets.** Use managed identity for Dataverse and Azure Storage, Key Vault
-  references for remaining secrets, and avoid function keys for service-to-service calls.
-- **Operations.** Add Application Insights alerts on `Failed` integration requests and on the age
-  of the oldest `Pending` request, plus a retry action for operators in the model-driven app.
-- **ALM.** Deploy managed solutions per environment with deployment settings files for connection
-  references and environment variables, run Solution Checker in CI, and require approvals between
-  test and production.
-
-## Limits
-
-- **No real F&O environment.** The F&O side is simulated. The X++ code was never compiled and
-  dual-write was never configured.
-- **Plug-ins do not run in Docker.** In local mode, the in-memory Dataverse client only writes the
-  outbox row. Risk calculation, investigation setup, and closure rules run in the plug-ins, which
-  are unit-tested but not part of the Docker stack.
-- **Imported over the original install only.** The cleaned solution was imported into the
-  Developer environment it was built in and smoke-tested there (results in
-  [solution/README.md](solution/README.md#import-results)), not into a fresh environment. The last
-  two fixes (duplicate views, a hover colour) came after that import.
-- **Unused environment variables.** The two environment variables in the solution are not read by
-  any component yet.
-- **Opaque canvas app diffs.** The canvas app is a binary `.msapp`, so its changes do not show up
-  as readable diffs.
-
-## Repository layout
-
-```text
-src/             Domain, Plugins, Functions, two PCFs, code app, intake site
-tests/           .NET unit tests, end-to-end tests
-solution/        Unpacked MCRHCore solution, pack script and mapping
-data/sample/     Synthetic sample data and its import script
-integration/     OpenAPI contract, Bruno collection, simulator fixtures
-fno-reference/   X++ reference code (not compiled)
-docs/            Architecture, demo script, F&O integration design, media
-media/explainer/ Remotion source of the architecture animation
+```bash
+docker compose up --detach --build --wait
 ```
 
-## Licence
+Open <http://localhost:4321>. Use a fictional name, `reporter@example.test`, severity *Major* and a description such as “The pump seal leaked during startup.” Enter the identifiers from one row below, tick the consent box and submit. Copy the reference on the confirmation screen.
 
-[MIT](LICENSE). All data in this repository is synthetic.
+| Legal entity | Item | Batch | Expected result |
+|---|---|---|---|
+| BE01 | PUMP-MX400 | BATCH-260421 | MX400 Process Pump, `InvestigationRequired` |
+| NL01 | PUMP-MX400 | BATCH-260421 | Same item and number, `OnHold` |
+| BE01 | SENSOR-S200 | BATCH-260601 | First lookup returns HTTP 429, second succeeds |
+| BE01 | UNKNOWN-ITEM | Leave blank | `failed` after one attempt |
+
+Replace the reference below and repeat the request after a few seconds. The key is a local placeholder. An integration state of `complete` means the lookup finished. The complaint can still be open.
+
+```bash
+reference='QC-YYYYMMDD-XXXXXXXX'
+curl -sS "http://localhost:7071/api/complaints/$reference" \
+  -H 'x-functions-key: local-dev-function-key-not-a-secret'
+```
+
+Run the six [end-to-end scenarios](tests/e2e/integration-path.test.mjs) with Node.js 22 while the stack is up. They also check duplicate submissions and key enforcement.
+
+```bash
+node --test tests/e2e/*.test.mjs
+docker compose down
+```
+
+[Guided demo](docs/demo.md) · [Bruno requests](integration/bruno) · [OpenAPI contract](integration/openapi.json) · [Simulator fixtures](integration/simulator-fixtures)
+
+## Engineering evidence
+
+- The [unpacked solution](solution/README.md) includes the model-driven app, [tablet app](docs/media/screens/canvas-app.png), security roles, flows and plug-in registrations. The [import notes](solution/README.md#import-results) record what ran in the Developer environment, including the control version issue and its fix.
+- [Plug-in tests](tests/Mcrh.Domain.Tests/PluginAdapterTests.cs) exercise the Dataverse pipeline with a fake organisation service. [Registration tests](tests/Mcrh.Domain.Tests/RegistrationContractTests.cs) compare the required columns, stages and images against the exported XML.
+- The [Functions client](src/Mcrh.Functions/Dataverse/DataverseWebApiClient.cs) uses alternate keys for duplicate intake and conditional writes for competing workers. [HTTP contract tests](tests/Mcrh.Functions.Tests/DataverseWebApiClientTests.cs) inspect the actual requests using a scripted handler.
+
+Run these focused checks with the .NET 10 SDK and Node.js 22. The sample validator runs offline.
+
+```bash
+dotnet test tests/Mcrh.Domain.Tests --filter 'FullyQualifiedName~PluginAdapterTests|FullyQualifiedName~RegistrationContractTests'
+dotnet test tests/Mcrh.Functions.Tests --filter 'FullyQualifiedName~DataverseWebApiClientTests'
+node data/sample/import-sample-data.mjs
+```
+
+## Before a production rollout
+
+- **Connect and validate the ERP.** Only product and batch lookups run through the worker. A live F&O service needs an authenticated [client adapter](src/Mcrh.Functions/Services/FnoClient.cs). The [X++ reference](fno-reference) is uncompiled and [dual-write](docs/fno-integration/dual-write-design.md) remains a design.
+- **Test a clean install.** Previous smoke tests upgraded the original Developer environment. The latest plug-in and registration changes have local coverage only. Verify a fresh import, role permissions, connector settings and the [seed script](data/sample) in a disposable environment.
+- **Plan for delayed work.** Monitor failed plug-in jobs and ageing requests. The outbox row is created asynchronously after the complaint commits. Request-level concurrency checks protect individual attempts. Overlapping lookups after an identifier correction still need a complaint-level version check.
+- **Agree on history and scale.** Shared snapshots hold the latest retrieved facts. An audit requiring the exact facts seen at closure would need versioned copies. [Batch Impact](src/pcf-batch-impact) counts up to 20,000 loaded rows in the browser. Larger views need server-side aggregation.
+
+[MIT licence](LICENSE) · [Media sources](media/explainer)

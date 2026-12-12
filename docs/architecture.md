@@ -5,39 +5,12 @@ MCRH handles product complaints for a manufacturer that runs Dynamics 365 Financ
 describes how the parts fit together. The F&O side is a design plus an executable simulator;
 see [fno-integration/](fno-integration/) for the integration design.
 
-```mermaid
-flowchart LR
-  subgraph Public
-    Form[Intake site<br/>Astro]
-  end
-  subgraph Azure["Azure Functions (.NET 10 isolated)"]
-    Submit[submitComplaint<br/>HTTP, function key]
-    Dispatch[dispatchIntegrationRequests<br/>timer]
-    Queue[(Storage queue<br/>mcrh-integration-requests)]
-    Process[processIntegrationRequest<br/>queue trigger]
-    Status[getComplaintStatus<br/>HTTP, function key]
-    Sim[F&O simulator<br/>/api/fno/...]
-  end
-  subgraph Dataverse
-    Complaint[(Quality Complaint)]
-    Outbox[(Integration Request<br/>= outbox)]
-    Snap[(Product / Batch Snapshot)]
-    Plugins[Plug-ins<br/>sync + async]
-    API[Custom API<br/>mcrh_EvaluateComplaintClosure]
-    Apps[Model-driven app + 2 PCFs<br/>canvas app, code app]
-  end
-  FnO[(Dynamics 365 F&O<br/>design only)]
+![Complaint intake, Dataverse plug-ins and Power Apps above the asynchronous ERP lookup path](media/complaint-architecture.svg)
 
-  Form -->|POST /api/intake/complaints| Submit --> Complaint
-  Complaint --> Plugins -->|async: write Pending row| Outbox
-  Dispatch -->|claim due rows| Outbox
-  Dispatch --> Queue --> Process
-  Process -->|GET product, batch| Sim
-  Process -->|snapshots + Complete / Failed| Snap
-  Snap --- Complaint
-  Apps --> API --> Complaint
-  Sim -. stands in for .- FnO
-```
+The diagram shows the Dataverse deployment. The public form calls the intake Function through
+its own server. Quality Operations uses the Dataverse Custom API for closure checks. The
+separate `getComplaintStatus` Function reports **integration progress** to callers with a
+function key. It cannot determine whether a complaint is safe to close.
 
 ## Components
 
@@ -85,13 +58,13 @@ All steps are on `mcrh_qualitycomplaint`. Each plug-in checks its own message, s
 | Stage | Mode | Plug-in | What it does |
 |---|---|---|---|
 | PreValidation (10), Update | Sync | `ValidateComplaintTransition` | Rejects lifecycle transitions that are not allowed, and ClosureReview → Closed while closure blockers exist |
-| PreOperation (20), Create | Sync | `EnrichComplaintCreate` | Normalises identifiers, calculates risk and the response due date, sets defaults |
-| PreOperation (20), Update | Sync | `EnrichComplaintUpdate` | Normalises changed identifiers and text; recalculates risk, and restarts the due date only if the risk changes |
+| PreOperation (20), Create | Sync | `EnrichComplaintCreate` | Rejects a new complaint marked Closed, normalises identifiers, calculates risk and the response due date, sets defaults |
+| PreOperation (20), Update | Sync | `EnrichComplaintUpdate` | Normalises identifiers and text, detaches obsolete snapshots, ignores submitted risk values and restarts the due date only if recalculated risk changes |
 | PostOperation (40), Create | Sync | `InitializeInvestigation` | Creates the investigation (level based on risk) and three mandatory tasks: containment, traceability, root cause |
 | PostOperation (40), Create/Update | Async | `PublishComplaintIntegrationRequest` | Writes a Pending integration request (the outbox row) |
 | Custom API (main operation) | Sync | `EvaluateComplaintClosure` | Evaluates closure blockers and warnings and caches the result on the complaint |
 
-The plug-ins make no HTTP calls. The only way out of Dataverse is the outbox row, which the
+The plug-ins make no HTTP calls. The async step writes an outbox row that the
 Functions pick up. Writes the system owns (investigation and tasks, the outbox row, the cached
 closure result) and the facts the closure rules read run as SYSTEM, so the outcome does not
 depend on the caller's security role; the caller's own update still needs the caller's privileges.
@@ -124,21 +97,29 @@ stateDiagram-v2
   It claims each row with `If-Match` on the row's ETag, so two dispatchers cannot claim the same
   row, and puts one message per claimed row on the queue.
 - **Worker** (`processIntegrationRequest`): calls the F&O API over HTTP for the product and, if
-  the complaint has one, the batch. On success it upserts the Product and Batch Snapshot rows by
-  their alternate keys, links them to the complaint, and sets the request and the complaint's
-  integration state to Complete, in one `$batch` changeset.
+  the complaint has one, the batch. It first upserts shared snapshots by alternate key using
+  separate HTTP requests. It then links the snapshots and marks the request and complaint
+  integration state Complete in one `$batch` changeset. A failed changeset can therefore leave
+  refreshed snapshot rows without new links.
 - **Retry:** backoff is `MCRH_RETRY_BASE_SECONDS × 2^(attempt − 1)`, at most 15 minutes and never
   shorter than the `Retry-After` header. After `MCRH_INTEGRATION_MAX_ATTEMPTS` (default 5) the
   request fails. Every failed attempt is also written as an Integration Failure row with the
   category, HTTP status and a safe message.
-- **Only the current attempt may write.** Before completing or failing a request the worker
+- **Only the current attempt can commit the changeset.** Before completing or failing a request the worker
   re-reads it and continues only if it is still InProgress at the worker's attempt number; the
   write itself uses `If-Match` on the ETag it read. A late or duplicate queue message for an older
-  attempt changes nothing.
-- **Failures do not throw** in the worker; retrying is the dispatcher's job. Unexpected errors
+  attempt cannot commit a status or link change for that request. The ETag guard covers the
+  changeset. It does not cover earlier snapshot upserts or separate requests for the same complaint.
+- **The dispatcher schedules retries** for recorded failures. Unexpected errors
   fail the request with category Unknown rather than retrying a bug forever. If Dataverse itself
   cannot be updated, the worker throws, the queue retries the message, and the stale-claim rule
   is the last safety net; a row that has used all its attempts is failed at claim time.
+
+Changing the legal entity or item detaches both snapshot links on save. Changing or clearing
+the batch alone detaches only the batch link. The async plug-in then requests fresh data.
+There are two gaps to address before rollout. A failed async job can leave a saved complaint
+without a request. Also, a worker already fetching data for the previous identifiers can finish
+after the edit. Reconcile missing requests and guard the final write against identifier changes.
 
 Locally, `InMemoryDataverseClient` plays Dataverse. Creating a complaint also writes the outbox
 row, using the same key function as the plug-in. It does not run the other plug-in logic (risk,
@@ -169,13 +150,17 @@ The Custom API `mcrh_EvaluateComplaintClosure` loads the complaint and its relat
 | Blockers (closing is refused) | Warnings (closing is allowed) |
 |---|---|
 | `INVESTIGATION_INCOMPLETE`: no completed investigation, or one is still open | `CUSTOMER_COMMUNICATION_STALE`: last customer contact older than 7 days |
-| `MANDATORY_TASK_OPEN`: a mandatory task is open | `RELATED_BATCH_THRESHOLD_EXCEEDED`: more than 3 open complaints on the same legal entity, item and batch |
+| `MANDATORY_TASK_OPEN`: a mandatory task is open | `RELATED_BATCH_THRESHOLD_EXCEEDED`: more than 3 non-cancelled complaints on the same legal entity, item and batch |
 | `CRITICAL_ACTION_UNVERIFIED`: a critical corrective action is neither verified nor cancelled | `ERP_SNAPSHOT_STALE`: a product or batch snapshot is older than 24 hours |
 | `ROOT_CAUSE_MISSING`: root cause category or summary is empty | |
 | `RESOLUTION_NOT_APPROVED`: high/critical risk without an approved customer resolution | |
 
 Cancelled investigations, tasks and actions never block closure, but at least one completed
 investigation is required.
+
+A caller cannot create a complaint already marked Closed. Both the closure check and the update
+step ignore direct edits to calculated risk. If the closing update changes severity or customer
+impact, the check uses the risk derived from those pending values.
 
 The Closure Readiness PCF shows the cached result and can refresh it by calling the Custom API.
 `ValidateComplaintTransition` runs the same evaluation on ClosureReview → Closed, so the rule
@@ -201,6 +186,6 @@ holds even when a form, a flow or an API call skips the control.
 | `MCRH_RETRY_BASE_SECONDS` | 30 | Base of the exponential backoff (Docker: 2) |
 | `MCRH_INTEGRATION_MAX_ATTEMPTS` | 5 | Attempts before a request fails |
 | `MCRH_STALE_CLAIM_SECONDS` | 300 | When an InProgress claim is considered abandoned |
-| `MCRH_FNO_BASE_URL`, `MCRH_FNO_FUNCTION_KEY` | `http://localhost:7071` | Where the worker calls the F&O API |
-| `MCRH_DATAVERSE_URL`, `MCRH_TENANT_ID`, `MCRH_CLIENT_ID`, `MCRH_CLIENT_SECRET` | empty | Real Dataverse. All empty plus `AZURE_FUNCTIONS_ENVIRONMENT=Development` selects the in-memory client; a partial set fails at startup |
+| `MCRH_FNO_BASE_URL`, `MCRH_FNO_FUNCTION_KEY` | URL required, key optional | Where the worker calls the F&O API. Docker sets both. |
+| `MCRH_DATAVERSE_URL`, `MCRH_TENANT_ID`, `MCRH_CLIENT_ID`, `MCRH_CLIENT_SECRET` | empty | URL and client ID select managed identity. Add tenant and secret for an app registration. All empty in local Development selects the in-memory client. |
 | `MCRH_ALLOW_SIMULATION_MODES` | false | Allows the `x-mcrh-simulation-mode` header |

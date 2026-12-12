@@ -1,17 +1,17 @@
-// Builds the README GIF from the rendered MP4 with a two-pass ffmpeg palette.
-// Run `pnpm render:mp4` first.
+// Build a GIF from the corresponding rendered MP4 with a two-pass ffmpeg palette.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const input = resolve("../../docs/media/mcrh-architecture.mp4");
-const output = resolve("../../docs/media/mcrh-architecture.gif");
+const name = process.argv[2] ?? "mcrh-architecture";
+const input = resolve(`../../docs/media/${name}.mp4`);
+const output = resolve(`../../docs/media/${name}.gif`);
 const fps = process.env.GIF_FPS ?? "12";
 const width = process.env.GIF_WIDTH ?? "960";
 
 if (!existsSync(input)) {
-  console.error(`Missing ${input}. Run "pnpm render:mp4" first.`);
+  console.error(`Missing ${input}. Render the MP4 first.`);
   process.exit(1);
 }
 

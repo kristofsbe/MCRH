@@ -8,6 +8,7 @@
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
+    "render:workflow": "remotion render ComplaintReview ../../docs/media/complaint-review.mp4 --public-dir=../../docs/media/screens --codec=h264 --crf=16 --image-format=png && node scripts/render-gif.mjs complaint-review",
     "render:mp4": "remotion render McrhArchitecture ../../docs/media/mcrh-architecture.mp4 --codec=h264 --crf=26",
     "render:poster": "remotion still McrhArchitecture ../../docs/media/mcrh-architecture-poster.png --frame=610",
     "render:gif": "node scripts/render-gif.mjs"
