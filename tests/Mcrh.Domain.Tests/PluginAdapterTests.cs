@@ -242,6 +242,37 @@ public sealed class PluginAdapterTests
   }
 
   [Fact]
+  public void A_new_complaint_cannot_skip_closure_review_by_starting_closed()
+  {
+    var target = NewComplaint();
+    target["mcrh_lifecycle"] = new OptionSetValue((int)ComplaintLifecycle.Closed);
+    var harness = new PluginHarness(new FakeOrganizationService(), "Create", 20, 0, target);
+
+    var exception = Assert.Throws<InvalidPluginExecutionException>(() => new EnrichComplaintCreate().Execute(harness.Provider));
+
+    Assert.Contains("Closed", exception.Message, StringComparison.Ordinal);
+  }
+
+  [Fact]
+  public void Direct_risk_edits_cannot_skip_approval_before_or_during_close()
+  {
+    var service = ClosureService("Synthetic root cause.", resolution: ApprovalStatus.Pending);
+    var complaint = service.Entities.Single(item => item.LogicalName == Complaint);
+    complaint["mcrh_perceivedseverity"] = new OptionSetValue((int)PerceivedSeverity.Severe);
+    complaint["mcrh_calculatedrisk"] = new OptionSetValue((int)RiskLevel.Critical);
+
+    var exception = Assert.Throws<InvalidPluginExecutionException>(() =>
+        Close(service, target => target["mcrh_calculatedrisk"] = new OptionSetValue((int)RiskLevel.Low)));
+    Assert.Contains(ClosureCodes.ResolutionNotApproved, exception.Message, StringComparison.Ordinal);
+
+    var edit = new Entity(Complaint, complaint.Id);
+    edit["mcrh_calculatedrisk"] = new OptionSetValue((int)RiskLevel.Low);
+    new EnrichComplaintUpdate().Execute(new PluginHarness(service, "Update", 20, 0, edit, preImage: complaint).Provider);
+    Assert.False(edit.Contains("mcrh_calculatedrisk"));
+    Assert.False(edit.Contains("mcrh_responsedueatutc"));
+  }
+
+  [Fact]
   public void PreValidation_rejects_invalid_transition()
   {
     var id = Guid.NewGuid();

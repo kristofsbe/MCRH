@@ -37,6 +37,9 @@ Conventions:
 
 Behaviour worth knowing:
 
+- A new complaint cannot start Closed. Only a transition from Closure Review runs the checks
+  against existing work. Direct edits to calculated risk are ignored both on save and during
+  closure evaluation, including requests that send only the risk column.
 - `EnrichComplaintCreate` requires legal entity and item number, so a complaint that could never
   be enriched is refused when it is saved rather than failing later in the async step. The
   complaint reference suffix comes from the record ID when the caller supplies one, otherwise

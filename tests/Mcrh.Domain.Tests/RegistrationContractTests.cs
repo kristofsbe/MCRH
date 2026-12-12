@@ -32,7 +32,7 @@ public sealed class RegistrationContractTests
     new StepContract("EnrichComplaintUpdate", "Update", 20, 0,
         new[]
         {
-          "mcrh_batchnumber", "mcrh_company", "mcrh_customerimpact", "mcrh_description", "mcrh_itemnumber", "mcrh_legalentity",
+          "mcrh_batchnumber", "mcrh_calculatedrisk", "mcrh_company", "mcrh_customerimpact", "mcrh_description", "mcrh_itemnumber", "mcrh_legalentity",
           "mcrh_perceivedseverity", "mcrh_reporteremail", "mcrh_reportername", "mcrh_rootcausecategory", "mcrh_rootcausesummary",
           "mcrh_serialnumber",
         },

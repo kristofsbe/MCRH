@@ -16,6 +16,12 @@ public sealed class EnrichComplaintCreate : IPlugin
       ComplaintNormalizer.Normalize(target);
       ComplaintNormalizer.RequireProductIdentifiers(target, onlyWhenPresent: false);
 
+      // Only an update from Closure Review can evaluate the related investigation and tasks.
+      if (target.GetAttributeValue<OptionSetValue>(Columns.Lifecycle)?.Value == (int)ComplaintLifecycle.Closed)
+      {
+        throw new DomainRuleException("A new complaint cannot be Closed. Complete the investigation and closure review first.");
+      }
+
       var severity = EntityValues.RequiredChoice<PerceivedSeverity>(target, null, Columns.PerceivedSeverity);
       var risk = ComplaintRules.CalculateRisk(severity, target.GetAttributeValue<string>(Columns.CustomerImpact));
       var operationTime = ComplaintRules.Utc(runtime.Context.OperationCreatedOn);

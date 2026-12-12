@@ -17,6 +17,8 @@ public sealed class EnrichComplaintUpdate : IPlugin
       ComplaintNormalizer.Normalize(target);
       ComplaintNormalizer.RequireProductIdentifiers(target, onlyWhenPresent: true);
 
+      // Ignore client-supplied risk even when the update only resends unchanged inputs.
+      target.Attributes.Remove(Columns.CalculatedRisk);
       if (!target.Contains(Columns.PerceivedSeverity) && !target.Contains(Columns.CustomerImpact))
       {
         runtime.Trace("normalized update; risk inputs not in target");
