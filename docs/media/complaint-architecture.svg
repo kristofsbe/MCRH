@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="528" viewBox="0 0 1120 528" role="img" aria-labelledby="title description">
+  <title id="title">MCRH complaint handling and background ERP lookup</title>
+  <desc id="description">An intake Function creates the Dataverse complaint. Power Apps displays it and requests closure. An asynchronous plug-in writes an Integration Request. Azure Functions dispatches it through a storage queue to a worker that queries the F&amp;O simulator and links snapshots to the complaint.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0 7 3.5 0 7Z" fill="#28736e"/>
+    </marker>
+    <style>
+      text {font: 20px "Liberation Sans", Arial, sans-serif; fill:#344d5c}
+      .label {font-size:16px; font-weight:bold; letter-spacing:1.6px; fill:#12645b}
+      .heading {font-size:26px; font-weight:bold; fill:#102c3d}
+      .link {fill:none; stroke:#28736e; stroke-width:3; marker-end:url(#arrow)}
+      .both {marker-start:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1120" height="528" rx="20" fill="#eff4f7"/>
+  <g fill="#fff" stroke="#bfd0da" stroke-width="1.5">
+    <rect x="28" y="28" width="308" height="176" rx="14"/>
+    <rect x="406" y="28" width="308" height="176" rx="14" fill="#daf4ed" stroke="#76bcb0"/>
+    <rect x="784" y="28" width="308" height="176" rx="14"/>
+    <rect x="28" y="324" width="308" height="176" rx="14"/>
+    <rect x="406" y="324" width="308" height="176" rx="14"/>
+    <rect x="784" y="324" width="308" height="176" rx="14" stroke="#946428" stroke-dasharray="7 5" fill="#fff7e7"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="label" x="182" y="66">PUBLIC INTAKE</text>
+    <text class="heading" x="182" y="105">Astro form</text>
+    <text x="182" y="143">An Azure Function validates</text>
+    <text x="182" y="171">and deduplicates reports.</text>
+    <text class="label" x="560" y="66">DATAVERSE</text>
+    <text class="heading" x="560" y="105">Quality Complaint</text>
+    <text x="560" y="143">Plug-ins set risk, create tasks</text>
+    <text x="560" y="171">and enforce closure rules.</text>
+    <text class="label" x="938" y="66">POWER APPS</text>
+    <text class="heading" x="938" y="105">Quality Operations</text>
+    <text x="938" y="143">Review batch clusters and</text>
+    <text x="938" y="171">check closure via Custom API.</text>
+    <text class="label" x="182" y="362">DATAVERSE OUTBOX</text>
+    <text class="heading" x="182" y="401">Integration Request</text>
+    <text x="182" y="439">Track state, attempts and</text>
+    <text x="182" y="467">when to retry a lookup.</text>
+    <text class="label" x="560" y="362">AZURE FUNCTIONS</text>
+    <text class="heading" x="560" y="401">Dispatcher + worker</text>
+    <text x="560" y="439">A timer claims due requests</text>
+    <text x="560" y="467">and queues them in Storage.</text>
+    <text class="label" x="938" y="362" style="fill:#89520e">SIMULATED ERP</text>
+    <text class="heading" x="938" y="401">F&amp;O simulator</text>
+    <text x="938" y="439">Synthetic product and batch</text>
+    <text x="938" y="467">data served over HTTP.</text>
+  </g>
+  <path class="link" d="M337 116 H401"/>
+  <path class="link both" d="M719 116 H779"/>
+  <path class="link" d="M480 205 V252 Q480 264 468 264 H194 Q182 264 182 276 V319"/>
+  <text x="223" y="250">Async plug-in creates</text>
+  <path class="link" d="M337 412 H401"/>
+  <path class="link both" d="M719 412 H779"/>
+  <path class="link" d="M623 323 V209"/>
+  <text x="647" y="259">Worker links snapshots</text>
+  <text x="647" y="285">and updates status</text>
+</svg>

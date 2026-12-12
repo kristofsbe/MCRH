@@ -17,6 +17,23 @@ public sealed class EnrichComplaintUpdate : IPlugin
       ComplaintNormalizer.Normalize(target);
       ComplaintNormalizer.RequireProductIdentifiers(target, onlyWhenPresent: true);
 
+      // A corrected identifier invalidates the old lookup even if enrichment later fails.
+      var productChanged = Changed(Columns.LegalEntity) || Changed(Columns.ItemNumber);
+      if (productChanged)
+      {
+        target[Columns.ProductSnapshotId] = null;
+      }
+
+      if (productChanged || Changed(Columns.BatchNumber))
+      {
+        target[Columns.BatchSnapshotId] = null;
+      }
+
+      bool Changed(string column) => target.Contains(column) &&
+          target.GetAttributeValue<string>(column) != Normalization.Identifier(preImage.GetAttributeValue<string>(column));
+
+      // Ignore client-supplied risk even when the update only resends unchanged inputs.
+      target.Attributes.Remove(Columns.CalculatedRisk);
       if (!target.Contains(Columns.PerceivedSeverity) && !target.Contains(Columns.CustomerImpact))
       {
         runtime.Trace("normalized update; risk inputs not in target");

@@ -1,74 +1,85 @@
 # Demo script
 
-A walkthrough of about ten minutes. Part 1 needs only Docker. Part 2 needs a Power Platform
-environment with the solution imported ([solution/README.md](../solution/README.md)) and the
-sample data loaded ([data/sample](../data/sample)); a free Developer environment is enough.
+Start with the [34-second complaint review](media/complaint-review.mp4). It uses the
+[Developer environment captures](media/screens/README.md) of `QC-20261207-B7556C6E`.
+The four blockers explain why the manager could not save the complaint as Closed.
+
+The following exercises use separate datasets. Part 1 needs Docker Compose, curl and jq.
+The test command also needs Node.js 22. For Part 2 use a disposable Power Platform environment
+with the [solution](../solution/README.md) and [sample records](../data/sample) already installed.
+Without that environment, the screenshots show the same controls.
 
 ## Before you start
 
 ```bash
-docker compose up --build --wait      # about 15 s once images are built
+docker compose up --detach --build --wait
 export KEY=local-dev-function-key-not-a-secret
-status() { curl -s "http://localhost:7071/api/complaints/$1" -H "x-functions-key: $KEY" | jq; }
+complaint_status() { curl -s "http://localhost:7071/api/complaints/$1" -H "x-functions-key: $KEY" | jq; }
 ```
 
-Have the [architecture animation](media/mcrh-architecture.mp4) and
-[architecture.md](architecture.md) open in another tab.
+Use only synthetic details, for example `Demo Reporter`, `reporter@example.test` and
+“The pump seal leaked during startup.” Tick the consent box before submitting.
 
-## Part 1: the integration path (local)
+## Part 1 · Local integration
 
 1. **The problem, in one sentence.** Quality teams need product and batch facts from the ERP
    on every complaint, and must not close complaints with open work.
 2. **Submit a complaint.** Open <http://localhost:4321>, fill in legal entity `BE01`, item
    `PUMP-MX400`, batch `BATCH-260421`, severity Major. Note the reference on the confirmation.
-   - Point out: the browser posts to the site's own endpoint; only the server knows the
+   - The browser posts to the site’s own endpoint. Only the server knows the
      Functions URL and key. A retried submission reuses its idempotency key and gets the same
      reference back, so a network retry cannot create a second complaint.
-3. **Follow it.** `status QC-…` a few times: `pending` → `complete`, with the product and batch
-   snapshot. Show the `docker compose logs -f functions` lines for the dispatcher claim and the
+3. **Follow it.** Repeating `complaint_status QC-…` shows the state change from `pending` to `complete`
+   with product and batch snapshots. Show the `docker compose logs -f functions` lines for the dispatcher claim and the
    worker.
 4. **Throttling.** Submit again with item `SENSOR-S200`, batch `BATCH-260601`. The status shows
    attempt 1 with `lastError: "F&O throttled the request."` and a `nextAttemptAtUtc`, then
    `complete` at attempt 2.
-   - Point out: backoff honours `Retry-After`; retrying is the outbox's job, not the queue's.
+   - The worker honours `Retry-After` when scheduling the next attempt.
 5. **Permanent failure.** Submit item `NO-SUCH-ITEM`. Status goes to `failed` after one attempt
    with a readable error. In Dataverse this is also an Integration Failure row that an operator
    can see.
-6. **Legal entities.** Submit `NL01 / PUMP-MX400 / BATCH-260421`. The batch status is `OnHold`,
-   not `InvestigationRequired` as in BE01: same batch number, different company.
-7. **Tests.** `node --test tests/e2e/*.test.mjs` runs these scenarios automatically; CI runs them on every push.
+6. **Legal entities.** Submit `NL01 / PUMP-MX400 / BATCH-260421`. The batch status changes from
+   `InvestigationRequired` in BE01 to `OnHold` in NL01.
+7. **Tests.** `node --test tests/e2e/*.test.mjs` runs these scenarios automatically. Run
+   `docker compose down` when done.
 
-## Part 2: in Dataverse
+## Part 2 · Quality Operations in Dataverse
 
-1. **Quality Operations app.** Open a sample complaint (for example `QC-DEMO-CRITICAL`). Show
-   the calculated risk and response due date set by the PreOperation plug-in, and the
-   investigation with its three mandatory tasks created by the PostOperation plug-in.
-2. **Batch Impact control.** Open the Batch Cluster Complaints view. The control groups the
-   complaints by legal entity, item and batch, ranks the batches, and keeps the NL01 batch with
-   the same number apart from the BE01 one.
-3. **Closure Readiness control.** Press refresh: it calls `mcrh_EvaluateComplaintClosure` and
-   lists the blockers. Try to move the complaint to Closed: the PreValidation plug-in refuses.
-4. **Resolve.** Complete the investigation and tasks, verify the critical action, enter the root
-   cause, approve the customer resolution. Refresh: Ready (or Warning). Close the complaint.
-5. **Traceability Workbench.** Open the code app and follow the complaint to its batch, serial
-   and sales order.
+1. **Triage.** In Quality Operations, open Batch Cluster Complaints. Find `BATCH-260421` and
+   compare the BE01 and NL01 groups. The sample import and the video have different row counts.
+2. **Inspect the work.** Open `QC-DEMO-CRITICAL` and follow its investigation `INV-DEMO-001`.
+   The seed includes a mandatory task still open and a critical action awaiting verification.
+   The seed script bypasses custom logic when run as documented. For evidence of automatic
+   task creation, see the [import smoke test](../solution/README.md#import-results).
+3. **Refresh the Closure tab.** Expect five blockers for the seeded complaint. Unlike the
+   four in the video, these include an unverified critical action. Warnings can vary with the
+   age of the synthetic dates. Try to save as Closed and read the blocking conditions.
+   Set Lifecycle back to Closure Review to unlock the form.
+4. **Compare a second record.** Refresh closure on `QC-DEMO-READY`. The investigation is complete,
+   mandatory tasks are done and the resolution is approved. Warnings alone allow closure.
 
-## Part 3: with a real F&O (design)
+### Optional local traceability view
 
-Walk through [choosing-an-integration-pattern.md](fno-integration/choosing-an-integration-pattern.md):
-which data would be dual-written, which read through virtual entities or OData, and why batch
-status changes would arrive as business events. Show the X++ custom service in
-[fno-reference](../fno-reference) and say plainly that it is reference code that was never compiled.
+Run the [read-only Workbench](../src/traceability-app/README.md) and choose `QC-DEMO-CRITICAL`.
+Follow serial `SN-MX400-0042` to sales order `SO-DEM-1042`. This is a separate browser fixture
+with a familiar reference. The Power Apps wrapper currently reads only complaint headers.
+
+## Part 3 · Design for a live F&O connection
+
+The [integration design](fno-integration/choosing-an-integration-pattern.md) explains when to
+use dual-write, virtual entities or OData and why batch status changes suit business events.
+The [X++ custom service](../fno-reference) is uncompiled reference code.
 
 ## Questions worth preparing for
 
-- Why an outbox instead of calling F&O from a plug-in? Plug-ins run in a two-minute sandbox
-  inside the Dataverse transaction; an external call there couples the user's save to F&O
-  availability and cannot be retried safely.
+- Why use an outbox? Calling F&O during the save would hold the Dataverse transaction open
+  while waiting for an external system. A separate request lets the worker retry the lookup
+  without asking the customer to submit again.
 - Why poll instead of a Service Bus endpoint? It keeps the local stack free of Azure
   dependencies. In production I would add the push path and keep polling as the safety net.
 - What happens if two dispatchers run? The claim uses `If-Match` on the row's ETag; the loser
   gets 412 and skips the row.
-- What if a queue message arrives twice or late? The worker only writes if the request is still
-  InProgress at its own attempt number, again guarded by the ETag, so an old attempt cannot
-  overwrite a newer result.
+- What if a queue message arrives twice or late? The worker checks the request state and attempt
+  number. An ETag protects the request and complaint updates against a newer attempt. Snapshot upserts happen separately. See the
+  [concurrency limits](architecture.md#integration-the-outbox).

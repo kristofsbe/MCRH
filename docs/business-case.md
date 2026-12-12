@@ -12,7 +12,7 @@ while managing customer product complaints in Dataverse.
 Three operational gaps drive the solution design:
 
 - **ERP context without tight coupling.** Quality staff need product attributes, batch quality
-  status, and production references attached to each complaint as a point-in-time record. Looking
+  status, and production references linked to each complaint with the last retrieval time. Looking
   that data up manually is slow, while calling F&O synchronously during a form save would tie
   complaint intake to ERP availability and throttling.
 - **Batch-level visibility across legal entities.** When several customers report issues on the
@@ -51,17 +51,17 @@ reporter email (`mcrh_reporteremail`) and integration diagnostics (`mcrh_lasterr
 | FR-02 | Normalise identifiers, calculate risk, and set response due dates on every complaint | Sync PreOperation plug-ins normalise keys/text, map perceived severity and customer impact to Low/Medium/High/Critical risk, and set due targets (5 days, 3 days, 24 hours, 4 hours) | [src/Mcrh.Domain](../src/Mcrh.Domain), [src/Mcrh.Plugins](../src/Mcrh.Plugins) |
 | FR-03 | Enforce valid complaint lifecycle transitions | Sync PreValidation plug-in (`ValidateComplaintTransition`) blocks invalid transitions across the complaint lifecycle (Draft through Closure Review to Closed or Cancelled) | [src/Mcrh.Domain](../src/Mcrh.Domain), [src/Mcrh.Plugins](../src/Mcrh.Plugins) |
 | FR-04 | Create a standard investigation structure automatically when a complaint is created | Sync PostOperation plug-in (`InitializeInvestigation`) creates a Manufacturing Investigation (level based on risk) with three mandatory tasks: containment, traceability, and root cause | [src/Mcrh.Plugins](../src/Mcrh.Plugins), [solution/README.md](../solution/README.md) |
-| FR-05 | Enrich complaints asynchronously with point-in-time ERP product and batch facts | Async PostOperation plug-in writes a pending `Integration Request` outbox row; dispatcher and queue worker call the F&O API, upsert `Product Snapshot` and `Batch Snapshot`, and link them to the complaint | [architecture.md](architecture.md), [src/Mcrh.Functions](../src/Mcrh.Functions) |
+| FR-05 | Enrich complaints asynchronously with the latest retrieved ERP product and batch facts | Async PostOperation plug-in writes a pending `Integration Request` outbox row; dispatcher and queue worker call the F&O API, upsert `Product Snapshot` and `Batch Snapshot`, and link them to the complaint | [architecture.md](architecture.md), [src/Mcrh.Functions](../src/Mcrh.Functions) |
 | FR-06 | Surface repeat complaints on the same batch for triage | Batch Impact dataset PCF groups complaints by legal entity, item, and batch with risk counts; `ClosureEvaluator` emits a warning when more than three non-cancelled complaints share a batch | [src/pcf-batch-impact](../src/pcf-batch-impact), [src/Mcrh.Domain](../src/Mcrh.Domain) |
 | FR-07 | Refuse closure while mandatory quality work or approvals remain open | Custom API `mcrh_EvaluateComplaintClosure` evaluates five blockers and three warnings; Closure Readiness PCF displays them inline, and `ValidateComplaintTransition` runs the same check server-side on Closure Review → Closed | [src/pcf-closure-readiness](../src/pcf-closure-readiness), [src/Mcrh.Plugins](../src/Mcrh.Plugins) |
 | FR-08 | Enforce conditional data entry and lock closed or cancelled complaints | Seven Dataverse business rules require fields conditionally (for example findings on completion, verifier on verification); an eighth rule locks 30 complaint columns when Closed or Cancelled while leaving Lifecycle editable so users can recover from a refused close | [solution/README.md](../solution/README.md) |
-| FR-09 | Support shop-floor capture and serial traceability views | Tablet canvas app (`MCRH Mobile Quality Capture`) lists and records complaints; Power Apps code app (`Traceability Workbench`) shows the complaint → batch → serial → order graph | [solution/README.md](../solution/README.md), [src/traceability-app](../src/traceability-app) |
+| FR-09 | Support shop-floor capture and serial traceability views | Tablet canvas app (`MCRH Mobile Quality Capture`) lists and records complaints; the local Traceability Workbench shows a complaint → batch → serial → order graph from fixtures. Its Power Apps wrapper reads complaint headers only | [solution/README.md](../solution/README.md), [src/traceability-app](../src/traceability-app) |
 
 ### Non-functional requirements
 
 | ID | Requirement | How the solution meets it | Component / doc |
 |---|---|---|---|
-| NFR-01 | Idempotent intake and outbox processing | Intake upserts on alternate key `mcrh_source + mcrh_idempotencykey` with `If-None-Match: *` so retries return `202` with the original reference. Outbox rows use a SHA-256 alternate key; dispatcher claims use ETag `If-Match`; workers re-verify state, attempt number, and ETag before writing | [architecture.md](architecture.md), [integration/openapi.json](../integration/openapi.json) |
+| NFR-01 | Idempotent intake and outbox processing | Intake upserts on alternate key `mcrh_source + mcrh_idempotencykey` with `If-None-Match: *` so retries return `202` with the original reference. Outbox rows use a SHA-256 alternate key; dispatcher claims use ETag `If-Match`; workers re-verify state and attempt number and guard status and link writes with the request ETag | [architecture.md](architecture.md), [integration/openapi.json](../integration/openapi.json) |
 | NFR-02 | ERP outage and throttling tolerance | Plug-ins make no outbound HTTP calls. Outbox rows queue in Dataverse and retry `429` and transient failures with exponential backoff (respecting `Retry-After`, up to 5 attempts); abandoned claims are reclaimed after `MCRH_STALE_CLAIM_SECONDS`; permanent errors end in `Failed` without endless retries | [architecture.md](architecture.md), [fno-integration/choosing-an-integration-pattern.md](fno-integration/choosing-an-integration-pattern.md) |
 | NFR-03 | Legal-entity scoping | Alternate keys on `Product Snapshot` (`mcrh_legalentity + mcrh_itemnumber`) and `Batch Snapshot` (`mcrh_legalentity + mcrh_itemnumber + mcrh_batchnumber`), Batch Impact grouping, F&O API routes, and reference X++ `changecompany` calls all require legal entity; fixtures verify identical batch numbers across `BE01` and `NL01` | [solution/README.md](../solution/README.md), [fno-integration/xpp-notes.md](fno-integration/xpp-notes.md) |
 | NFR-04 | Auditability and operational visibility | ERP snapshots record retrieval timestamps; every failed integration attempt creates an `Integration Failure` row with error category and HTTP status; logs record correlation IDs without reporter data; two Dataverse cloud flows record demo `Technical Audit` and `Integration Event` rows | [architecture.md](architecture.md), [solution/README.md](../solution/README.md) |
@@ -85,7 +85,7 @@ rules, isolate external HTTP calls, or render domain-specific visualisations.
 | Lifecycle guard and closure gate | Custom code | `mcrh_EvaluateComplaintClosure` Custom API + PreValidation plug-in (`ValidateComplaintTransition`) | Business rules operate on a single table and cannot inspect four child tables (investigations, tasks, actions, resolutions) or reject transitions across APIs and flows |
 | Decoupled ERP enrichment with retries | Custom code | Async PostOperation plug-in (outbox) + Azure Functions dispatcher, queue, worker, F&O simulator | Dataverse plug-ins have a two-minute sandbox timeout and cannot safely manage HTTP backoff and retries; outbox + Functions isolates form saves from ERP outages and `429` throttling |
 | Inline closure checklist and batch cluster triage | Custom code | Closure Readiness field PCF, Batch Impact dataset PCF | Standard forms cannot invoke a Custom API on demand to render structured blockers/warnings; standard views cannot group and rank complaints by `(legal entity, item, batch)` with risk bars |
-| Serial traceability graph | Custom code | Traceability Workbench (Power Apps code app) | Standard Dataverse views are flat tables and cannot render a multi-hop complaint → batch → serial → order graph |
+| Serial traceability graph | Custom code | Traceability Workbench (local fixtures) | Standard Dataverse views are flat tables and cannot render a multi-hop complaint → batch → serial → order graph |
 
 ## Why a custom table instead of the Case table
 
@@ -101,7 +101,7 @@ This is a deliberate architectural trade-off rather than a universal default.
   Customer Service. Using a custom table allows those users to work on complaints under Power Apps
   licensing rather than requiring Customer Service licences across plant teams.
 - **Manufacturing data model fit.** A manufacturing complaint in MCRH carries domain fields and
-  relationships that Case does not model: legal entity, item, batch, serial number, point-in-time
+  relationships that Case does not model: legal entity, item, batch, serial number, shared
   ERP snapshots, structured investigations, mandatory tasks, corrective actions with criticality
   and verification, customer resolutions, and a server-enforced closure gate. Even if built on
   `incident`, the solution would still require heavy custom columns, custom child tables, plug-ins,

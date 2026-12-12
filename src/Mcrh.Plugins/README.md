@@ -37,12 +37,17 @@ Conventions:
 
 Behaviour worth knowing:
 
+- A new complaint cannot start Closed. Only a transition from Closure Review runs the checks
+  against existing work. Direct edits to calculated risk are ignored both on save and during
+  closure evaluation, including requests that send only the risk column.
 - `EnrichComplaintCreate` requires legal entity and item number, so a complaint that could never
   be enriched is refused when it is saved rather than failing later in the async step. The
   complaint reference suffix comes from the record ID when the caller supplies one, otherwise
   from a new GUID.
 - `EnrichComplaintUpdate` normalizes the same columns as the create step and restarts the
-  response target only when the recalculated risk differs from the stored one.
+  response target only when the recalculated risk differs from the stored one. Changing the
+  company code or item detaches both snapshots. Changing or clearing just the batch detaches
+  its snapshot while keeping the product link.
 - `ValidateComplaintTransition` recalculates risk when the closing update also changes severity
   or customer impact, so the closure check sees the risk that will be saved.
 - `PublishComplaintIntegrationRequest` skips updates whose identifiers are unchanged (compared

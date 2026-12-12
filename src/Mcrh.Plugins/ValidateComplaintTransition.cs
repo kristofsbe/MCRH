@@ -52,6 +52,8 @@ public sealed class ValidateComplaintTransition : IPlugin
       pending[attribute.Key] = attribute.Value;
     }
 
+    // EnrichComplaintUpdate ignores direct edits to calculated risk.
+    pending.Attributes.Remove(Columns.CalculatedRisk);
     if (target.Contains(Columns.PerceivedSeverity) || target.Contains(Columns.CustomerImpact))
     {
       var risk = ComplaintRules.CalculateRisk(

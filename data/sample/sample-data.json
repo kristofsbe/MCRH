@@ -912,7 +912,7 @@
           "mcrh_rootcausesummary": null,
           "mcrh_lastcustomercommunicationatutc": "2026-07-12T09:00:00Z",
           "mcrh_closurereadiness": 100000001,
-          "mcrh_blockercount": 4,
+          "mcrh_blockercount": 5,
           "mcrh_warningcount": 0,
           "mcrh_closureevaluatedatutc": "2026-07-13T06:30:00Z",
           "mcrh_correlationid": "demo-correlation-001",

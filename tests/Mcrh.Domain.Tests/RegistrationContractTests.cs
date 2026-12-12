@@ -32,11 +32,12 @@ public sealed class RegistrationContractTests
     new StepContract("EnrichComplaintUpdate", "Update", 20, 0,
         new[]
         {
-          "mcrh_batchnumber", "mcrh_company", "mcrh_customerimpact", "mcrh_description", "mcrh_itemnumber", "mcrh_legalentity",
+          "mcrh_batchnumber", "mcrh_calculatedrisk", "mcrh_company", "mcrh_customerimpact", "mcrh_description", "mcrh_itemnumber", "mcrh_legalentity",
           "mcrh_perceivedseverity", "mcrh_reporteremail", "mcrh_reportername", "mcrh_rootcausecategory", "mcrh_rootcausesummary",
           "mcrh_serialnumber",
         },
-        new ImageContract(PreImage, 0, "mcrh_calculatedrisk", "mcrh_customerimpact", "mcrh_perceivedseverity")),
+        new ImageContract(PreImage, 0, "mcrh_batchnumber", "mcrh_calculatedrisk", "mcrh_customerimpact",
+            "mcrh_itemnumber", "mcrh_legalentity", "mcrh_perceivedseverity")),
     new StepContract("InitializeInvestigation", "Create", 40, 0, Array.Empty<string>(),
         new ImageContract(PostImage, 1, "mcrh_calculatedrisk", "mcrh_correlationid", "mcrh_name", "mcrh_responsedueatutc", "ownerid")),
     new StepContract("PublishComplaintIntegrationRequest", "Create", 40, 1, Array.Empty<string>(),
