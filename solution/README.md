@@ -55,7 +55,7 @@ are on `mcrh_qualitycomplaint`:
 |---|---|---|---|---|---|
 | ValidateComplaintTransition | Update | PreValidation (10) | Sync | `mcrh_lifecycle` | PreImage (lifecycle, severity, customer impact) |
 | EnrichComplaintCreate | Create | PreOperation (20) | Sync | | |
-| EnrichComplaintUpdate | Update | PreOperation (20) | Sync | every column it normalizes (reporter name and email, company, description, customer impact, root cause category and summary, legal entity, item, batch, serial) plus severity and calculated risk | PreImage (severity, customer impact, calculated risk) |
+| EnrichComplaintUpdate | Update | PreOperation (20) | Sync | every column it normalizes (reporter name and email, company, description, customer impact, root cause category and summary, legal entity, item, batch, serial) plus severity and calculated risk | PreImage (severity, customer impact, calculated risk, legal entity, item, batch) |
 | InitializeInvestigation | Create | PostOperation (40) | Sync | | PostImage (reference, risk, correlation, response due, owner) |
 | PublishComplaintIntegrationRequest | Create | PostOperation (40) | Async | | PostImage (reference, correlation, integration state, legal entity, item, batch, serial) |
 | PublishComplaintIntegrationRequest | Update | PostOperation (40) | Async | legal entity, item, batch, serial | PreImage (legal entity, item, batch, serial) and PostImage as above |
@@ -202,9 +202,10 @@ on purpose:
    - The form script looked up the Integration tab as `Integration`; the tab is named
      `tab_integration`, so it never hid the tab for complaints without integration.
    - Both PCF controls went from version 1.0.0 to 1.0.1 (see below).
-7. **Closure checks after the import.** The create plug-in rejects Closed, and the update
+7. **Plug-in changes since the last import.** The create plug-in rejects Closed, and the update
    step also runs on direct edits to calculated risk. The plug-ins ignore those edits during
-   closure evaluation and save. These changes have only been tested locally.
+   closure evaluation and save. The update image includes the product and batch keys so
+   corrected identifiers detach obsolete snapshots. These changes have only been tested locally.
 8. **Build outputs.** The plug-in package (`.nupkg`) is not committed; `map.xml` points pack at
    the `src/Mcrh.Plugins` build output. The PCF `bundle.js` files are committed, but as production
    builds of `src/pcf-*` (see below), not the bundles from the export.

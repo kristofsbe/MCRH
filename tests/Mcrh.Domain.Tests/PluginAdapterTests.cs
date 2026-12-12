@@ -117,6 +117,25 @@ public sealed class PluginAdapterTests
     Assert.False(resent.Contains("mcrh_responsedueatutc"));
   }
 
+  [Theory]
+  [InlineData("mcrh_batchnumber", " batch-1 ", false, false)]
+  [InlineData("mcrh_batchnumber", null, false, true)]
+  [InlineData("mcrh_legalentity", "NL01", true, true)]
+  [InlineData("mcrh_itemnumber", "SENSOR-S200", true, true)]
+  public void Correcting_identifiers_detaches_obsolete_snapshots(string column, string? value, bool clearProduct, bool clearBatch)
+  {
+    var pre = IdentifierImage(Guid.NewGuid(), "BATCH-1");
+    var target = new Entity(Complaint, pre.Id);
+    target[column] = value;
+
+    new EnrichComplaintUpdate().Execute(new PluginHarness(new FakeOrganizationService(), "Update", 20, 0, target, preImage: pre).Provider);
+
+    Assert.Equal(clearProduct, target.Contains("mcrh_productsnapshotid"));
+    Assert.Equal(clearBatch, target.Contains("mcrh_batchsnapshotid"));
+    Assert.Null(target.GetAttributeValue<EntityReference>("mcrh_productsnapshotid"));
+    Assert.Null(target.GetAttributeValue<EntityReference>("mcrh_batchsnapshotid"));
+  }
+
   [Fact]
   public void Clearing_customer_impact_lowers_risk()
   {
