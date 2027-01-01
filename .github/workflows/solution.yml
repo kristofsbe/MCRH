@@ -60,7 +60,7 @@ jobs:
       - name: Validate sample data against the solution
         run: node data/sample/import-sample-data.mjs
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MCRHCore
           path: ${{ runner.temp }}/MCRHCore.zip
